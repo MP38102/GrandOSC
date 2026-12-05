@@ -10,3 +10,5 @@
 
 Offen vor allem: erster Test an echter Hardware (grandMA3, Eos, Chimp), Belegungen der Starterlayouts pruefen, iPad-Raster an die Hoehe anpassen.
 Stand 2026-12-05: Bauen und Testen laeuft auf Maxis Mac (Xcode 27.2, Swift 6.4). Xcode-Projekt wird aus `project.yml` mit `xcodegen generate` erzeugt.
+
+Stand 2026-12-05 (Nachtrag): feste Oberflaechen, FaderBay-nahe Bauteile, Gesamtpult am Mac fuer alle Profile, Mehrgeraete-Pult (Kern und Transport), Mapping mit MIDI Learn, Werkzeuge. Noch offen: echter Test der Kopplung mit mehreren Geraeten, gemeinsame Seite an Widget-Ziele binden, Verbindungsdiagnose, Backup-Wiederherstellung in der UI, Erststart-Anleitung je Pult, Test an Hardware.

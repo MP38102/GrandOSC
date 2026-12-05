@@ -24,3 +24,11 @@ Leitidee: Die Elemente erinnern an Pulthardware, damit sie im dunklen Saal auf e
 - Encoder: Bogen ueber 270 Grad. Absolut: Fuellung bis zum Wert. Relativ: Rastpunkte, nur die Marke.
 - Getrennt: alle Elemente sichtbar gedaempft und entsaettigt, damit nie der Eindruck entsteht, sie wirkten.
 - Raster: Zellen duerfen hoeher als breit sein (bis 1,7 mal), damit die Flaeche genutzt wird.
+
+## Aktualisierung 2026-12-05
+- Palette: Chassis 1C1D20, Kappen 303135 bis 222326, Executor-Farben 3B5BFF, 2FD3B5, 9C8CFF, Gruen und Orange. Aktive LED violett, Go gruen. SF-Schrift mit leichtem Tracking, keine Monospace-Schrift ausser Zahlen.
+- Tasten: Radius 4, Fase (helle Oberkante, dunkle Unterkante), drei Stufen (Go, Haupttaste, normal). Kleine Tasten verkleinern die Beschriftung statt sie abzuschneiden.
+- Fader: Pillen-Schlitz 12 pt, Leuchtlinie unter der Kappe, Kappe 30 x 46. Level-Wheel als geriffelte Walze. Encoder: Leuchtring (8 pt bei grossen), Silberring am fuenften, Ring an belegten kleinen Knoepfen.
+- Bewegung: 150 bis 300 ms, Federn bei Tasten und Fadern, gleitender Panelwechsel, Statuspuls, Haptik auf iOS. Reduce Motion wird beachtet.
+- Mapping-Modus: gedaempfte Flaeche, violetter Rahmen beim Lernziel, Belegung als Badge, lange druecken loescht.
+- iPhone: Statusleiste zeigt nur Punkt und "SIM", Panelnamen einzeilig. Quer und hoch geprueft im Simulator.

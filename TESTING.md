@@ -1,7 +1,7 @@
 # TESTING
 
 Kategorien: automatisiert (laeuft per `swift test` oder xcodebuild), Hardware (an echtem Pult), nur simuliert (gegen Mock-Pult oder Fake), nicht getestet.
-Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 67 automatisierte Tests, alle gruen.
+Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 84 automatisierte Tests, alle gruen. Alle drei App-Ziele (macOS, iPad, iPhone) bauen.
 
 | Bereich | Status | Wie |
 |---|---|---|
@@ -40,3 +40,20 @@ Die Mock-Pulte sind eine SIMULATION. Sie zeigen, dass Codec, Transport, Zustands
 
 ## Naechster echter Test
 grandMA3 onPC oder Pult: in In & Out -> OSC eine Zeile mit UDP, Port und Receive Command = Yes anlegen. In der App Demo ausschalten, Pult-IP und Port eintragen. Mit `/cmd` und Fader pruefen, Rueckmeldung mitschneiden. Danach Eos und Chimp mit denselben Schritten.
+
+## Nachtrag 2026-12-05
+| Bereich | Status | Wie |
+|---|---|---|
+| Sektionslogik fuer ein Pult ueber drei Geraete (Zuweisung, Revision, Ablehnung doppelter Sektionen) | automatisiert | `PultSectionsTests` |
+| Kopplung ueber MultipeerConnectivity zwischen echten Geraeten | nicht getestet | nur ein Simulator, Transport kompiliert und startet |
+| Sektionsansicht (Zuschnitt der Spalten) | nur simuliert | iPad Simulator, Sektion links, Screenshot |
+| Gemeinsame Seite wirkt auf Widget-Ziele | nicht umgesetzt | nur Zustand synchronisiert |
+| MIDI-Nachrichten und Bindings | automatisiert | `swift test`, virtueller Loopback |
+| MIDI Learn und Tastenbelegung in der App | nur simuliert | Mac, Mapping-Modus eingeschaltet und Element gewaehlt, keine echte MIDI-Hardware |
+| Werkzeuge (Tap-Tempo, Pan/Tilt, Merkmal-Tasten, Farbe) | nur simuliert | Chimp sendet Encoder und Tasten nur laut Doku-Pfad, Tempo und Farbe senden nichts |
+| Gesamtpult am Mac, Chimp- und MA3-Profil | nur simuliert | Mac-App, Screenshots unter docs/screenshots/20261205-2230-mac-gesamtpult |
+| Eos-Profil Gesamtpult | nur gebaut | Zielzuordnung nur wenige Tasten, Sichtpruefung steht aus |
+| iPhone hoch und quer | nur simuliert | iPhone 17 Simulator, docs/screenshots/20261205-2300-iphone |
+| Tastennamen im Gesamtpult (Chimp keypad, Eos) | Annahme | aus Doku abgeleitet, nicht am Pult geprueft |
+
+Erststart am Pult: 1. grandMA3 onPC oder Pult: OSC-Eintrag in In & Out anlegen (UDP, Port wie in der App), Receive Command = Yes, in der App Verbinden, zuerst Fader 201 und eine Taste pruefen und Abweichungen notieren. 2. Eos: TCP-Port und OSC-Receive aktivieren, Taste Blind pruefen. 3. Chimp: UDP-Port laut Handbuch, einen Fader und einen Encoder pruefen. Ergebnisse in diese Tabelle eintragen.

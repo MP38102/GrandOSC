@@ -26,3 +26,10 @@ Bonjour-Discovery, Mac als Host, Geraete als Clients, explizite Rollen, Layout-A
 grandMA3 (help.malighting.com, 2.2): OSC ueber Menue In & Out -> OSC, UDP oder TCP, Port pro Zeile, optionaler Prefix. OSC 1.1, keine Bundles. `/cmd` mit String sendet Kommandozeile (Receive Command = Yes). Typen i, f, s, T, F. Playback ueber `/PageN/FaderNNN,i,0..100`-Schema bzw. Objektadressen (`/13.13.1.6.X`, versionsabhaengig, per Lua ermittelbar). Rueckmeldung: Send = Yes, genaues Format dort nicht dokumentiert -> per Mitschnitt (EchoOutput) klaeren.
 Infinity Chimp 300.G2: Handbuch ausgewertet, gesicherte und vermutete Fakten mit Markern in docs/PROTOCOLS.md. Adapter steht, nur simuliert getestet.
 Eos, Titan, MagicQ, Onyx, grandMA2: Recherche in docs/PROTOCOLS.md. Eos-Adapter steht (TCP), die anderen noch nicht.
+
+## Mehrgeraete-Pult und Mapping (2026-12-05)
+- Kern (`Sync/PultSections.swift`, getestet): `PultSection` (links, Mitte, rechts) mit Ausschnitt (Seitenname und Spaltenbereich), `SharedPultState` mit Revision, `SyncMessage`, `PultSyncNode`. Der Host vergibt Revisionen und weist doppelte Sektionen ab.
+- Transport (`Apps/Shared/PultLink.swift`, nur Apps): MultipeerConnectivity, verschluesselt, Dienst "grandosc-pult", Bonjour-Eintraege ueber xcodegen. Die gemeinsame Seite ist nur im Zustand synchronisiert und noch nicht an die Widget-Ziele gebunden.
+- Gesamtoberflaeche: `ConsoleLayout.surface` baut fuer alle Profile in Regular-Breite dieselbe 132 x 88 Geometrie, Ziele je Adapter ueber `execFader`, `execKey`, `keyTarget`. Herstellerlogik bleibt in den Adaptern und Zielzuordnungen, nicht in der UI.
+- Mapping: `MIDIManager` und `MIDIBinding` im Kern, Lernmodus und Tastenbelegung im `AppModel`, gespeichert in UserDefaults ("midiMap", "keyMap").
+- Mac-Szenen in `GrandOSCApp.swift`: Hauptfenster, Panel-Fenster je Seite, Werkzeug-Fenster, Menue "Fenster oeffnen".

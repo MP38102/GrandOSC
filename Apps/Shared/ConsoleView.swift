@@ -84,6 +84,7 @@ struct SimulationBanner: View {
 
 private struct TopBar: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Binding var showConnection: Bool
     @Binding var showLog: Bool
     @Binding var showTools: Bool
@@ -91,9 +92,9 @@ private struct TopBar: View {
     var body: some View {
         HStack(spacing: 10) {
             StatusDot(color: model.statusColor, pulsing: model.isConnected)
-            Text(model.statusText).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            if sizeClass != .compact { Text(model.statusText).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7) }
             if model.demoMode {
-                Text("SIMULATION").font(.system(size: 9, weight: .bold, design: .default)).foregroundStyle(.black)
+                Text(sizeClass == .compact ? "SIM" : "SIMULATION").font(.system(size: 9, weight: .bold, design: .default)).foregroundStyle(.black)
                     .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.warning, in: RoundedRectangle(cornerRadius: 3))
                     .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
             }
@@ -283,14 +284,21 @@ private struct PanelSwitch: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var ns
+    private var isMac: Bool {
+        #if os(macOS)
+        return true
+        #else
+        return false
+        #endif
+    }
 
     var body: some View {
         HStack(spacing: 2) {
-            if sizeClass != .compact && model.layout.pages.count == 3 {
-                seg("Pult", on: model.showAllPanels) { model.showAllPanels = true }
+            if sizeClass != .compact && (model.layout.pages.count == 3 || isMac) {
+                seg("Gesamtpult", on: model.showsCombined || model.showsFullConsole) { model.showAllPanels = true }
             }
             ForEach(model.layout.pages) { p in
-                seg(p.name, on: !model.showsCombined && p.id == model.selectedPageID) {
+                seg(p.name, on: !(model.showsCombined || model.showsFullConsole) && p.id == model.selectedPageID) {
                     model.selectedPageID = p.id
                     model.showAllPanels = false
                 }
@@ -305,9 +313,10 @@ private struct PanelSwitch: View {
             Haptics.tap()
             if reduceMotion { action() } else { withAnimation(.spring(response: 0.28, dampingFraction: 0.85), action) }
         } label: {
-            Text(title).font(.system(size: 12, weight: .semibold)).tracking(0.2)
+            Text(title).font(.system(size: sizeClass == .compact ? 11 : 12, weight: .semibold)).tracking(sizeClass == .compact ? 0 : 0.2)
+                .lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(on ? Color.white : Theme.textMuted)
-                .padding(.horizontal, 14).frame(minWidth: 64, minHeight: 28)
+                .padding(.horizontal, sizeClass == .compact ? 3 : 14).frame(minWidth: sizeClass == .compact ? 0 : 64, minHeight: 28)
                 .background {
                     if on {
                         RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Theme.surfaceRaised)
