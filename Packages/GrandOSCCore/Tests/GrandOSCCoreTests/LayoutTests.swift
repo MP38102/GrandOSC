@@ -193,3 +193,37 @@ func starterLayoutsAreValidAndUseOnlyAdapterFriendlyTargets(adapterID: String, c
     // Jetzt ist wirklich voll
     #expect(l.addWidget(kind: .label, toPage: pid) == nil)
 }
+
+@Test func starterRegularFillsTwelveColumns() throws {
+    for id in ["grandma3", "eos", "chimp"] {
+        let l = ConsoleLayout.starter(adapterID: id, compact: false)
+        try l.validate()
+        let maxCol = l.pages[0].widgets.map { $0.rect.col + $0.rect.cols }.max() ?? 0
+        #expect(maxCol == l.columns)
+    }
+}
+
+@Test func storeCreatesThrottledBackupsAndKeepsNewest() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("grandosc-bk-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let store = LayoutStore(directory: dir, backupInterval: 100, keepBackups: 2)
+    var l = ConsoleLayout.starter(adapterID: "eos", compact: false)
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+    try store.save(l, compact: false, now: t0)                       // erste Datei, kein Backup
+    #expect(store.backups(adapterID: "eos", compact: false).isEmpty)
+    l.pages[0].name = "A"
+    try store.save(l, compact: false, now: t0.addingTimeInterval(10)) // Backup 1
+    l.pages[0].name = "B"
+    try store.save(l, compact: false, now: t0.addingTimeInterval(20)) // gedrosselt
+    #expect(store.backups(adapterID: "eos", compact: false).count == 1)
+    l.pages[0].name = "C"
+    try store.save(l, compact: false, now: t0.addingTimeInterval(200)) // Backup 2
+    l.pages[0].name = "D"
+    try store.save(l, compact: false, now: t0.addingTimeInterval(400)) // Backup 3, aeltestes faellt weg
+    let b = store.backups(adapterID: "eos", compact: false)
+    #expect(b.count == 2)
+    #expect(b[0].date > b[1].date)
+    #expect(store.loadBackup(b[0])?.pages[0].name == "C")
+    #expect(store.load(adapterID: "eos", compact: false)?.pages[0].name == "D")
+    #expect(store.backups(adapterID: "eos", compact: true).isEmpty)
+}

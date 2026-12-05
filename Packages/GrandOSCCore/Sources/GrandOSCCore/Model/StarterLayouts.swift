@@ -13,7 +13,7 @@ extension ConsoleLayout {
             layout.pages[pi].widgets.append(PanelWidget(kind: kind, title: title, rect: r, target: target, showsStatus: status))
         }
 
-        let faderCount = compact ? 2 : 4
+        let faderCount = compact ? 2 : 8
         for i in 0..<faderCount {
             let n = i + 1
             let t: WidgetTarget
@@ -22,7 +22,7 @@ extension ConsoleLayout {
             case "eos": t = .fader(page: 1, number: n)
             default: t = .namedFader("fader/\(n)")
             }
-            add(.fader, "Fader \(n)", t, GridRect(col: i, row: 0, cols: 1, rows: compact ? 5 : 5))
+            add(.fader, "Fader \(n)", t, GridRect(col: i, row: 0, cols: 1, rows: compact ? 5 : 6))
         }
 
         func key(_ n: Int) -> WidgetTarget {
@@ -51,8 +51,15 @@ extension ConsoleLayout {
             add(.encoder, "Encoder 1", enc, GridRect(col: 2, row: 5, cols: 2, rows: 2))
             add(.label, "Status", .none, GridRect(col: 0, row: 7, cols: 4, rows: 1), status: true)
         } else {
+            let enc2: WidgetTarget = switch adapterID {
+            case "chimp": .encoderTurn(index: 2)
+            case "grandma3": .fader(page: 1, number: 206)
+            case "eos": .fader(page: 1, number: 6)
+            default: .none
+            }
             add(.encoder, "Encoder 1", enc, GridRect(col: bx + 2, row: 0, cols: 2, rows: 2))
-            add(.label, "Status", .none, GridRect(col: bx + 2, row: 2, cols: 3, rows: 1), status: true)
+            add(.encoder, "Encoder 2", enc2, GridRect(col: bx + 2, row: 2, cols: 2, rows: 2))
+            add(.label, "Status", .none, GridRect(col: bx + 2, row: 4, cols: 2, rows: 1), status: true)
         }
         return layout
     }

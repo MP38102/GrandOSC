@@ -139,11 +139,14 @@ public struct PanelWidget: Codable, Equatable, Identifiable, Sendable {
     public var offCommand: String?
     /// Nur Labels: zeigt den Verbindungsstatus statt Text.
     public var showsStatus: Bool
+    /// Optionale MIDI-Belegung (Eingang und Rueckmeldung).
+    public var midi: MIDIBinding?
 
     public init(id: UUID = UUID(), kind: WidgetKind, title: String, rect: GridRect,
-                target: WidgetTarget = .none, offCommand: String? = nil, showsStatus: Bool = false) {
+                target: WidgetTarget = .none, offCommand: String? = nil, showsStatus: Bool = false,
+                midi: MIDIBinding? = nil) {
         self.id = id; self.kind = kind; self.title = title; self.rect = rect
-        self.target = target; self.offCommand = offCommand; self.showsStatus = showsStatus
+        self.target = target; self.offCommand = offCommand; self.showsStatus = showsStatus; self.midi = midi
     }
 }
 
@@ -321,11 +324,18 @@ public struct ConsoleLayout: Codable, Equatable, Sendable {
     }
 }
 
-/// Speichert ein Layout pro Adapter als JSON-Datei.
+/// Speichert ein Layout pro Adapter als JSON-Datei. Vor dem Ueberschreiben entsteht ein Backup,
+/// hoechstens eines je `backupInterval` Sekunden, es bleiben die neuesten `keepBackups`.
 public struct LayoutStore: Sendable {
     public let directory: URL
+    public var backupInterval: TimeInterval
+    public var keepBackups: Int
 
-    public init(directory: URL) { self.directory = directory }
+    public init(directory: URL, backupInterval: TimeInterval = 600, keepBackups: Int = 10) {
+        self.directory = directory
+        self.backupInterval = backupInterval
+        self.keepBackups = keepBackups
+    }
 
     public static func defaultDirectory() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -336,9 +346,56 @@ public struct LayoutStore: Sendable {
         directory.appendingPathComponent("layout-\(adapterID)-\(compact ? "compact" : "regular").json")
     }
 
-    public func save(_ layout: ConsoleLayout, compact: Bool) throws {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try layout.encoded().write(to: url(adapterID: layout.adapterID, compact: compact), options: .atomic)
+    var backupDirectory: URL { directory.appendingPathComponent("Backups", isDirectory: true) }
+
+    private func backupPrefix(adapterID: String, compact: Bool) -> String {
+        "layout-\(adapterID)-\(compact ? "compact" : "regular")-"
+    }
+
+    public func save(_ layout: ConsoleLayout, compact: Bool, now: Date = Date()) throws {
+        let fm = FileManager.default
+        try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        let target = url(adapterID: layout.adapterID, compact: compact)
+        let new = try layout.encoded()
+        if let old = try? Data(contentsOf: target), old != new {
+            try? backUp(old, adapterID: layout.adapterID, compact: compact, now: now)
+        }
+        try new.write(to: target, options: .atomic)
+    }
+
+    private func backUp(_ data: Data, adapterID: String, compact: Bool, now: Date) throws {
+        let fm = FileManager.default
+        try fm.createDirectory(at: backupDirectory, withIntermediateDirectories: true)
+        let existing = backups(adapterID: adapterID, compact: compact)
+        if let newest = existing.first, now.timeIntervalSince(newest.date) < backupInterval { return }
+        let stamp = Int(now.timeIntervalSince1970)
+        let name = backupPrefix(adapterID: adapterID, compact: compact) + "\(stamp).json"
+        try data.write(to: backupDirectory.appendingPathComponent(name), options: .atomic)
+        for old in backups(adapterID: adapterID, compact: compact).dropFirst(keepBackups) {
+            try? fm.removeItem(at: old.url)
+        }
+    }
+
+    public struct Backup: Equatable, Sendable {
+        public let url: URL
+        public let date: Date
+    }
+
+    /// Backups dieses Layouts, neueste zuerst.
+    public func backups(adapterID: String, compact: Bool) -> [Backup] {
+        let prefix = backupPrefix(adapterID: adapterID, compact: compact)
+        let files = (try? FileManager.default.contentsOfDirectory(at: backupDirectory, includingPropertiesForKeys: nil)) ?? []
+        return files.compactMap { f -> Backup? in
+            let n = f.deletingPathExtension().lastPathComponent
+            guard f.pathExtension == "json", n.hasPrefix(prefix), let t = TimeInterval(n.dropFirst(prefix.count)) else { return nil }
+            return Backup(url: f, date: Date(timeIntervalSince1970: t))
+        }.sorted { $0.date > $1.date }
+    }
+
+    /// Liest ein Backup. Gibt nil zurueck, wenn es nicht lesbar oder nicht gueltig ist.
+    public func loadBackup(_ backup: Backup) -> ConsoleLayout? {
+        guard let data = try? Data(contentsOf: backup.url) else { return nil }
+        return try? ConsoleLayout.decode(data)
     }
 
     /// Laedt das gespeicherte Layout. Ist die Datei kaputt, wird sie zur Seite gelegt (`.broken`) und nil geliefert.
