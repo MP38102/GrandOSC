@@ -232,7 +232,7 @@ func starterLayoutsAreValidAndUseOnlyAdapterFriendlyTargets(adapterID: String, c
 func surfacesAreValidStableAndTranslatable(adapterID: String, compact: Bool) throws {
     let l = ConsoleLayout.surface(adapterID: adapterID, compact: compact)
     try l.validate()
-    #expect(l.pages.map(\.name) == (adapterID == "grandma3" && !compact ? ["Executors", "Programmer"] : ["Playback", "Programmer", "Befehle"]))
+    #expect(l.pages.map(\.name) == (!compact ? ["Executors", "Programmer"] : ["Playback", "Programmer", "Befehle"]))
     #expect(l == ConsoleLayout.surface(adapterID: adapterID, compact: compact))   // stabile IDs
     let adapter: any ConsoleAdapter = switch adapterID {
     case "grandma3": GrandMA3Adapter()
@@ -252,5 +252,5 @@ func surfacesAreValidStableAndTranslatable(adapterID: String, compact: Bool) thr
     }
     let c = l.surfaceBindingCounts
     #expect(c.bound > 0)
-    if adapterID == "chimp" { #expect(c.arrangementOnly == 0) }
+    if adapterID == "chimp" && compact { #expect(c.arrangementOnly == 0) }
 }

@@ -34,6 +34,14 @@ final class AppModel {
     private(set) var compact = false
     /// Alle Panels in einer Pultansicht (nur Regular-Breite, nur feste Oberflaeche).
     var showAllPanels = true
+    /// Mac: komplettes Pult in einem Fenster, Executors links und Programmer rechts (Ansicht "Getrennt" schaltet es aus).
+    var showsFullConsole: Bool {
+        #if os(macOS)
+        showAllPanels && !compact && !layoutEditorEnabled && activeSection == nil && layout.pages.map(\.name) == ["Executors", "Programmer"]
+        #else
+        false
+        #endif
+    }
     var showsCombined: Bool { showAllPanels && !compact && !layoutEditorEnabled && layout.pages.count == 3 }
     /// Layout-Editor ist ausgeblendet, solange dieser Schalter aus ist. Dann gilt die feste Pult-Oberflaeche.
     var layoutEditorEnabled: Bool {

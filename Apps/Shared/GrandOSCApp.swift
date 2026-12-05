@@ -11,6 +11,9 @@ struct GrandOSCApp: App {
                 .preferredColorScheme(.dark)
         }
         #if os(macOS)
+        .defaultSize(width: 1500, height: 740)
+        #endif
+        #if os(macOS)
         WindowGroup("Panel", id: "panel", for: String.self) { $name in
             PanelWindow(pageName: name ?? "")
                 .environment(model)
@@ -55,6 +58,8 @@ struct WindowCommands: Commands {
             Button("Werkzeuge") { openWindow(id: "tools") }
                 .keyboardShortcut("t", modifiers: [.command, .option])
             Divider()
+            Button(model.showAllPanels ? "Ansicht: Getrennt" : "Ansicht: Gesamtpult") { model.showAllPanels.toggle() }
+                .keyboardShortcut("g", modifiers: [.command, .option])
             Button(model.mappingMode ? "Mapping beenden" : "Mapping starten") { model.mappingMode.toggle() }
                 .keyboardShortcut("m", modifiers: [.command, .option])
         }

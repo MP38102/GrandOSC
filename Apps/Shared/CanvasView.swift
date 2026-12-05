@@ -20,7 +20,7 @@ struct CanvasView: View {
             let lower = columns?.lowerBound ?? 0
             let cw = max(geo.size.width / CGFloat(visible), 1)
             let full = cols > 100
-            let ch = full ? max(geo.size.height / CGFloat(rows), 8) : model.layoutEditorEnabled
+            let ch = full ? max(geo.size.height / CGFloat(rows), 1) : model.layoutEditorEnabled
                 ? max(min(geo.size.height / CGFloat(rows), cw * 1.7), cw * 0.6)
                 : max(min(geo.size.height / CGFloat(rows), cw * 1.05), 8)
             let cell = CGSize(width: cw, height: ch)

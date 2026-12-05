@@ -20,6 +20,11 @@ struct ConsoleView: View {
                 if let sec = model.activeSection, let page = model.layout.pages.first(where: { $0.name == sec.viewport.pageName }) {
                     PanelSection(pageID: page.id, columns: sec.viewport.columns).padding(6)
                 }
+                else if model.showsFullConsole {
+                    HStack(spacing: 6) {
+                        ForEach(model.layout.pages) { PanelSection(pageID: $0.id) }
+                    }.padding(6)
+                }
                 else if model.showsCombined { PultView() }
                 else if model.layoutEditorEnabled { CanvasView() }
                 else { PanelSection(pageID: model.selectedPageID).padding(6).id(model.selectedPageID).transition(.opacity.combined(with: .scale(scale: 0.99))) }
@@ -95,7 +100,7 @@ private struct TopBar: View {
             Spacer(minLength: 6)
             if let sec = model.activeSection {
                 Text(sec.title).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textMuted)
-            } else if !model.layoutEditorEnabled { PanelSwitch() }
+            } else if !model.layoutEditorEnabled && !model.showsFullConsole { PanelSwitch() }
             if model.editMode {
                 if model.selectedWidget != nil {
                     Button { model.inspectorOpen = true } label: { Image(systemName: "slider.horizontal.3") }

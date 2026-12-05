@@ -216,13 +216,13 @@ struct ButtonWidget: View {
                 Spacer(minLength: 0)
                 Text(widget.title)
                     .font(.system(size: tier == .normal ? 10 : 11, weight: tier == .normal ? .medium : .semibold))
-                    .tracking(0.2)
                     .foregroundStyle(Color(white: tier == .normal ? 0.7 : 0.94))
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
-                    .padding(.horizontal, 2)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.4)
+                    .allowsTightening(true)
+                    .padding(.horizontal, 1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 5).padding(.bottom, 3)
+            .padding(.horizontal, 2).padding(.bottom, 3)
         }
         .padding(1)
         .scaleEffect(down && !reduceMotion ? 0.96 : 1)

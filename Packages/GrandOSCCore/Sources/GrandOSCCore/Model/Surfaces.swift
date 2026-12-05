@@ -9,7 +9,7 @@ import Foundation
 extension ConsoleLayout {
     public static func surface(adapterID: String, compact: Bool) -> ConsoleLayout {
         var b = SurfaceBuilder(adapterID: adapterID, compact: compact)
-        if adapterID == "grandma3" && !compact {
+        if !compact {
             b.ma3Console()
             return ConsoleLayout(adapterID: adapterID, columns: 132, rows: 88, pages: b.pages)
         }
@@ -74,6 +74,51 @@ private struct SurfaceBuilder {
     /// Anordnung nach dem Prinzip eines MA3-Pults: 15 Executor-Spalten in drei 5er-Gruppen, Programmer mit
     /// 5 Encodern, Tastenclustern und Level-Wheel. Titel mit "~" davor: kompakt (ohne Display).
     /// Alle Tasten sind Beispiele der Anordnung, nur Elemente mit Ziel sind belegt.
+    // Ziele je Pult fuer die gemeinsame Gesamtoberflaeche. Nur belegt, was der Adapter kennt.
+    func execFader(_ k: Int) -> WidgetTarget {
+        switch adapterID {
+        case "grandma3": .fader(page: 1, number: 200 + k)
+        case "eos": .fader(page: 1, number: k)
+        default: .namedFader("fader/\(k)")
+        }
+    }
+
+    /// Zeile 0 und 1: obere Tasten ueber dem Fader (Flash, Go), Zeile 2 und 3: Tasten darunter.
+    func execKey(_ row: Int, _ k: Int) -> WidgetTarget {
+        switch adapterID {
+        case "grandma3": .key(page: 1, number: (row + 1) * 100 + k)
+        case "chimp": row == 0 ? .namedKey("fader/\(k)/flash") : (row == 1 ? .namedKey("fader/\(k)/go") : .none)
+        default: .none
+        }
+    }
+
+    func keyTarget(_ title: String, _ ma3: String?) -> WidgetTarget {
+        switch adapterID {
+        case "grandma3": return ma3.map { WidgetTarget.command($0) } ?? .none
+        case "chimp":
+            let pad: [String: String] = ["Move": "move", "Copy": "copy", "Delete": "delete", "Goto": "goto", "Select": "select",
+                "Fixture": "fixture", "Group": "group", "Preset": "preset", "Sequ": "cuelist", "Cue": "cue", "Edit": "edit",
+                "Time": "time", "Store": "record", "At": "at", "Set": "set", "Shift": "shift", "Thru": "thru", "+": "plus",
+                "-": "minus", "Full": "full", "Off": "off", ".": "dot", "/*": "fw_slash"]
+            if let n = pad[title] ?? (title.count == 1 && title.first!.isNumber ? title : nil) { return .namedKey("programmer/keypad/\(n)") }
+            switch title {
+            case "Blind": return .namedKey("programmer/blind/btn")
+            case "Highlight", "Hightl": return .namedKey("programmer/highlight/btn")
+            case "Clear": return .namedKey("programmer/clear/btn")
+            case "Next": return .namedKey("programmer/select/next")
+            case "Prev": return .namedKey("programmer/select/previous")
+            case "Page+": return .namedKey("fader/page/next")
+            case "Page-": return .namedKey("fader/page/previous")
+            default: return .none
+            }
+        case "eos":
+            let n: [String: String] = ["Blind": "blind", "Clear": "clear_cmd", "Store": "record", "Update": "update",
+                                       "Delete": "delete", "Copy": "copy_to", "At": "at", "Esc": "clear_cmd"]
+            return n[title].map { WidgetTarget.namedKey($0) } ?? .none
+        default: return .none
+        }
+    }
+
     mutating func ma3Console() {
         newPage("Executors", cols: 132, rows: 88)
         // Je fuenf Executor-Spalten in einer gemeinsamen vertieften Wanne
@@ -81,17 +126,17 @@ private struct SurfaceBuilder {
             let k = i + 1
             let x = 4 + i * 8 + (i / 5) * 4
             add(.encoder, "~Knob A\(k)", .none, x + 2, 8, 2, 2)
-            add(.button, "≡", i < 10 ? .key(page: 1, number: 100 + k) : .none, x, 12, 6, 6)
+            add(.button, "≡", i < 10 ? execKey(0, k) : .none, x, 12, 6, 6)
             add(.encoder, "~Knob B\(k)", .none, x + 2, 21, 2, 2)
-            add(.button, "≡", i < 10 ? .key(page: 1, number: 300 + k) : .none, x, 25, 6, 6)
-            add(.fader, "~\(k)" + ((i % 5 == 2) ? "*" : ""), i < 10 ? .fader(page: 1, number: 200 + k) : .none, x, 36, 6, 32)
-            add(.button, "▬", i < 10 ? .key(page: 1, number: 400 + k) : .none, x, 72, 6, 6)
-            add(.button, "▬", i < 10 ? .key(page: 1, number: 500 + k) : .none, x, 81, 6, 6)
+            add(.button, "≡", i < 10 ? execKey(1, k) : .none, x, 25, 6, 6)
+            add(.fader, "~\(k)" + ((i % 5 == 2) ? "*" : ""), i < 10 ? execFader(k) : .none, x, 36, 6, 32)
+            add(.button, "▬", i < 10 ? execKey(2, k) : .none, x, 72, 6, 6)
+            add(.button, "▬", i < 10 ? execKey(3, k) : .none, x, 81, 6, 6)
         }
 
         newPage("Programmer", cols: 132, rows: 88)
         func key(_ t: String, _ c: String?, _ x: Int, _ y: Int, _ w: Int = 6, _ h: Int = 4) {
-            add(.button, t, c.map { WidgetTarget.command($0) } ?? .none, x, y, w, h)
+            add(.button, t, keyTarget(t, c), x, y, w, h)
         }
         func knob(_ n: String, _ x: Int, _ y: Int) { add(.encoder, "~Knob \(n)", .none, x, y, 2, 2) }
         // links: Prev/Next, kleine Knoepfe, Master, Pause/Go
@@ -100,12 +145,12 @@ private struct SurfaceBuilder {
         key("SelFix", nil, 7, 20); key("Down", nil, 14, 20)
         knob("L1", 10, 29); knob("L2", 16, 29)
         key("I", nil, 9, 34, 5, 4); key("I", nil, 16, 34, 5, 4)
-        add(.fader, "~M1*", .none, 9, 41, 5, 24)
-        add(.fader, "~M2", .none, 15, 41, 5, 24)
+        add(.fader, "~M1*", masterTarget(1), 9, 41, 5, 24)
+        add(.fader, "~M2", masterTarget(2), 15, 41, 5, 24)
         key("Pause", "Pause", 7, 70, 14, 4); key("Go-", "GoBack", 7, 75, 14, 4); key("Go+", "Go+", 7, 80, 14, 4)
         // Encoder
         for i in 0..<5 {
-            add(.encoder, "~Enc \(i + 1)", .none, 28 + i * 20 + (i >= 3 ? 1 : 0), 8, 14, 14)
+            add(.encoder, "~Enc \(i + 1)", i < 4 ? encoderTarget(i + 1) : .none, 28 + i * 20 + (i >= 3 ? 1 : 0), 8, 14, 14)
             knob("E\(i + 1)", 24 + i * 20 + (i >= 3 ? 1 : 0), 22)
         }
         // Mittelblock
