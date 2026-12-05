@@ -78,7 +78,7 @@ public struct GrandMA3Adapter: ConsoleAdapter {
         case .key(let page, let number, let pressed):
             try validate(page: page, number: number)
             return [OSCMessage("\(root)/\(profile.pageName)\(page)/\(profile.keyName)\(number)", [.int(pressed ? 1 : 0)])]
-        case .namedKey:
+        case .namedKey, .namedFader, .encoder:
             throw AdapterError.unsupported
         }
     }

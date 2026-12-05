@@ -20,12 +20,17 @@ public enum ConsoleAction: Equatable, Sendable {
     case key(page: Int, number: Int, pressed: Bool)
     /// Taste mit Namen (z. B. Eos "Go_0"), fuer Pulte ohne Seite/Nummer-Schema.
     case namedKey(name: String, pressed: Bool)
+    /// Fader mit Namen statt Seite/Nummer (z. B. Chimp "fader/3", "master/1"). Wert 0...1.
+    case namedFader(name: String, value: Double)
+    /// Drehgeber, relative Drehung in Rasterschritten (negativ = links).
+    case encoder(index: Int, delta: Int)
 
     var requiredCapability: ConsoleCapabilities {
         switch self {
         case .command: .commandLine
-        case .fader: .faders
+        case .fader, .namedFader: .faders
         case .key, .namedKey: .keys
+        case .encoder: .encoders
         }
     }
 }
@@ -37,6 +42,12 @@ public enum ConsoleFeedback: Equatable, Sendable {
     case playbackFader(object: String, function: String, handle: Int, value: Double)
     case playbackState(object: String, function: String, active: Bool, label: String)
     case encoderDelta(object: String, function: String, handle: Int, delta: Int)
+    /// Beschriftung eines Bedienelements (Chimp `/name`, `/text1`).
+    case label(control: String, text: String)
+    /// LED eines Bedienelements.
+    case led(control: String, on: Bool)
+    /// Wert eines benannten Faders.
+    case value(control: String, value: Double)
     /// Antwort auf Ping.
     case heartbeat
     case consoleText(String)
@@ -59,6 +70,17 @@ public enum LivenessPolicy: Equatable, Sendable {
     case silenceIsLoss(timeout: TimeInterval)
     /// Aktiver Ping. Kommt nach `timeout` keine Meldung, gilt die Verbindung als verloren.
     case ping(message: OSCMessage, interval: TimeInterval, timeout: TimeInterval)
+}
+
+/// Nachricht, die der Client regelmaessig sendet, damit das Pult ihn als verbunden fuehrt (Chimp `/ping`).
+/// Unabhaengig von `LivenessPolicy`: das Pult muss nicht antworten.
+public struct KeepAlive: Equatable, Sendable {
+    public var message: OSCMessage
+    public var interval: TimeInterval
+    public init(message: OSCMessage, interval: TimeInterval) {
+        self.message = message
+        self.interval = interval
+    }
 }
 
 /// Mit welchem Transport ein Adapter standardmaessig spricht.
@@ -96,6 +118,7 @@ public protocol ConsoleAdapter: Sendable {
     var defaultTransport: TransportSpec { get }
     var defaultPort: UInt16? { get }
     var liveness: LivenessPolicy { get }
+    var keepAlive: KeepAlive? { get }
     /// Nachrichten, die nach jedem (Wieder-)Verbinden gesendet werden.
     func handshakeMessages() -> [OSCMessage]
     /// Nur fuer Adapter ohne OSC.
@@ -106,6 +129,7 @@ public protocol ConsoleAdapter: Sendable {
 
 extension ConsoleAdapter {
     public var liveness: LivenessPolicy { .none }
+    public var keepAlive: KeepAlive? { nil }
     public func handshakeMessages() -> [OSCMessage] { [] }
     public var textChannel: TextChannelKind? { nil }
     public var defaultPort: UInt16? { nil }

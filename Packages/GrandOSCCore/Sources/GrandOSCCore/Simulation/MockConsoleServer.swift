@@ -31,6 +31,32 @@ public enum MockResponders {
         }
     }
 
+    /// SIMULATION: LED folgt der Taste (Blind, Highlight, Fan, Clear), Keypad-Taste erscheint in der Kommandozeile,
+    /// Fader-Wert setzt den Namen. Alles erfunden, das Handbuch beschreibt kein Rueckmeldeverhalten.
+    public static func chimp() -> MockResponder {
+        { message in
+            let a = message.address
+            let pressed: Bool = {
+                switch message.arguments.first {
+                case .float(let f)?: return f != 0
+                case .int(let i)?: return i != 0
+                default: return false
+                }
+            }()
+            if a.hasSuffix("/btn"), a.hasPrefix("/chimp/programmer/") {
+                return [OSCMessage(String(a.dropLast(3)) + "led", [.float(pressed ? 1 : 0)])]
+            }
+            if a.hasPrefix("/chimp/programmer/keypad/"), pressed {
+                let key = a.split(separator: "/").last.map(String.init) ?? ""
+                return [OSCMessage("/chimp/programmer/commandline/content", [.string("SIM " + key)])]
+            }
+            if a.hasPrefix("/chimp/fader/"), a.hasSuffix("/value") {
+                return [OSCMessage(String(a.dropLast(5)) + "name", [.string("SIM Fader")])]
+            }
+            return []
+        }
+    }
+
     /// Beantwortet `/eos/ping` mit `/eos/out/ping` und spiegelt `/eos/cmd` als `/eos/out/cmd`.
     public static func eos() -> MockResponder {
         { message in

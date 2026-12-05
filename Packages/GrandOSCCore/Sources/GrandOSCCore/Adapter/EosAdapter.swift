@@ -79,8 +79,8 @@ public struct EosAdapter: ConsoleAdapter {
         case .namedKey(let name, let pressed):
             guard !name.isEmpty, !name.contains("/") else { throw AdapterError.invalidArgument("Ungueltiger Tastenname") }
             return [OSCMessage("\(root)/key/\(name)", [.float(pressed ? 1 : 0)])]
-        case .key:
-            throw AdapterError.unsupported   // Eos kennt Tasten nur ueber Namen
+        case .key, .namedFader, .encoder:
+            throw AdapterError.unsupported   // Eos: Tasten nur ueber Namen, Fader ueber Bank/Index
         }
     }
 

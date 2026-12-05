@@ -17,7 +17,7 @@ Alle Angaben ohne Hardware-Test. Der Teststatus gehoert nach TESTING.md.
 | ETC Eos | ja | TCP bevorzugt, UDP moeglich | TCP 3032, UDP 8000/8001 empfohlen | ja, umfangreich | 2 |
 | ChamSys MagicQ | ja | UDP | offen | offen (bei QuickQ ja, schaltbar) | 3 |
 | Obsidian Onyx | ja | UDP (vermutet) | offen | offen | 4 |
-| Infinity Chimp 300.G2 | laut Handbuch-Inhaltsverzeichnis ja | offen | offen | offen | 5, erst nach Handbuchcheck |
+| Infinity Chimp 300.G2 | ja (Handbuch V2-05, Kapitel 14.8) | UDP | Konsole empfaengt auf 8000, sendet an Client auf 9000 (laut TouchOSC-Bild) | ja, nur Namen, LEDs, Kommandozeilentext (Richtung vermutet) | 2, Adapter gebaut |
 | Avolites Titan | nein, eigene HTTP-API | HTTP | 4430 | nur Polling | 6, eigener Adapter-Typ |
 | grandMA2 | nein | Telnet, MSC | Telnet 30000, MSC UDP 6004 | Telnet-Textausgabe | 7, kein OSC-Adapter |
 
@@ -108,10 +108,45 @@ Quelle: https://support.obsidiancontrol.com/Content/Onyx_Manual/Networking/OSC.h
 
 ## Infinity Chimp 300.G2
 
-**Gesichert:** Das Chimp-300.G2-Handbuch enthaelt laut Inhaltsverzeichnis in Kapitel 14 (Inputs und Outputs) die Abschnitte "OSC (Open Sound Control)", "OSC via Wireless LAN", "How to Setup OSC", "Touch OSC Application" und "OSC Commands" (Seiten 85 bis 86) sowie Art-Net, MIDI Input und MIDI Input Mapping. Die Konsole hat MIDI In/Out/Thru.
-Quelle: https://jpleisure.co.uk/Data/infinity_chimp300g2_manual.pdf
+Quelle: lokal gelesenes Handbuch "55014_FULL_MANUAL_GB_V2-05.pdf", Kapitel 14.8 (Seiten 85 bis 87 gedruckt, 86 bis 88 in der PDF) und MIDI Input Mapping (Seite 80 gedruckt). Die Tabellen habe ich als Seitenbild gelesen, die Verschachtelung der Pfade ist daher gesichert. Das aeltere Handbuch V1-09 enthaelt kein OSC-Kapitel (nur MIDI Input). OSC gibt es also erst ab einer neueren Software-Version, welche genau, ist offen.
 
-**Offen, wichtig:** Der Text hinter diesen Ueberschriften war ueber meine Werkzeuge nicht lesbar (nur die ersten rund 120000 Zeichen der PDF kamen an). Ports, Adressen, Transport und Feedback sind also **nicht verifiziert**. Wahrscheinlich ist ein TouchOSC-orientiertes UDP-Schema mit kleiner Befehlsmenge. Das ist Spekulation. Naechster Schritt: PDF lokal oeffnen (Seiten 85 und 86) und diesen Abschnitt hier nachtragen, bevor ein Chimp-Adapter entsteht.
+**Allgemein [gesichert]:** OSC-Eingang auf jedem Pult der Chimp-Serie. Aktivierung: Setup -> Input Output -> Tab "OSC Connection" -> "Enable OSC Input". Die Seite zeigt "Clients Connected". OSC laeuft ueber UDP, das Handbuch rät bei WLAN fuer showkritische Aufgaben ab. Es gibt TouchOSC-Beispieldateien auf der Highlite-Website (Downloads des Chimp300 G2).
+
+**TouchOSC-Konfiguration laut Bildschirmfoto [gesichert]:** Host = Konsolen-IP. "OSC Port (outgoing): 8000", "OSC Port (incoming): 9000" (aus Sicht der App: die App sendet an die Konsole auf 8000 und empfaengt auf 9000). Optionen: "Accelerometer (/accxyz)" an, "Send Ping (/ping)" an, "Delay: 60s".
+- [vermutet] Der Ping kommt von der App an die Konsole (alle 60 s), damit die Konsole den Client in "Clients Connected" fuehrt. Das Handbuch sagt es nicht. Dass die Konsole ihre Rueckmeldungen nur an gemeldete Clients sendet, ist ebenfalls [vermutet].
+- [offen] Ob der Ping Argumente braucht, ob die Konsole darauf antwortet, an welche IP und welchen Port sie Rueckmeldungen schickt (vermutlich Absender-IP, Port 9000).
+
+**Pfade [gesichert]**, alle mit Praefix `/chimp`. Daten bei Tasten: 0 = losgelassen, 1 = gedrueckt.
+- `/chimp/fader/<1-30>/go`, `/pause`, `/flash` (Taste), `/value` (Fader, "0 < 1000"), `/name` (String)
+- `/chimp/fader/page/next`, `/previous`, `/template` (Taste), `/name` (String)
+- `/chimp/master/<1-4>/flash` (Taste), `/value` ("0 < 1000")
+- `/chimp/executor/<1-10>/flash` (Taste), `/name` (String)
+- `/chimp/executor/page/next`, `/previous`, `/template` (Taste), `/name` (String)
+- `/chimp/virtual_executor/<1-128>/flash` (Taste), `/name` (String)
+- `/chimp/programmer/keypad/<taste>` mit record, edit, delete, copy, move, name, open, select, link, load, off, skip, goto, time, fixture, group, preset, cuelist, cue, effect, minus, plus, thru, full, at, fw_slash, backspace, 0 bis 9, dot, enter, shift, home, set
+- `/chimp/programmer/blind`, `/highlight`, `/fan`, `/clear`: je `/btn` (Taste) und `/led` (0 = aus, 1 = an)
+- `/chimp/programmer/select/<all_none|next|previous|even_odd|first_second_half|random|shuffle_selection|invert>` (Taste)
+- `/chimp/programmer/feature/select/<intensity|position|color|gobo|beam|shaper|control|special>` (Taste)
+- `/chimp/programmer/commandline/content` (String), `/chimp/programmer/commandline/error_led` (0/1)
+- `/chimp/programmer/encoder/<1-4>/btn` (Taste), `/inc` ("-5 < 5", variabler Wert), `/text1`, `/text2` (String)
+- `/chimp/programmer/pan_tilt` ("0 < 1", XY-Wert), `/chimp/use_accel` (Taste), `/chimp/sync` (Taste)
+
+**Richtung [vermutet]:** Die Tabelle nennt keine Richtung. Aus den Namen: `/name`, `/led`, `/error_led`, `/content`, `/text1`, `/text2` sind Ausgaben der Konsole (Rueckmeldung), Tasten, `/value`, `/inc`, `/pan_tilt` Eingaben. `/value` koennte auch Rueckmeldung sein.
+
+**Nicht vorhanden [gesichert]:** Es gibt keinen OSC-Befehl, der eine Kommandozeile als Text entgegennimmt. Die Kommandozeile kann nur ueber Keypad-Tasten bedient und als Text (`commandline/content`) gelesen werden. Es gibt keine Ping-Antwort in der Tabelle.
+
+**Offen [wichtig]:**
+- Datentyp der Argumente (Int oder Float). Fuer Tasten und Werte nennt das Handbuch nur Wertebereiche. TouchOSC sendet ueblicherweise Floats.
+- Bedeutung von "0 < 1000" beim Fader: vermutlich 0 bis 1000, nicht verifiziert.
+- Ob Fader-/Master-Werte als Rueckmeldung kommen, wenn am Pult bewegt wird.
+- Ab welcher Software-Version OSC existiert.
+
+**MIDI Input Mapping [gesichert]** (Handbuch Seite 80, Aktivierung: Setup -> Input Output -> Tab "Midi Input" -> "Enable Midi Input"; MIDI-Kanal nicht genannt):
+- Note On/Off 0 bis 59: Executor, Seiten 1 bis 6 mit je 10 Executoren
+- Note On/Off 60 bis 91: Virtual Executor 1 bis 32
+- Note On/Off 100 bis 102: Master Speed Tapsync 1 bis 3
+- Note On/Off 103 bis 105: Master Fade Tapsync 1 bis 3
+Der Chimp hat MIDI In, Out und Thru (DIN). Faderwerte per Controller sind im Handbuch nicht genannt [offen].
 
 ## Avolites Titan
 
@@ -142,10 +177,10 @@ Quelle: https://help2.malighting.com/Page/grandMA2/remote_control_msc/en/3.3
 4. **Adressen nie hart im Kern kodieren.** MA3-Prefix, Page-, Fader- und Key-Namen sind am Pult frei einstellbar, die Playback-Adressen aendern sich zwischen Versionen. Versionsprofile im Adapter.
 5. **Verbindungsstatus pro Pult:** Eos hat `/eos/ping`, MA3 hat nichts. Dafuer braucht der Adapter-Vertrag ein optionales "Liveness"-Verfahren.
 6. **Nicht-OSC-Pulte (grandMA2, Titan) brauchen einen Textkanal-Transport** (Telnet, HTTP). Entscheidung dazu gehoert in ROADMAP.md, nicht in diese Datei.
-7. **Chimp, Onyx und MagicQ erst nach Pruefen der Originalunterlagen** (siehe offene Punkte oben), nicht auf Basis dieser Datei bauen.
+7. **Chimp ist gelesen und gebaut (Adapter, nur simuliert getestet).** Onyx und MagicQ erst nach Pruefen der Originalunterlagen, nicht auf Basis dieser Datei bauen.
 
 ## Nicht erledigt
 
 - Kein Hardwaretest, keine Mitschnitte.
-- Chimp-OSC-Kapitel, Onyx-OSC-Mapping-PDF und MagicQ-OSC-Seite waren nicht lesbar.
+- Onyx-OSC-Mapping-PDF und MagicQ-OSC-Seite waren nicht lesbar. Das Chimp-Kapitel wurde nachgetragen (lokales Handbuch).
 - Eos-Cue-Feedbackadressen (active/pending) nicht verifiziert.

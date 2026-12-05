@@ -16,6 +16,8 @@ public actor ConnectionManager {
     private let handshake: [OSCMessage]
     public private(set) var lastReceivedAt: Date?
     private var pingTask: Task<Void, Never>?
+    private var keepAliveTask: Task<Void, Never>?
+    private let keepAlive: KeepAlive?
     private let stateContinuation: AsyncStream<ConnectionState>.Continuation
     private let messageContinuation: AsyncStream<OSCMessage>.Continuation
 
@@ -32,11 +34,13 @@ public actor ConnectionManager {
     public init(backoff: Backoff = .default,
                 liveness: LivenessPolicy = .none,
                 handshake: [OSCMessage] = [],
+                keepAlive: KeepAlive? = nil,
                 makeTransport: @escaping @Sendable () -> any OSCTransport) {
         machine = ConnectionStateMachine(backoff: backoff)
         self.makeTransport = makeTransport
         self.liveness = liveness
         self.handshake = handshake
+        self.keepAlive = keepAlive
         let (s, sc) = AsyncStream<ConnectionState>.makeStream(bufferingPolicy: .bufferingNewest(32))
         stateUpdates = s
         stateContinuation = sc
@@ -49,7 +53,8 @@ public actor ConnectionManager {
     public init(adapter: any ConsoleAdapter, backoff: Backoff = .default,
                 makeTransport: @escaping @Sendable () -> any OSCTransport) {
         self.init(backoff: backoff, liveness: adapter.liveness,
-                  handshake: adapter.handshakeMessages(), makeTransport: makeTransport)
+                  handshake: adapter.handshakeMessages(), keepAlive: adapter.keepAlive,
+                  makeTransport: makeTransport)
     }
 
     public func connect() { apply(.connectRequested) }
@@ -91,6 +96,7 @@ public actor ConnectionManager {
             lastReceivedAt = nil
             armLiveness()
             startPing()
+            startKeepAlive()
         case .lost(let delay, _):
             teardown()
             scheduleRetry(after: delay)
@@ -104,6 +110,7 @@ public actor ConnectionManager {
         retryTask?.cancel(); retryTask = nil
         livenessTask?.cancel(); livenessTask = nil
         pingTask?.cancel(); pingTask = nil
+        keepAliveTask?.cancel(); keepAliveTask = nil
         transport?.stop()
         transport = nil
     }
@@ -175,6 +182,20 @@ public actor ConnectionManager {
     }
 
     private func livenessExpired() { apply(.livenessTimeout) }
+
+    /// Sendet die Keep-alive-Nachricht sofort und dann alle `interval` Sekunden.
+    private func startKeepAlive() {
+        guard let ka = keepAlive, state == .connected else { return }
+        let data = OSCCodec.encode(ka.message)
+        keepAliveTask?.cancel()
+        keepAliveTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self, let t = await transport else { return }
+                try? await t.send(data)
+                try? await Task.sleep(for: .seconds(ka.interval))
+            }
+        }
+    }
 
     /// Aktiver Ping: alle `interval` senden, nach `timeout` ohne Empfang gilt die Verbindung als verloren.
     private func startPing() {
