@@ -1,0 +1,66 @@
+name: GrandOSC
+options:
+  bundleIdPrefix: app.grandosc
+  deploymentTarget:
+    macOS: "14.0"
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  GrandOSCCore:
+    path: Packages/GrandOSCCore
+targets:
+  GrandOSC-macOS:
+    type: application
+    platform: macOS
+    sources: [Apps/Shared, Apps/macOS]
+    dependencies:
+      - package: GrandOSCCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.grandosc.macos
+        PRODUCT_NAME: GrandOSC
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: GrandOSC
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        CODE_SIGN_ENTITLEMENTS: Apps/macOS/GrandOSC.entitlements
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+  GrandOSC-iPad:
+    type: application
+    platform: iOS
+    sources: [Apps/Shared, Apps/iOS]
+    dependencies:
+      - package: GrandOSCCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.grandosc.ipad
+        PRODUCT_NAME: GrandOSC
+        TARGETED_DEVICE_FAMILY: "2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: GrandOSC
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GrandOSC sendet OSC-Befehle an Dein Lichtpult im lokalen Netzwerk."
+  GrandOSC-iPhone:
+    type: application
+    platform: iOS
+    sources: [Apps/Shared, Apps/iOS]
+    dependencies:
+      - package: GrandOSCCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.grandosc.iphone
+        PRODUCT_NAME: GrandOSC
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: GrandOSC
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GrandOSC sendet OSC-Befehle an Dein Lichtpult im lokalen Netzwerk."

@@ -8,7 +8,12 @@ Entscheidung: Swift 6 + SwiftUI, nativ. Begruendung: CoreMIDI, Network.framework
   - Model: Profile, Layout, Page, Widget (Codable, versioniert, JSON).
   - Adapter: Protokoll `ConsoleAdapter` (Capabilities, send(Action), Feedback-Stream). Herstellerdaten in Profilen.
   - Connection: Zustandsautomat (disconnected, connecting, connected, lost) mit Backoff.
-- Apps (spaeter): GrandOSC-macOS, GrandOSC-iPad, GrandOSC-iPhone, geteilte SwiftUI-Widgets, plattformeigene Layouts.
+  - Simulation: `MockConsoleServer`, UDP-Mock-Pult, ueberall als SIMULATION gekennzeichnet.
+  - `ConsoleSession` verbindet ConnectionManager und Adapter (Aktion rein, Rueckmeldung raus).
+- Apps: `Apps/Shared` (SwiftUI, gemeinsam), `Apps/macOS`, `Apps/iOS`. Drei Ziele in `project.yml` (xcodegen): GrandOSC-macOS, GrandOSC-iPad, GrandOSC-iPhone. Bundle-IDs `app.grandosc.*` sind Platzhalter, Team zum Signieren in Xcode setzen. Plattformeigene Layouts folgen.
+
+## Verbindung: Bedeutung von "connected"
+UDP ist verbindungslos. `connected` heisst "Transport bereit", nicht "Pult antwortet". Optional kann der ConnectionManager eine Liveness-Zeit pruefen (kommt nichts vom Pult, wird der Zustand `lost`). Fuer MA3 ist sie noch aus, weil unklar ist, ob das Pult von sich aus sendet.
 
 ## Capabilities
 Jeder Adapter meldet, was er kann (Fader, Tasten, Encoder, Feedback). Widgets zeigen nur Verfuegbares; OSC-Verbindung heisst nie automatisch "alles geht".

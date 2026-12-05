@@ -10,3 +10,7 @@ Sprache in Chat und Doku: Deutsch, Du-Form, keine Emojis, keine Gedankenstriche,
 - Modelle: Sonnet 5.5 Standard, Opus 5.5 gezielt, nie Fable.
 - Doku nur in PRODUCT, ARCHITECTURE, DESIGN, ROADMAP, TESTING. Keine Duplikate.
 - Entwicklung lokal auf dem Mac (Xcode), dann nach GitHub pushen.
+
+## Bauen
+- Package testen: `cd Packages/GrandOSCCore && swift test`
+- Xcode-Projekt erzeugen: `xcodegen generate` im Repo-Root (Quelle der Wahrheit ist `project.yml`)
