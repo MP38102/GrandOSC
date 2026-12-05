@@ -18,7 +18,7 @@ struct ConsoleView: View {
             HStack(spacing: 0) {
                 if model.showsCombined { PultView() }
                 else if model.layoutEditorEnabled { CanvasView() }
-                else { PanelSection(pageID: model.selectedPageID).padding(6) }
+                else { PanelSection(pageID: model.selectedPageID).padding(6).id(model.selectedPageID).transition(.opacity.combined(with: .scale(scale: 0.99))) }
                 if model.editMode, !compact, let w = model.selectedWidget {
                     InspectorView(widget: w).frame(width: 300)
                         .overlay(alignment: .leading) { Rectangle().fill(Theme.line).frame(width: 1) }
@@ -75,10 +75,10 @@ private struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Circle().fill(model.statusColor).frame(width: 10, height: 10)
+            StatusDot(color: model.statusColor, pulsing: model.isConnected)
             Text(model.statusText).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
             if model.demoMode {
-                Text("SIMULATION").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(.black)
+                Text("SIMULATION").font(.system(size: 9, weight: .bold, design: .default)).foregroundStyle(.black)
                     .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.warning, in: Capsule())
                     .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
             }
@@ -214,7 +214,7 @@ struct LogSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(Array(model.log.enumerated()), id: \.offset) { _, line in
-                        Text(line).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.textMuted)
+                        Text(line).font(.system(size: 11, design: .default)).foregroundStyle(Theme.textMuted)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding()
@@ -230,36 +230,44 @@ struct LogSheet: View {
 }
 
 
-/// Hardwareartige Umschalttasten fuer die Panels.
+/// Umschalter fuer die Panels: ein Segment mit gleitender Auswahl.
 private struct PanelSwitch: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var ns
 
     var body: some View {
-        HStack(spacing: 4) {
-            if sizeClass != .compact && model.layout.pages.count == 3 { key("PULT", on: model.showAllPanels) { model.showAllPanels = true } }
+        HStack(spacing: 2) {
+            if sizeClass != .compact && model.layout.pages.count == 3 {
+                seg("Pult", on: model.showAllPanels) { model.showAllPanels = true }
+            }
             ForEach(model.layout.pages) { p in
-                key(p.name.uppercased(), on: !model.showsCombined && p.id == model.selectedPageID) {
+                seg(p.name, on: !model.showsCombined && p.id == model.selectedPageID) {
                     model.selectedPageID = p.id
                     model.showAllPanels = false
                 }
             }
         }
+        .padding(2)
+        .background(Theme.groove, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 
-    private func key(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 2) {
-                Rectangle().fill(on ? Theme.accent : Color.black.opacity(0.7)).frame(height: 3)
-                    .shadow(color: on ? Theme.accent.opacity(0.8) : .clear, radius: 3)
-                Text(title).font(.system(size: 9, weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color(white: on ? 0.95 : 0.7)).lineLimit(1).minimumScaleFactor(0.6)
-            }
-            .padding(.horizontal, 8).padding(.bottom, 5)
-            .frame(minWidth: 56, minHeight: 32)
-            .background(LinearGradient(colors: [Theme.keyTop, Theme.keyBottom], startPoint: .top, endPoint: .bottom),
-                        in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(.white.opacity(0.07), lineWidth: 1))
+    private func seg(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tap()
+            if reduceMotion { action() } else { withAnimation(.spring(response: 0.28, dampingFraction: 0.85), action) }
+        } label: {
+            Text(title).font(.system(size: 12, weight: .semibold)).tracking(0.2)
+                .foregroundStyle(on ? Color.white : Theme.textMuted)
+                .padding(.horizontal, 14).frame(minWidth: 64, minHeight: 28)
+                .background {
+                    if on {
+                        RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.surfaceRaised)
+                            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.white.opacity(0.1), lineWidth: 1))
+                            .matchedGeometryEffect(id: "sel", in: ns)
+                    }
+                }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
@@ -276,7 +284,7 @@ struct PanelSection: View {
         let name = model.layout.pages.first { $0.id == pageID }?.name ?? ""
         VStack(alignment: .leading, spacing: 2) {
             if model.layout.dimensions(ofPage: pageID).columns < 100 {
-                Text(name.uppercased()).font(.system(size: 9, weight: .bold, design: .monospaced))
+                Text(name.uppercased()).font(.system(size: 9, weight: .bold, design: .default))
                     .foregroundStyle(Theme.silk).padding(.leading, 4)
             }
             CanvasView(pageID: pageID)
@@ -317,5 +325,29 @@ struct PultView: View {
         }
         .padding(6)
         .background(Color.black.opacity(0.25))
+    }
+}
+
+/// Verbindungspunkt mit dezentem Puls, solange verbunden.
+private struct StatusDot: View {
+    let color: Color
+    let pulsing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var phase = false
+
+    var body: some View {
+        ZStack {
+            if pulsing && !reduceMotion {
+                Circle().fill(color.opacity(0.35)).frame(width: 10, height: 10)
+                    .scaleEffect(phase ? 2.2 : 1).opacity(phase ? 0 : 0.8)
+            }
+            Circle().fill(color).frame(width: 10, height: 10)
+        }
+        .frame(width: 18, height: 18)
+        .animation(.easeOut(duration: 0.3), value: color)
+        .onAppear {
+            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) { phase = true }
+        }
+        .accessibilityHidden(true)
     }
 }

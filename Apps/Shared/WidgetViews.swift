@@ -58,7 +58,7 @@ private struct MiniDisplay: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased()).font(.system(size: 8, weight: .bold, design: .monospaced))
+            Text(title.uppercased()).font(.system(size: 8, weight: .semibold)).tracking(0.6)
                 .foregroundStyle(color.opacity(0.95)).lineLimit(1).minimumScaleFactor(0.6)
             if let v = value {
                 GeometryReader { g in
@@ -68,7 +68,7 @@ private struct MiniDisplay: View {
                     }
                 }
                 .frame(height: 4)
-                Text("\(Int((v * 100).rounded()))").font(.system(size: 10, weight: .semibold, design: .monospaced))
+                Text("\(Int((v * 100).rounded()))").font(.system(size: 10, weight: .semibold, design: .default))
                     .foregroundStyle(Theme.text.opacity(0.9))
             }
         }
@@ -81,6 +81,7 @@ private struct MiniDisplay: View {
 
 struct FaderWidget: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let widget: PanelWidget
 
     var body: some View {
@@ -114,7 +115,7 @@ struct FaderWidget: View {
                                 .position(x: cx + 12, y: y)
                         }
                         if major && numbers {
-                            Text("\(n * 10)").font(.system(size: 7, design: .monospaced)).foregroundStyle(Theme.silk.opacity(0.8))
+                            Text("\(n * 10)").font(.system(size: 7).monospacedDigit()).foregroundStyle(Theme.silk.opacity(0.8))
                                 .position(x: cx - 22, y: y)
                         }
                     }
@@ -146,6 +147,7 @@ struct FaderWidget: View {
                         .frame(width: compact ? 26 : min(geo.size.width * 0.62, 34), height: cap)
                         .position(x: cx, y: capY + cap / 2)
                 }
+                .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.78), value: value)
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { g in
                     model.setValue(widget, 1 - (g.location.y - cap / 2) / travel)
@@ -164,39 +166,57 @@ struct FaderWidget: View {
 
 struct ButtonWidget: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let widget: PanelWidget
     @State private var down = false
+
+    /// Wichtigkeit: Haupttasten treten hervor, Nebentasten bleiben zurueckhaltend.
+    private enum Tier { case go, main, normal }
+    private var tier: Tier {
+        switch widget.title {
+        case "Go+", "Go": .go
+        case "Pause", "Go-", "Clear", "Store", "Update", "Oops", "Blind", "Flash": .main
+        default: .normal
+        }
+    }
 
     var body: some View {
         let active = model.pressedStates[widget.id] ?? false
         let ledOn = down || active
+        let tint: Color = tier == .go ? Theme.ok : Theme.accent
+        let top: Color = tier == .normal ? Theme.keyTop.opacity(0.85) : Color(white: 0.27)
         ZStack {
-            RoundedRectangle(cornerRadius: 6)
-                .fill(LinearGradient(colors: down ? [Theme.keyBottom, Theme.keyBottom] : [Theme.keyTop, Theme.keyBottom],
-                                     startPoint: .top, endPoint: .bottom))
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.08), lineWidth: 1))
-                .shadow(color: .black.opacity(0.6), radius: 0, y: down ? 0 : 1.5)
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(LinearGradient(colors: [top, Theme.keyBottom], startPoint: .top, endPoint: .bottom))
+                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .stroke(tier == .go ? Theme.ok.opacity(0.45) : Color.white.opacity(tier == .main ? 0.14 : 0.07), lineWidth: 1))
+                .shadow(color: .black.opacity(0.55), radius: 0, y: down ? 0 : 1.5)
             VStack(spacing: 0) {
-                Rectangle().fill(ledOn ? Theme.accent : Color.clear)
-                    .frame(height: 2)
-                    .shadow(color: ledOn ? Theme.accent.opacity(0.9) : .clear, radius: 4)
+                Capsule().fill(ledOn ? tint : tint.opacity(tier == .normal ? 0 : 0.28))
+                    .frame(width: 14, height: 2)
+                    .shadow(color: ledOn ? tint.opacity(0.9) : .clear, radius: 4)
+                    .padding(.top, 3)
                 Spacer(minLength: 0)
-                Text(widget.title).font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Color(white: 0.82))
+                Text(widget.title)
+                    .font(.system(size: tier == .normal ? 10 : 11, weight: tier == .normal ? .medium : .semibold))
+                    .tracking(0.2)
+                    .foregroundStyle(Color(white: tier == .normal ? 0.7 : 0.94))
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
                     .padding(.horizontal, 2)
                 Spacer(minLength: 0)
             }
-            .padding(.top, 2).padding(.horizontal, 5).padding(.bottom, 2)
+            .padding(.horizontal, 5).padding(.bottom, 3)
         }
         .padding(1)
-        .offset(y: down ? 1 : 0)
-        .animation(.easeOut(duration: 0.06), value: down)
+        .scaleEffect(down && !reduceMotion ? 0.96 : 1)
+        .animation(reduceMotion ? nil : .spring(response: 0.18, dampingFraction: 0.7), value: down)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: ledOn)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 0)
             .onChanged { _ in
                 guard !down else { return }
                 down = true
+                Haptics.tap()
                 model.press(widget, down: true)
             }
             .onEnded { _ in
@@ -255,7 +275,7 @@ struct EncoderWidget: View {
             MiniDisplay(title: widget.title, value: absolute ? value : nil, color: Theme.executor[0])
                 .overlay(alignment: .bottomLeading) {
                     if !absolute, let t = turn {
-                        Text(t > 0 ? "+\(t)" : "\(t)").font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        Text(t > 0 ? "+\(t)" : "\(t)").font(.system(size: 10, weight: .semibold, design: .default))
                             .foregroundStyle(Theme.text).padding(.horizontal, 4).padding(.bottom, 3)
                     }
                 }
@@ -336,9 +356,9 @@ struct LabelWidget: View {
         HStack(spacing: 6) {
             if widget.showsStatus {
                 Circle().fill(model.statusColor).frame(width: 7, height: 7)
-                Text(model.statusText.uppercased()).font(.system(size: 9, weight: .bold, design: .monospaced)).lineLimit(2)
+                Text(model.statusText.uppercased()).font(.system(size: 9, weight: .bold, design: .default)).lineLimit(2)
             } else {
-                Text(widget.title.uppercased()).font(.system(size: 9, weight: .bold, design: .monospaced)).lineLimit(2)
+                Text(widget.title.uppercased()).font(.system(size: 9, weight: .bold, design: .default)).lineLimit(2)
             }
             Spacer(minLength: 0)
         }
@@ -346,5 +366,14 @@ struct LabelWidget: View {
         .padding(6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Leichte Haptik beim Tastendruck (nur iPhone und iPad).
+enum Haptics {
+    @MainActor static func tap() {
+        #if os(iOS)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.6)
+        #endif
     }
 }
