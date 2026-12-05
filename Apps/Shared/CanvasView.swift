@@ -4,27 +4,33 @@ import GrandOSCCore
 /// Rasterflaeche einer Seite. Live Mode: Widgets bedienen. Edit Mode: verschieben, vergroessern, auswaehlen.
 struct CanvasView: View {
     @Environment(AppModel.self) private var model
+    var pageID: UUID?
+    private var page: LayoutPage {
+        model.layout.pages.first { $0.id == (pageID ?? model.selectedPageID) } ?? model.currentPage
+    }
 
     var body: some View {
         GeometryReader { geo in
-            let dim = model.layout.dimensions(ofPage: model.selectedPageID)
+            let dim = model.layout.dimensions(ofPage: page.id)
             let cols = dim.columns, rows = dim.rows
             // Zellen duerfen hoeher als breit sein, damit Flaeche genutzt wird (Seitenverhaeltnis begrenzt).
             let cw = max(geo.size.width / CGFloat(cols), 1)
-            let ch = max(min(geo.size.height / CGFloat(rows), cw * 1.7), cw * 0.6)
+            let ch = model.layoutEditorEnabled
+                ? max(min(geo.size.height / CGFloat(rows), cw * 1.7), cw * 0.6)
+                : max(min(geo.size.height / CGFloat(rows), cw * 1.05), 8)
             let cell = CGSize(width: cw, height: ch)
             ZStack(alignment: .topLeading) {
                 if model.editMode { GridBackdrop(cols: cols, rows: rows, cell: cell) }
-                ForEach(model.currentPage.widgets) { w in
+                ForEach(page.widgets) { w in
                     PlacedWidget(widget: w, cell: cell)
                 }
             }
             .frame(width: cell.width * CGFloat(cols), height: cell.height * CGFloat(rows), alignment: .topLeading)
             .contentShape(Rectangle())
             .onTapGesture { if model.editMode { model.selectedWidgetID = nil } }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .padding(8)
+        .padding(model.layoutEditorEnabled ? 8 : 0)
         .overlay {
             if model.editMode {
                 RoundedRectangle(cornerRadius: 6).stroke(Theme.edit, lineWidth: 2).allowsHitTesting(false)
@@ -54,7 +60,7 @@ private struct PlacedWidget: View {
     @State private var dragOffset: CGSize = .zero
     @State private var resizeOffset: CGSize = .zero
 
-    private let gap: CGFloat = 4
+    private var gap: CGFloat { model.layoutEditorEnabled ? 4 : 2.5 }
 
     private var moveTarget: (col: Int, row: Int) {
         (widget.rect.col + Int((dragOffset.width / cell.width).rounded()),

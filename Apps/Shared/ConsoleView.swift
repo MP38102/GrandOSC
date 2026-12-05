@@ -15,9 +15,11 @@ struct ConsoleView: View {
         VStack(spacing: 0) {
             if model.demoMode { SimulationBanner() }
             TopBar(showConnection: $showConnection, showLog: $showLog)
-            PageTabs(renamingPage: $renamingPage, pageName: $pageName)
+            if model.layoutEditorEnabled { PageTabs(renamingPage: $renamingPage, pageName: $pageName) }
             HStack(spacing: 0) {
-                CanvasView()
+                if model.showsCombined { PultView() }
+                else if model.layoutEditorEnabled { CanvasView() }
+                else { PanelSection(pageID: model.selectedPageID).padding(6) }
                 if model.editMode, !compact, let w = model.selectedWidget {
                     InspectorView(widget: w).frame(width: 300)
                         .overlay(alignment: .leading) { Rectangle().fill(Theme.line).frame(width: 1) }
@@ -75,8 +77,9 @@ private struct TopBar: View {
     var body: some View {
         HStack(spacing: 10) {
             Circle().fill(model.statusColor).frame(width: 10, height: 10)
-            Text(model.statusText).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(model.statusText).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 6)
+            if !model.layoutEditorEnabled { PanelSwitch() }
             if model.editMode {
                 if model.selectedWidget != nil {
                     Button { model.inspectorOpen = true } label: { Image(systemName: "slider.horizontal.3") }
@@ -109,8 +112,8 @@ private struct TopBar: View {
             }
         }
         .font(.system(size: 17))
-        .padding(.horizontal, 14).padding(.vertical, 8)
-        .background(Theme.surface)
+        .padding(.horizontal, 12).padding(.vertical, 5)
+        .background(Theme.chassis)
     }
 }
 
@@ -219,5 +222,94 @@ struct LogSheet: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
         }
         .frame(minWidth: 360, minHeight: 300)
+    }
+}
+
+
+/// Hardwareartige Umschalttasten fuer die Panels.
+private struct PanelSwitch: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if sizeClass != .compact { key("PULT", on: model.showAllPanels) { model.showAllPanels = true } }
+            ForEach(model.layout.pages) { p in
+                key(p.name.uppercased(), on: !model.showsCombined && p.id == model.selectedPageID) {
+                    model.selectedPageID = p.id
+                    model.showAllPanels = false
+                }
+            }
+        }
+    }
+
+    private func key(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 2) {
+                Rectangle().fill(on ? Theme.accent : Color.black.opacity(0.7)).frame(height: 3)
+                    .shadow(color: on ? Theme.accent.opacity(0.8) : .clear, radius: 3)
+                Text(title).font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color(white: on ? 0.95 : 0.7)).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .padding(.horizontal, 8).padding(.bottom, 5)
+            .frame(minWidth: 56, minHeight: 32)
+            .background(LinearGradient(colors: [Theme.keyTop, Theme.keyBottom], startPoint: .top, endPoint: .bottom),
+                        in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(.white.opacity(0.07), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Ein Panel des Pults: abgesetzte Sektion mit Siebdruck-Titel und eingelassener Fuge.
+struct PanelSection: View {
+    @Environment(AppModel.self) private var model
+    let pageID: UUID
+
+    var body: some View {
+        let name = model.layout.pages.first { $0.id == pageID }?.name ?? ""
+        VStack(alignment: .leading, spacing: 2) {
+            Text(name.uppercased()).font(.system(size: 9, weight: .bold, design: .monospaced))
+                .foregroundStyle(Theme.silk).padding(.leading, 4)
+            CanvasView(pageID: pageID)
+        }
+        .padding(5)
+        .background(Theme.chassis, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.groove, lineWidth: 2))
+    }
+}
+
+/// Alle Panels in einer Pultansicht, Querformat: Playback links, Programmer und Befehle rechts.
+struct PultView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let pages = model.layout.pages
+        let play = pages.first { $0.name == "Playback" } ?? pages[0]
+        let rest = pages.filter { $0.id != play.id }
+        let dp = model.layout.dimensions(ofPage: play.id)
+        let rightCols = rest.map { model.layout.dimensions(ofPage: $0.id).columns }.max() ?? 12
+        let restRows = rest.map { model.layout.dimensions(ofPage: $0.id).rows }
+        let rowSum = max(restRows.reduce(0, +), 1)
+        HStack(alignment: .top, spacing: 6) {
+            GeometryReader { geo in
+                let w = (geo.size.width - 6) * CGFloat(dp.columns) / CGFloat(dp.columns + rightCols)
+                HStack(alignment: .top, spacing: 6) {
+                    PanelSection(pageID: play.id).frame(width: w)
+                    GeometryReader { g in
+                        VStack(spacing: 6) {
+                            ForEach(Array(rest.enumerated()), id: \.element.id) { i, p in
+                                PanelSection(pageID: p.id)
+                                    .frame(height: (g.size.height - 6 * CGFloat(rest.count - 1)) * CGFloat(restRows[i]) / CGFloat(rowSum))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(6)
+        .background(Color.black.opacity(0.25))
     }
 }

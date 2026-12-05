@@ -70,7 +70,7 @@ private struct SurfaceBuilder {
     mutating func playback() {
         let n = compact ? 5 : 10
         let extra = compact ? 0 : 1           // Spalte fuer Seitentasten (nur Chimp belegt)
-        let rows = compact ? 8 : 9
+        let rows = compact ? 11 : 14
         newPage("Playback", cols: n + extra, rows: rows)
         for i in 0..<n {
             let k = i + 1
@@ -90,15 +90,20 @@ private struct SurfaceBuilder {
                 top = .namedKey("fader/\(k)/flash")
                 second = .namedKey("fader/\(k)/go")
             }
-            add(.button, adapterID == "chimp" ? "Flash \(k)" : "Taste \(k)", top, i, 0, 1, 1)
-            add(.button, adapterID == "chimp" ? "Go \(k)" : "Taste \(k)", second, i, 1, 1, 1)
+            let names: (String, String) = switch adapterID {
+            case "grandma3": ("Flash", "Go+")
+            case "eos": ("Load", "Go")
+            default: ("Flash", "Go")
+            }
+            add(.button, names.0, top, i, 0, 1, 1)
+            add(.button, names.1, second, i, 1, 1, 1)
             add(.fader, "\(k)", fader, i, 2, 1, rows - 2)
         }
         if !compact {
             let ch = adapterID == "chimp"
-            add(.button, "Seite -", ch ? .namedKey("fader/page/previous") : .none, n, 0, 1, 2)
-            add(.button, "Seite +", ch ? .namedKey("fader/page/next") : .none, n, 2, 1, 2)
-            add(.button, "Vorlage", ch ? .namedKey("fader/page/template") : .none, n, 4, 1, 2)
+            add(.button, "Page -", ch ? .namedKey("fader/page/previous") : .none, n, 0, 1, 2)
+            add(.button, "Page +", ch ? .namedKey("fader/page/next") : .none, n, 2, 1, 2)
+            add(.button, "Template", ch ? .namedKey("fader/page/template") : .none, n, 4, 1, 2)
         }
     }
 
@@ -121,20 +126,20 @@ private struct SurfaceBuilder {
             return
         }
         let cols = isMA ? 13 : 12
-        newPage("Programmer", cols: cols, rows: 8)
+        newPage("Programmer", cols: cols, rows: 7)
         let encW = 2
         for i in 0..<encCount {
-            add(.encoder, "Encoder \(i + 1)", encoderTarget(i + 1), i * encW, 0, encW, 4)
+            add(.encoder, "Encoder \(i + 1)", encoderTarget(i + 1), i * encW, 0, encW, 5)
         }
         let keys = programmerKeys()
         let keyW = max(1, (encCount * encW) / keys.count)
-        for (i, k) in keys.enumerated() { add(.button, k.0, k.1, i * keyW, 4, keyW, 2) }
+        for (i, k) in keys.enumerated() { add(.button, k.0, k.1, i * keyW, 5, keyW, 1) }
         // Mastergruppe rechts
         let masters = isMA ? 3 : 4
         for i in 0..<masters {
-            add(.fader, "Master \(i + 1)", masterTarget(i + 1), encCount * encW + i, 0, 1, 6)
+            add(.fader, "Master \(i + 1)", masterTarget(i + 1), encCount * encW + i, 0, 1, 7)
         }
-        add(.label, "Status", .none, 0, 6, encCount * encW, 2, status: true)
+        add(.label, "Status", .none, 0, 6, encCount * encW, 1, status: true)
     }
 
     private func encoderTarget(_ i: Int) -> WidgetTarget {
@@ -179,7 +184,7 @@ private struct SurfaceBuilder {
 
     private mutating func gridKeys(_ titles: [String], names: [String], asCommands: Bool) {
         let perRow = compact ? 3 : 6
-        let w = compact ? 2 : 2, h = 2
+        let w = 2, h = 1
         let rowsNeeded = (titles.count + perRow - 1) / perRow
         newPage("Befehle", cols: perRow * w, rows: rowsNeeded * h)
         for (i, t) in titles.enumerated() {
@@ -207,13 +212,12 @@ private struct SurfaceBuilder {
         for (i, n) in row1.enumerated() { add(.button, n.capitalized, k(n), i, 1, 1, 1) }
         let row2: [(String, String)] = [("At", "at"), ("/", "fw_slash"), ("Back", "backspace"), ("Shift", "shift"), ("Home", "home"), ("Set", "set")]
         for (i, t) in row2.enumerated() { add(.button, t.0, k(t.1), i, 2, 1, 1) }
-        let sel: [(String, String)] = [("Alle", "all_none"), ("Next", "next"), ("Prev", "previous"), ("Even", "even_odd"),
-                                       ("Haelfte", "first_second_half"), ("Random", "random"), ("Shuffle", "shuffle_selection"), ("Invert", "invert")]
+        let sel: [(String, String)] = [("All/None", "all_none"), ("Next", "next"), ("Prev", "previous"), ("Even", "even_odd"),
+                                       ("Half", "first_second_half"), ("Random", "random"), ("Shuffle", "shuffle_selection"), ("Invert", "invert")]
         for (i, t) in sel.enumerated() { add(.button, t.0, .namedKey("programmer/select/\(t.1)"), i, 3, 1, 1) }
         let feat = ["intensity", "position", "color", "gobo", "beam", "shaper", "control", "special"]
         for (i, n) in feat.enumerated() { add(.button, n.capitalized, .namedKey("programmer/feature/select/\(n)"), i, 4, 1, 1) }
         numpad(col: 9, row: 2, k)
-        add(.label, "Status", .none, 0, 5, 8, 2, status: true)
     }
 
     private mutating func numpad(col: Int, row: Int, _ k: (String) -> WidgetTarget) {
