@@ -20,7 +20,8 @@ struct ConsoleView: View {
             }
             .padding(compact ? 12 : 20)
         }
-        .background(Theme.background)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Theme.background.ignoresSafeArea())
         .foregroundStyle(Theme.text)
     }
 

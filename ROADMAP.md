@@ -2,7 +2,7 @@
 
 - [x] M0 Projektdokumente, FaderBay-Analyse (Webquellen), MA3-OSC-Recherche
 - [x] M1 Kern: OSC-Codec, UDP-Transport, Verbindungsautomat, ConsoleAdapter, grandMA3-Adapter, Mock-Pult (Simulation), 23 Tests gruen
-- [ ] M2 Xcode-Projekt (3 Ziele, gebaut), ein Fader, ein Button, Feedback (im Simulator mit Mock-Pult gezeigt). Offen: erster Test gegen grandMA3 onPC oder Pult, macOS und iPad starten und pruefen
+- [ ] M2 Xcode-Projekt (3 Ziele, gebaut), ein Fader, ein Button, Feedback (im Simulator mit Mock-Pult gezeigt). Offen: erster Test gegen grandMA3 onPC oder Pult, macOS-Bedienung pruefen
 - [ ] M3 Widgets + Layout-Editor + Edit/Live
 - [ ] M4 Profile, Export/Import, Demo-Modus
 - [ ] M5 MIDI, MIDI Learn, Chimp- und MA2-Adapter
