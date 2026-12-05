@@ -1,6 +1,10 @@
 import Foundation
 
 /// Verbindet Zustandsautomat und Transport: Aufbau, Backoff-Wiederverbindung, optionale Liveness.
+public enum PeerActivity: Equatable, Sendable {
+    case never, recent, stale
+}
+
 public actor ConnectionManager {
     public private(set) var state: ConnectionState = .disconnected
     public nonisolated let stateUpdates: AsyncStream<ConnectionState>
@@ -8,7 +12,10 @@ public actor ConnectionManager {
 
     private var machine: ConnectionStateMachine
     private let makeTransport: @Sendable () -> any OSCTransport
-    private let livenessTimeout: TimeInterval?
+    private let liveness: LivenessPolicy
+    private let handshake: [OSCMessage]
+    public private(set) var lastReceivedAt: Date?
+    private var pingTask: Task<Void, Never>?
     private let stateContinuation: AsyncStream<ConnectionState>.Continuation
     private let messageContinuation: AsyncStream<OSCMessage>.Continuation
 
@@ -19,14 +26,17 @@ public actor ConnectionManager {
     private var retryTask: Task<Void, Never>?
     private var livenessTask: Task<Void, Never>?
 
-    /// - Parameter livenessTimeout: Wenn gesetzt und im Zustand `connected` so lange nichts
-    ///   vom Pult kommt, wechselt der Zustand auf `lost`. Ohne Wert gilt `connected` nur als "Transport bereit".
+    /// - Parameters:
+    ///   - liveness: Wie erkannt wird, dass das Pult weg ist (siehe `LivenessPolicy`).
+    ///   - handshake: Wird nach jedem Transportaufbau gesendet, bevor der Zustand `connected` wird.
     public init(backoff: Backoff = .default,
-                livenessTimeout: TimeInterval? = nil,
+                liveness: LivenessPolicy = .none,
+                handshake: [OSCMessage] = [],
                 makeTransport: @escaping @Sendable () -> any OSCTransport) {
         machine = ConnectionStateMachine(backoff: backoff)
         self.makeTransport = makeTransport
-        self.livenessTimeout = livenessTimeout
+        self.liveness = liveness
+        self.handshake = handshake
         let (s, sc) = AsyncStream<ConnectionState>.makeStream(bufferingPolicy: .bufferingNewest(32))
         stateUpdates = s
         stateContinuation = sc
@@ -35,7 +45,22 @@ public actor ConnectionManager {
         messageContinuation = mc
     }
 
+    /// Adapter-getriebene Verbindung: Liveness und Handshake kommen vom Adapter.
+    public init(adapter: any ConsoleAdapter, backoff: Backoff = .default,
+                makeTransport: @escaping @Sendable () -> any OSCTransport) {
+        self.init(backoff: backoff, liveness: adapter.liveness,
+                  handshake: adapter.handshakeMessages(), makeTransport: makeTransport)
+    }
+
     public func connect() { apply(.connectRequested) }
+
+    /// Anzeige fuer `LivenessPolicy.lastReceived`: kam in letzter Zeit etwas vom Pult?
+    public func peerActivity(now: Date = Date()) -> PeerActivity {
+        guard let last = lastReceivedAt else { return .never }
+        var stale: TimeInterval = 10
+        if case .lastReceived(let s) = liveness { stale = s }
+        return now.timeIntervalSince(last) <= stale ? .recent : .stale
+    }
 
     public func disconnect() { apply(.disconnectRequested) }
 
@@ -63,7 +88,9 @@ public actor ConnectionManager {
         case .connecting:
             beginAttempt()
         case .connected:
+            lastReceivedAt = nil
             armLiveness()
+            startPing()
         case .lost(let delay, _):
             teardown()
             scheduleRetry(after: delay)
@@ -76,6 +103,7 @@ public actor ConnectionManager {
         eventTask?.cancel(); eventTask = nil
         retryTask?.cancel(); retryTask = nil
         livenessTask?.cancel(); livenessTask = nil
+        pingTask?.cancel(); pingTask = nil
         transport?.stop()
         transport = nil
     }
@@ -84,6 +112,7 @@ public actor ConnectionManager {
         generation += 1
         let gen = generation
         let t = makeTransport()
+        let hs = handshake
         transport = t
         eventTask = Task { [weak self] in
             for await ev in t.events {
@@ -93,6 +122,7 @@ public actor ConnectionManager {
         attemptTask = Task { [weak self] in
             do {
                 try await t.start()
+                for m in hs { try await t.send(OSCCodec.encode(m)) }
                 await self?.transportReady(generation: gen)
             } catch {
                 await self?.handleTransportFailure(generation: gen)
@@ -111,6 +141,7 @@ public actor ConnectionManager {
         case .failed:
             handleTransportFailure(generation: gen)
         case .received(let data):
+            lastReceivedAt = Date()
             if let msg = try? OSCCodec.decode(data) {
                 messageContinuation.yield(msg)
             }
@@ -134,7 +165,7 @@ public actor ConnectionManager {
     private func retryFired() { apply(.retryTimerFired) }
 
     private func armLiveness() {
-        guard let timeout = livenessTimeout, state == .connected else { return }
+        guard case .silenceIsLoss(let timeout) = liveness, state == .connected else { return }
         livenessTask?.cancel()
         livenessTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(timeout))
@@ -144,4 +175,25 @@ public actor ConnectionManager {
     }
 
     private func livenessExpired() { apply(.livenessTimeout) }
+
+    /// Aktiver Ping: alle `interval` senden, nach `timeout` ohne Empfang gilt die Verbindung als verloren.
+    private func startPing() {
+        guard case .ping(let message, let interval, let timeout) = liveness, state == .connected else { return }
+        let started = Date()
+        let data = OSCCodec.encode(message)
+        pingTask?.cancel()
+        pingTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self, let t = await transport else { return }
+                try? await t.send(data)
+                try? await Task.sleep(for: .seconds(interval))
+                if Task.isCancelled { return }
+                let last = await lastReceivedAt ?? started
+                if Date().timeIntervalSince(last) > timeout {
+                    await livenessExpired()
+                    return
+                }
+            }
+        }
+    }
 }

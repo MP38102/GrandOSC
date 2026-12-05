@@ -67,7 +67,7 @@ private func waitFor(_ timeout: Double = 3, _ cond: @escaping @Sendable () async
 }
 
 @Test func managerLivenessTimeoutMarksLost() async {
-    let mgr = ConnectionManager(backoff: Backoff(base: 5, factor: 1, maximum: 5), livenessTimeout: 0.05) {
+    let mgr = ConnectionManager(backoff: Backoff(base: 5, factor: 1, maximum: 5), liveness: .silenceIsLoss(timeout: 0.05)) {
         FakeTransport(failStart: false)
     }
     await mgr.connect()
@@ -85,7 +85,7 @@ private func waitFor(_ timeout: Double = 3, _ cond: @escaping @Sendable () async
     let server = MockConsoleServer()
     let port = try await server.start()
     let session = ConsoleSession(
-        adapter: GrandMA3Adapter(),
+        adapter: GrandMA3Adapter(profile: .simulationDemo),
         connection: ConnectionManager { UDPTransport(host: "127.0.0.1", port: port) }
     )
     await session.start()
@@ -108,6 +108,7 @@ private func waitFor(_ timeout: Double = 3, _ cond: @escaping @Sendable () async
         feedback.append(f)
         if feedback.count == 2 { break }
     }
+    // Mock antwortet im dokumentierten Objektformat (sif, sis), Bindung macht daraus Fader und Taste
     #expect(feedback == [.fader(page: 1, number: 201, value: 0.75), .key(page: 1, number: 101, pressed: true)])
 
     await session.stop()
