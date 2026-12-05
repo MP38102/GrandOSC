@@ -1,0 +1,110 @@
+import Foundation
+import Network
+
+public enum TransportEvent: Sendable, Equatable {
+    case failed(String)
+    case received(Data)
+}
+
+public protocol OSCTransport: Sendable {
+    var events: AsyncStream<TransportEvent> { get }
+    /// Kehrt zurueck, sobald der Transport sendebereit ist; wirft sonst.
+    func start() async throws
+    func send(_ data: Data) async throws
+    func stop()
+}
+
+/// UDP-Client auf Network.framework: sendet an `host:port`, empfaengt optional auf `listenPort`.
+public final class UDPTransport: OSCTransport, @unchecked Sendable {
+    public let events: AsyncStream<TransportEvent>
+    private let continuation: AsyncStream<TransportEvent>.Continuation
+    private let host: String
+    private let port: UInt16
+    private let listenPort: UInt16?
+    private let queue = DispatchQueue(label: "grandosc.udp.transport")
+    private var connection: NWConnection?
+    private let listener = UDPListener()
+    private var forwardTask: Task<Void, Never>?
+    public private(set) var actualListenPort: UInt16?
+
+    public init(host: String, port: UInt16, listenPort: UInt16? = nil) {
+        self.host = host
+        self.port = port
+        self.listenPort = listenPort
+        let (stream, cont) = AsyncStream<TransportEvent>.makeStream(bufferingPolicy: .bufferingNewest(256))
+        events = stream
+        continuation = cont
+    }
+
+    public func start() async throws {
+        guard let nwPort = NWEndpoint.Port(rawValue: port) else {
+            throw TransportError.failed("Ungueltiger Port \(port)")
+        }
+        if let listenPort {
+            actualListenPort = try await listener.start(port: listenPort)
+            let datagrams = listener.datagrams
+            let cont = continuation
+            forwardTask = Task {
+                for await d in datagrams { cont.yield(.received(d.data)) }
+            }
+        }
+
+        let conn = NWConnection(host: NWEndpoint.Host(host), port: nwPort, using: .udp)
+        queue.sync { connection = conn }
+        let cont = continuation
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            let once = OnceFlag()
+            conn.stateUpdateHandler = { [self] state in
+                switch state {
+                case .ready:
+                    if once.fire() { c.resume() }
+                    self.receiveLoop(on: conn)
+                case .failed(let e):
+                    if once.fire() { c.resume(throwing: TransportError.failed("\(e)")) } else { cont.yield(.failed("\(e)")) }
+                case .waiting(let e):
+                    if once.fire() { c.resume(throwing: TransportError.failed("Kein Weg zum Ziel: \(e)")) } else { cont.yield(.failed("\(e)")) }
+                case .cancelled:
+                    if once.fire() { c.resume(throwing: TransportError.notStarted) }
+                default:
+                    break
+                }
+            }
+            conn.start(queue: queue)
+        }
+    }
+
+    private let receiving = OnceFlag()
+
+    /// Antworten gehen an den Quellport der sendenden Verbindung, daher hier ebenfalls empfangen.
+    private func receiveLoop(on conn: NWConnection) {
+        guard receiving.fire() else { return }
+        readNext(conn)
+    }
+
+    private func readNext(_ conn: NWConnection) {
+        conn.receiveMessage { [weak self] data, _, _, error in
+            guard let self else { return }
+            if let data, !data.isEmpty { continuation.yield(.received(data)) }
+            if error == nil { readNext(conn) }
+        }
+    }
+
+    public func send(_ data: Data) async throws {
+        guard let conn = queue.sync(execute: { connection }) else { throw TransportError.notStarted }
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            conn.send(content: data, completion: .contentProcessed { error in
+                if let error { c.resume(throwing: TransportError.failed("\(error)")) } else { c.resume() }
+            })
+        }
+    }
+
+    public func stop() {
+        forwardTask?.cancel()
+        listener.stop()
+        queue.sync {
+            connection?.cancel()
+            connection = nil
+        }
+        continuation.finish()
+    }
+}
