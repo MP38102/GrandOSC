@@ -22,6 +22,14 @@ struct CanvasView: View {
             let cell = CGSize(width: cw, height: ch)
             ZStack(alignment: .topLeading) {
                 if model.editMode { GridBackdrop(cols: cols, rows: rows, cell: cell) }
+                ForEach(Array((page.groups ?? []).enumerated()), id: \.offset) { _, g in
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.white.opacity(0.025))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.white.opacity(0.05), lineWidth: 1))
+                        .frame(width: CGFloat(g.cols) * cell.width, height: CGFloat(g.rows) * cell.height)
+                        .offset(x: CGFloat(g.col) * cell.width, y: CGFloat(g.row) * cell.height)
+                        .allowsHitTesting(false)
+                }
                 ForEach(page.widgets) { w in
                     PlacedWidget(widget: w, cell: cell)
                 }

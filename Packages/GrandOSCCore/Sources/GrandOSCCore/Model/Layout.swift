@@ -157,10 +157,13 @@ public struct LayoutPage: Codable, Equatable, Identifiable, Sendable {
     /// Eigene Rastergroesse der Seite. Ohne Angabe gilt das Raster des Layouts.
     public var columns: Int?
     public var rows: Int?
+    /// Ruhige Gruppenflaechen hinter Tastenblöcken (nur Darstellung, ohne Funktion).
+    public var groups: [GridRect]?
 
-    public init(id: UUID = UUID(), name: String, widgets: [PanelWidget] = [], columns: Int? = nil, rows: Int? = nil) {
+    public init(id: UUID = UUID(), name: String, widgets: [PanelWidget] = [], columns: Int? = nil, rows: Int? = nil,
+                groups: [GridRect]? = nil) {
         self.id = id; self.name = name; self.widgets = widgets
-        self.columns = columns; self.rows = rows
+        self.columns = columns; self.rows = rows; self.groups = groups
     }
 }
 

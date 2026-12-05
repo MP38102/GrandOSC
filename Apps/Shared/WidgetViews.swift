@@ -322,6 +322,8 @@ struct EncoderWidget: View {
                     .padding(d * 0.12)
                 }
                 .frame(width: d, height: d)
+                .animation(.easeOut(duration: 0.18), value: value)
+                .animation(.easeOut(duration: 0.18), value: turn)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0)
