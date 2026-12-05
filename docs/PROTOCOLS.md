@@ -1,0 +1,151 @@
+# Pult-Protokolle
+
+Stand der Recherche: 05.12.2026. Zweck: Grundlage fuer die Hersteller-Adapter in GrandOSC. Herstellerlogik gehoert nur in Adapter (siehe ARCHITECTURE.md), nie in UI oder Kern.
+
+Legende pro Aussage:
+- **[gesichert]**: steht so in der verlinkten Herstellerdokumentation, die ich gelesen habe.
+- **[vermutet]**: Schluss aus Beispielen, Community-Quellen oder Nachbarprodukten.
+- **[offen]**: nicht gefunden oder Quelle nicht erreichbar. Muss an echter Hardware oder in der Original-PDF geprueft werden.
+
+Alle Angaben ohne Hardware-Test. Der Teststatus gehoert nach TESTING.md.
+
+## Uebersicht
+
+| Pult | OSC nativ | Transport | Standardport | Feedback | Prioritaet fuer GrandOSC |
+|---|---|---|---|---|---|
+| grandMA3 | ja | UDP oder TCP | frei waehlbar, Beispiele 8000 | ja, nur Playback-Objekte | 1 (bereits im Kern) |
+| ETC Eos | ja | TCP bevorzugt, UDP moeglich | TCP 3032, UDP 8000/8001 empfohlen | ja, umfangreich | 2 |
+| ChamSys MagicQ | ja | UDP | offen | offen (bei QuickQ ja, schaltbar) | 3 |
+| Obsidian Onyx | ja | UDP (vermutet) | offen | offen | 4 |
+| Infinity Chimp 300.G2 | laut Handbuch-Inhaltsverzeichnis ja | offen | offen | offen | 5, erst nach Handbuchcheck |
+| Avolites Titan | nein, eigene HTTP-API | HTTP | 4430 | nur Polling | 6, eigener Adapter-Typ |
+| grandMA2 | nein | Telnet, MSC | Telnet 30000, MSC UDP 6004 | Telnet-Textausgabe | 7, kein OSC-Adapter |
+
+Empfehlung: Der Adapter-Mechanismus muss neben OSC auch einen Textkanal (Telnet, HTTP) tragen koennen, sonst fallen MA2 und Titan raus.
+
+## grandMA3
+
+**Transport [gesichert]:** OSC ueber UDP oder TCP. Einstellung im Menue In & Out -> OSC. Eingang und Ausgang sind getrennte Schalter (Enable Input, Enable Output). Es gibt eine Konfigurationszeile pro Ziel, Port wird pro Zeile gesetzt. Fuer unterschiedliche Sende- und Empfangsports braucht man zwei Zeilen.
+
+**OSC-Bundles [gesichert]:** nicht unterstuetzt, nur einzelne Messages. Der Codec darf an MA3 also nie Bundles schicken.
+
+**Ports [gesichert/vermutet]:** Das Handbuch nennt keinen festen Standardport. Das Beispiel zu Open Stage Control nennt 8000, der Port muss mit der OSCData-Zeile uebereinstimmen. Das ist eine Beispielkonfiguration, kein Standard. Der Nutzer muss den Port in der App einstellen koennen.
+
+**Adressschema Eingang [gesichert]:** Allgemein `(/Prefix)/Adresse,Typ,Wert`. Ein optionaler Prefix (ohne Schraegstriche) filtert eingehende Messages.
+- Fader: `/Page1/Fader201` mit Int 0 bis 100 (Wertebereich ueber FaderRange einstellbar, z.B. 255 = 100 Prozent).
+- Taste: `/Page1/Key229`, Wert 0 = losgelassen, groesser 0 = gedrueckt.
+- Kommandozeile: `/cmd` mit String, nur wenn "Receive Command" auf der Zeile aktiv ist. Mit Prefix z.B. `/gma3/cmd`.
+- Namen von Page, Fader, Key, ExecutorKnob sind in den OSCData-Zeilen konfigurierbar. Die Adressen sind also nur die Defaults.
+- Spaltentypen: i, f, s, T, F, b, N, I, t.
+
+**Sendefunktion der Konsole [gesichert]:** `SendOSC <ID> "/Adresse,Typ,Wert"`, z.B. `SendOSC 1 "/Page1/Fader201,i,50"` oder mit Fade `SendOSC 1 "/Page1/Fader201,ii,100,5"`. Nuetzlich zum Testen am Pult und fuer Pult-zu-Pult-Verbindungen.
+
+**Playback-Objekte [gesichert, aber versionsabhaengig]:** Adressen wie `/13.13.1.6.X` (Sequenz X) und `/13.12.X.Y` (Master). Die Dokumentation warnt, dass sich diese Nummern zwischen Softwareversionen aendern koennen. Adapter muss das als Konfiguration oder Versionsprofil fuehren.
+
+**Feedback [gesichert]:** Ja, wenn Enable Output aktiv ist und auf der Zeile "Send" gesetzt ist. Nur Playback-Daten (Sequenzen, Master, Gruppen, Presets, Sounds, Worlds, Plugin-Komponenten, Screen-Konfiguration, Timer). Mit "Send Command" zusaetzlich Kommandozeilentext. Formate laut Handbuch:
+- `/13.13.1.6.X` Typen `sis`: Funktion, 0 oder 1, "Sequenzname Cue-Nummer Cue-Name". Beispiel `/13.13.1.6.1,sis,Flash,1,Strobe 1 Cue 1`.
+- `/13.13.1.6.X` Typen `sif`: Funktion, Handle-Typ (1 = Bildschirm, 3 = physischer Fader), 0.0 bis 100.0. Beispiel `,sif,FaderMaster,3,63.5`.
+- `/13.13.1.6.X` Typen `sii`: Funktion, Handle-Typ (0 = physischer Drehregler, 1 = Bildschirm), Delta -100 bis 100.
+- `/13.12.X.Y` Typen `si`, `sif`, `sii` analog.
+Im Handbuchbeispiel steht einmal `/13.13.12.3.1`, das passt nicht zum Muster und ist vermutlich ein Tippfehler.
+
+**Gesichert nicht vorhanden:** keine Subscribe-Anfrage, kein Ping. Feedback kommt nur, was die Konsole selbst sendet. Verbindungsstatus in der App muss daher ueber eigene Heuristik laufen (z.B. "zuletzt etwas empfangen"), nicht ueber ein Protokoll-Ping.
+
+**Offen:** genauer Tabellenaufbau der OSCData-Zeilen je Softwareversion, Verhalten bei UDP-Verlust, ob Feedback an dieselbe Zeile gebunden ist wie Eingang (laut Beschreibung ja, Port gilt fuer beide Richtungen).
+
+Quellen:
+- https://help.malighting.com/grandMA3/2.3/HTML/remote_inputs_osc.html
+- https://help.malighting.com/grandMA3/2.1/HTML/keyword_sendosc.html
+- https://help.malighting.com/grandMA3/2.2/HTML/osc_advanced_examples.html
+- https://help.malighting.com/grandMA3/2.5/HTML/osc_open_stage_control.html
+
+## ETC Eos (Eos, Ion, Gio, ETCnomad)
+
+**Transport [gesichert]:** TCP bevorzugt, UDP moeglich (kann Pakete verlieren oder vertauschen). TCP-Port am Pult 3032. UDP-Ports stellt man unter Setup -> System -> Show Control -> OSC ein, ETC empfiehlt 4703 bis 4727 oder 8000/8001. OSC RX und OSC TX muessen aktiv sein, in der ECU muss "UDP Strings & OSC" auf dem Interface aktiv sein. Bei UDP muss die TX-IP des Pults auf das Geraet zeigen.
+
+**TCP-Framing [gesichert]:** OSC 1.0 mit Laengenpraefix (Standard), OSC 1.1 mit SLIP. Muss pro Verbindung gewaehlt werden, Standard ist Laengenpraefix. Der Kern braucht fuer TCP einen Framer.
+
+**Adressschema [gesichert]:** Alles beginnt mit `/eos/`. Optional `/eos/user/<n>/...` fuer einen bestimmten OSC-Benutzer. Namen sind case-insensitive, abkuerzbar.
+- `/eos/cmd` String: Kommandozeile. `#` am Ende schliesst ab. Platzhalter `%1`, `%2` werden aus den folgenden Argumenten gefuellt. Beispiel `/eos/cmd "Chan %1 At %2", 75, 50`.
+- `/eos/key/<taste>` Float 1.0 = down, 0.0 = up.
+- `/eos/chan/<n>` Float 0 bis 100 (Intensitaet), Parameter ueber `/eos/chan/<n>/param/<name>`.
+- `/eos/fader/<bank>/<index>` Float 0.0 bis 1.0. Bank 0 ist Master. Faderbank vorher konfigurieren mit `/eos/fader/<bank>/config/<anzahl>`.
+- `/eos/sub/<n>` Float 0 bis 1 oder Stichwort (full, out, home).
+- `/eos/ping` mit beliebigen Argumenten, Antwort `/eos/out/ping`. Damit gibt es einen echten Verbindungstest.
+- `/eos/subscribe/param/<name>` Int 1/0, danach kommen Parameteraenderungen.
+- `/go/` und `/fire/` fuer Cue und Cueliste, `/eos/user=N` fuer OSC-Benutzer.
+Bei Multi-Konsolen-Sessions laeuft aller OSC-Verkehr ueber den Session-Host.
+
+**Feedback [gesichert]:** Ja. Beispiele: `/eos/out/ping`, `/eos/out/user`, `/eos/out/get/version`, `/eos/out/get/patch/count`, `/eos/out/get/cue/<liste>/<index>/<teil>/...`, `/eos/out/event/cue/<liste>/<cue>/fire` bzw. `stop`/`resume` mit Label, `/eos/out/event/sub/<id>`, `/eos/out/event/macro/<id>`, `/eos/out/cmd` mit Kommandozeile und Fehlerflag. Leere Antwort auf `/eos/out/get/...` bedeutet: Ziel existiert nicht.
+
+**Offen:** Die genauen Adressen fuer aktive/ausstehende Cue (`/eos/out/active/cue/...`, `/eos/out/pending/...`) stehen in dem von mir gelesenen Teil des Dictionary nicht, ich kenne sie aus der Praxis, habe sie aber nicht verifiziert. Vor dem Bau des Adapters in der Original-Seite nachlesen. Ebenso offen: ob die Eos-TCP-Verbindung bei Port 3032 zusaetzliche Handshakes braucht (nach Dokumentation nicht).
+
+Quellen:
+- https://www.etcconnect.com/WebDocs/Controls/EosFamilyOnlineHelp/en/Content/23_Show_Control/08_OSC/Using_OSC_with_Eos/Eos_OSC_Setup.htm
+- https://www.etcconnect.com/WebDocs/Controls/EosFamilyOnlineHelp/en/Content/23_Show_Control/08_OSC/Using_OSC_with_Eos/Eos_OSC_Conventions.htm
+- https://www.etcconnect.com/WebDocs/Controls/EosFamilyOnlineHelp/en/Content/23_Show_Control/08_OSC/OSC_Dictionary.htm
+- https://support.etcconnect.com/ETC/Consoles/Eos_Family/Software_and_Programming/TCP_port_for_OSC_communication_with_Eos_Software
+
+## ChamSys MagicQ
+
+**Status:** Die MagicQ-OSC-Seite (https://secure.chamsys.co.uk/help/documentation/magicq/osc.html) war nicht lesbar, sie leitet auf ein neueres Handbuch um, dessen Adresse ich nicht fand. Alles Folgende zu MagicQ ist daher **[vermutet]**, abgeleitet aus dem Schwesterprodukt QuickQ und einem Forenbeitrag.
+
+**Was gesichert ist (QuickQ 10, gleiche Firma):** QuickQ sendet fest auf UDP-Port 9000 und empfaengt auf 8000, nicht aenderbar. Adressen: `/pb/<n>` Float 0.0 bis 1.0 oder Int 0 bis 100 setzt den Fader, `/pb/<n>/go`, `/pause`, `/release`, `/flash`. Feedback ueber `/feedback/pb`, `/feedback/exec`, `/feedback/pb+exec` und `/feedback/off`. Format der Feedbackmeldungen steht nicht in der Seite.
+Quelle: https://secure.chamsys.co.uk/docs/quickq/10.0/open-sound-control/touchosc.html
+
+**MagicQ [vermutet]:** Ein QLab-Forenbeitrag nennt `/pb/<playback>/<cue>` zum Springen auf einen Cue und `/pb/1 100` fuer den Fader. Die Ports werden in den Netzwerkeinstellungen eingestellt. Ob die Adressen wie bei QuickQ funktionieren, ist nicht bestaetigt. Quelle: https://groups.google.com/g/qlab/c/Uifmc1YSKKE
+
+**MagicQ Remote-Ports [gesichert]** (nicht OSC): MagicQ Remote App UDP 4920, inter-console UDP 4910 und TCP 4911, Playback-Sync UDP 6553. Quelle: https://info.chamsyslighting.com/article/467-magicq-remote-ports
+
+**Offen:** alle MagicQ-OSC-Ports, vollstaendiges Adressschema, Feedbackformat. Naechster Schritt: aktuelles MagicQ-Handbuch (Kapitel Open Sound Control) im Browser oeffnen.
+
+## Obsidian Onyx
+
+**Gesichert:** Onyx hat eine OSC-Schnittstelle. Aktivierung am Pult unter Network -> Settings -> Interfaces (OSC auf dem Remote-Adapter), danach Seite OSC, Devices: Name, IP-Adresse des Geraets und "Incoming Port" des Geraets eintragen. Auf PC sind OSC in den Modi FREE und NOVA gesperrt (Testlizenz moeglich).
+Quelle: https://support.obsidiancontrol.com/Content/Onyx_Manual/Networking/OSC.htm
+
+**Offen:** Die Seite nennt keine Portnummern. Das Adressschema steht laut Seite in einem separaten PDF "OSC MAPPING V1.20" (https://files.obsidiancontrol.com/s/yndNn7FsaB9Fyay), das ich nicht lesen konnte. Ob Feedback gesendet wird, ist offen. Dass das Pult an die eingetragene Geraete-IP sendet (also Feedback an ein Geraet) ist aus dem Setup-Ablauf **[vermutet]**.
+
+## Infinity Chimp 300.G2
+
+**Gesichert:** Das Chimp-300.G2-Handbuch enthaelt laut Inhaltsverzeichnis in Kapitel 14 (Inputs und Outputs) die Abschnitte "OSC (Open Sound Control)", "OSC via Wireless LAN", "How to Setup OSC", "Touch OSC Application" und "OSC Commands" (Seiten 85 bis 86) sowie Art-Net, MIDI Input und MIDI Input Mapping. Die Konsole hat MIDI In/Out/Thru.
+Quelle: https://jpleisure.co.uk/Data/infinity_chimp300g2_manual.pdf
+
+**Offen, wichtig:** Der Text hinter diesen Ueberschriften war ueber meine Werkzeuge nicht lesbar (nur die ersten rund 120000 Zeichen der PDF kamen an). Ports, Adressen, Transport und Feedback sind also **nicht verifiziert**. Wahrscheinlich ist ein TouchOSC-orientiertes UDP-Schema mit kleiner Befehlsmenge. Das ist Spekulation. Naechster Schritt: PDF lokal oeffnen (Seiten 85 und 86) und diesen Abschnitt hier nachtragen, bevor ein Chimp-Adapter entsteht.
+
+## Avolites Titan
+
+**Gesichert:** In der Titan-Dokumentation und im Handbuchindex taucht OSC nicht auf. Stattdessen gibt es eine Web-API ueber HTTP auf Port 4430 mit Pfaden unter `/titan/`, Antworten als JSON. Playback-Steuerung per GET-Script-Request (FirePlaybackAtLevel, KillPlayback, ToggleLatchPlayback, KillAllPlaybacks). Feedback nur per Polling (Get-Anfragen, Handles mit Feld "Active"). Ausserdem MIDI und DMX-Trigger.
+Quellen: https://api.avolites.com/19.2, https://manual.avolites.com/docs/alpha-index, https://manual.avolites.com/docs/running-the-show/midi-dmx-or-audio-triggering
+
+**Offen:** ob eine neuere Titan-Version doch OSC kennt (Release Notes V17 und V19 nicht durchgelesen), Authentifizierung der API, genaue Pfadsyntax. Die Aussage "kein OSC" gilt nur fuer die Quellen, die ich gelesen habe.
+
+**Folge fuer GrandOSC:** Ein Titan-Adapter braeuchte HTTP als Transport (Polling), nicht OSC.
+
+## grandMA2
+
+**OSC [vermutet, ueberwiegend belegt durch Abwesenheit]:** Ich habe in der grandMA2-Dokumentation keine native OSC-Schnittstelle gefunden. Ein Forenbeitrag stuetzt das ("I don't think MA lighting software speaks OSC at all"), das ist aber nur eine Nutzermeinung. Gilt also als nicht vorhanden, bis jemand das Gegenteil belegt.
+
+**Telnet [gesichert]:** Port 30000 (nicht 23). Zusaetzlich Port 30001 mit schreibgeschuetztem Zugriff auf den System Monitor. Aktivierung unter Setup -> Console -> Global Settings -> Telnet, "Login Enabled". Es muss ein Login fuer einen Benutzer der Show gesendet werden, Benutzername und Passwort sind case-sensitive. Alles, was in der Kommandozeile geht, geht auch per Telnet. Die Konsole muss in einer Session sein. Am Pult nur ueber Ethernet 1. Die exakte Login-Syntax stand in meiner Quelle nicht, aus der Praxis ist es `Login "user" "pass"` **[vermutet]**. Zugriff auf Fixture-Setup oder Schedule per Telnet sperrt andere Benutzer ohne Warnung.
+Quellen: https://help2.malighting.com/Page/grandMA2/remote_control_telnet/en/3.3, https://naostage.github.io/Kratos/v1.6.5/tutorials/tuto_gma2_telnet
+
+**MIDI Show Control [gesichert]:** Setup -> Midi Show Control. Modus Disabled, Ethernet oder MIDI. Bei Ethernet UDP, Standardport 6004 (6000 bis 6100). Jede UDP-Nachricht braucht einen 12-Byte-Header: `47 4D 41 00 4D 53 43 00` gefolgt von einer 4-Byte-Laenge (little endian, inklusive Header). Befehle: Go (01), Stop (02), Resume (03), Timed_Go (04), Set (06, Fader), Fire (07, Makros 1 bis 255), Go_Off (0B). Device-ID 00 bis 6F, Gruppen 70 bis 7E, 7F = alle.
+Quelle: https://help2.malighting.com/Page/grandMA2/remote_control_msc/en/3.3
+
+**Feedback:** Telnet liefert Textausgabe der Konsole (Format nicht dokumentiert, nur Screenshot in der Quelle). MSC ist laut den gelesenen Quellen nur Eingang plus optional Senden bei Aktion. Echtes Zustandsfeedback fuer Fader und Tasten: nicht gefunden.
+
+## Folgen fuer GrandOSC
+
+1. **MA3 und Eos sind die zwei Pulte mit sauber belegter OSC-Dokumentation.** Eos zuerst nach MA3 bauen, weil Ping und Subscribe das Verbindungsmodell sauber stuetzen.
+2. **Der Kern braucht TCP-Framing (Laengenpraefix und SLIP)** fuer Eos. Der bisherige UDP-Transport reicht nicht.
+3. **Keine OSC-Bundles an MA3 senden.**
+4. **Adressen nie hart im Kern kodieren.** MA3-Prefix, Page-, Fader- und Key-Namen sind am Pult frei einstellbar, die Playback-Adressen aendern sich zwischen Versionen. Versionsprofile im Adapter.
+5. **Verbindungsstatus pro Pult:** Eos hat `/eos/ping`, MA3 hat nichts. Dafuer braucht der Adapter-Vertrag ein optionales "Liveness"-Verfahren.
+6. **Nicht-OSC-Pulte (grandMA2, Titan) brauchen einen Textkanal-Transport** (Telnet, HTTP). Entscheidung dazu gehoert in ROADMAP.md, nicht in diese Datei.
+7. **Chimp, Onyx und MagicQ erst nach Pruefen der Originalunterlagen** (siehe offene Punkte oben), nicht auf Basis dieser Datei bauen.
+
+## Nicht erledigt
+
+- Kein Hardwaretest, keine Mitschnitte.
+- Chimp-OSC-Kapitel, Onyx-OSC-Mapping-PDF und MagicQ-OSC-Seite waren nicht lesbar.
+- Eos-Cue-Feedbackadressen (active/pending) nicht verifiziert.
