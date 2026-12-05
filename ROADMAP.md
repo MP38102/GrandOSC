@@ -1,10 +1,12 @@
 # ROADMAP
 
-- [x] M0 Projektdokumente, FaderBay-Analyse (Webquellen), MA3-OSC-Recherche
-- [x] M1 Kern: OSC-Codec, UDP-Transport, Verbindungsautomat, ConsoleAdapter, grandMA3-Adapter, Mock-Pult (Simulation), 23 Tests gruen
-- [ ] M2 Xcode-Projekt (3 Ziele, gebaut), ein Fader, ein Button, Feedback (im Simulator mit Mock-Pult gezeigt). Offen: erster Test gegen grandMA3 onPC oder Pult, macOS-Bedienung pruefen
-- [ ] M3 Widgets + Layout-Editor + Edit/Live
+- [x] M0 Projektdokumente, FaderBay-Analyse (Webquellen), Pult-Recherche (docs/PROTOCOLS.md)
+- [x] M1 Kern: OSC-Codec, UDP- und TCP-Transport mit Framing, Verbindungsautomat mit Liveness und Keep-alive, ConsoleAdapter, Adapter fuer grandMA3, Eos und Chimp, Mock-Pulte (Simulation), 67 Tests gruen
+- [x] M2 Xcode-Projekt (3 Ziele), Fader, Taste, Rueckmeldung. In Simulatoren und am Mac mit Mock-Pult gezeigt
+- [x] M3 Widgets (Fader, Taste, Schalter, Encoder, Label), Layout-Editor mit Edit/Live, Seiten, JSON-Speicherung pro Adapter und Formfaktor. Simulatorstand, Mac-Editor offen
 - [ ] M4 Profile, Export/Import, Demo-Modus
-- [ ] M5 MIDI, MIDI Learn, Chimp- und MA2-Adapter
+- [ ] M5 MIDI, MIDI Learn. Chimp-Adapter steht (nur simuliert). Offen: Textkanal fuer MA2 und Titan, MA2-Adapter
 - [ ] M6 Sync, iPhone-Layouts, Review und Audit
+
+Offen vor allem: erster Test an echter Hardware (grandMA3, Eos, Chimp), Belegungen der Starterlayouts pruefen, iPad-Raster an die Hoehe anpassen.
 Stand 2026-12-05: Bauen und Testen laeuft auf Maxis Mac (Xcode 27.2, Swift 6.4). Xcode-Projekt wird aus `project.yml` mit `xcodegen generate` erzeugt.

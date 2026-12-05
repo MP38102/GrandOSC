@@ -4,39 +4,188 @@ import GrandOSCCore
 @MainActor
 @Observable
 final class AppModel {
-    // Eingaben
-    var host = "192.168.0.10"
-    var portText = "8000"
-    var listenPortText = ""
-    var demoMode = true
+    // MARK: Einstellungen (werden gespeichert)
+    var choice: AdapterChoice {
+        didSet {
+            guard choice != oldValue else { return }
+            defaults.set(choice.rawValue, forKey: "choice")
+            portText = String(choice.defaultPort)
+            listenPortText = choice.defaultListenPort.map(String.init) ?? ""
+            reloadLayout()
+        }
+    }
+    var host: String { didSet { defaults.set(host, forKey: "host") } }
+    var portText: String
+    var listenPortText: String
+    var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demo") } }
 
-    // Fester Belegungsvorschlag fuer den ersten Test
-    let page = 1
-    let faderNumber = 201
-    let keyNumber = 101
+    // MARK: Layout
+    private(set) var layout: ConsoleLayout
+    var selectedPageID: UUID
+    var selectedWidgetID: UUID? {
+        didSet { if selectedWidgetID == nil { inspectorOpen = false } }
+    }
+    /// Nur Compact: der Inspektor ist ein Sheet und wird getrennt von der Auswahl geoeffnet,
+    /// damit der Groessen-Griff am gewaehlten Widget erreichbar bleibt.
+    var inspectorOpen = false
+    var editMode = false {
+        didSet { if !editMode { selectedWidgetID = nil } }
+    }
+    private(set) var compact = false
 
-    // Zustand
+    // MARK: Live-Zustand
+    private(set) var faderValues: [UUID: Double] = [:]
+    private(set) var confirmedValues: [UUID: Double] = [:]
+    private(set) var pressedStates: [UUID: Bool] = [:]
+    private(set) var toggleStates: [UUID: Bool] = [:]
+    private(set) var labels: [UUID: String] = [:]
+    private(set) var lastTurn: [UUID: Int] = [:]
+
     private(set) var connection: ConnectionState = .disconnected
-    private(set) var faderValue = 0.0
-    private(set) var faderConfirmed: Double?
-    private(set) var keyPressed = false
-    private(set) var keyConfirmed: Bool?
+    private(set) var peerActivity: PeerActivity = .never
     private(set) var lastError: String?
     private(set) var log: [String] = []
 
+    private let defaults = UserDefaults.standard
+    private let store = LayoutStore(directory: LayoutStore.defaultDirectory())
     private var session: ConsoleSession?
+    private var manager: ConnectionManager?
     private var mock: MockConsoleServer?
     private var tasks: [Task<Void, Never>] = []
-    private var lastSentFader: Int32?
+    private var lastSent: [UUID: Int] = [:]
+
+    init() {
+        let d = UserDefaults.standard
+        let c = AdapterChoice(rawValue: d.string(forKey: "choice") ?? "") ?? .grandma3
+        choice = c
+        host = d.string(forKey: "host") ?? "192.168.0.10"
+        portText = String(c.defaultPort)
+        listenPortText = c.defaultListenPort.map(String.init) ?? ""
+        demoMode = d.object(forKey: "demo") as? Bool ?? true
+        let l = ConsoleLayout.starter(adapterID: c.rawValue, compact: false)
+        layout = l
+        selectedPageID = l.pages[0].id
+        reloadLayout()
+    }
+
+    // MARK: Layout laden und speichern
+
+    func setCompact(_ value: Bool) {
+        guard value != compact else { return }
+        compact = value
+        reloadLayout()
+    }
+
+    private func reloadLayout() {
+        let l = store.load(adapterID: choice.rawValue, compact: compact)
+            ?? .starter(adapterID: choice.rawValue, compact: compact)
+        layout = l
+        if !l.pages.contains(where: { $0.id == selectedPageID }) { selectedPageID = l.pages[0].id }
+        selectedWidgetID = nil
+        resetLiveState()
+    }
+
+    private func commit() {
+        do { try store.save(layout, compact: compact) } catch { lastError = "Layout nicht gespeichert: \(error.localizedDescription)" }
+    }
+
+    var currentPage: LayoutPage {
+        layout.pages.first { $0.id == selectedPageID } ?? layout.pages[0]
+    }
+
+    var selectedWidget: PanelWidget? { selectedWidgetID.flatMap { layout.widget($0) } }
+
+    func resetLayoutToStarter() {
+        guard editMode else { return }
+        layout = .starter(adapterID: choice.rawValue, compact: compact)
+        selectedPageID = layout.pages[0].id
+        selectedWidgetID = nil
+        resetLiveState()
+        commit()
+    }
+
+    private func resetLiveState() {
+        faderValues = [:]; confirmedValues = [:]; pressedStates = [:]
+        toggleStates = [:]; labels = [:]; lastTurn = [:]; lastSent = [:]
+    }
+
+    // MARK: Layout bearbeiten (nur im Edit Mode)
+
+    func addWidget(_ kind: WidgetKind) {
+        guard editMode else { return }
+        if let w = layout.addWidget(kind: kind, toPage: selectedPageID) {
+            selectedWidgetID = w.id
+            commit()
+        } else {
+            lastError = "Kein Platz mehr auf dieser Seite"
+        }
+    }
+
+    func moveWidget(_ id: UUID, col: Int, row: Int) {
+        guard editMode, layout.move(id, toCol: col, row: row) else { return }
+        commit()
+    }
+
+    func resizeWidget(_ id: UUID, cols: Int, rows: Int) {
+        guard editMode, layout.resize(id, cols: cols, rows: rows) else { return }
+        commit()
+    }
+
+    func updateWidget(_ id: UUID, _ change: (inout PanelWidget) -> Void) {
+        guard editMode else { return }
+        layout.update(id, change)
+        commit()
+    }
+
+    func removeWidget(_ id: UUID) {
+        guard editMode else { return }
+        layout.removeWidget(id)
+        if selectedWidgetID == id { selectedWidgetID = nil }
+        commit()
+    }
+
+    func addPage() {
+        guard editMode else { return }
+        let p = layout.addPage(named: "Seite \(layout.pages.count + 1)")
+        selectedPageID = p.id
+        commit()
+    }
+
+    func renamePage(_ id: UUID, to name: String) {
+        guard editMode, !name.isEmpty else { return }
+        layout.renamePage(id, to: name)
+        commit()
+    }
+
+    func removePage(_ id: UUID) {
+        guard editMode, layout.removePage(id) else { return }
+        if selectedPageID == id { selectedPageID = layout.pages[0].id }
+        selectedWidgetID = nil
+        commit()
+    }
+
+    // MARK: Verbindung
 
     var isActive: Bool { connection != .disconnected }
+    var isConnected: Bool { connection == .connected }
 
     var statusText: String {
         switch connection {
-        case .disconnected: "Getrennt"
-        case .connecting(let n): n > 1 ? "Verbinde (Versuch \(n))" : "Verbinde"
-        case .connected: demoMode ? "Verbunden mit Mock-Pult" : "Transport bereit"
-        case .lost(let s, _): "Verbindung verloren, neuer Versuch in \(String(format: "%.1f", s)) s"
+        case .disconnected: return "Getrennt"
+        case .connecting(let n): return n > 1 ? "Verbinde (Versuch \(n))" : "Verbinde"
+        case .lost(let s, _): return "Verbindung verloren, neuer Versuch in \(String(format: "%.0f", s)) s"
+        case .connected:
+            let base = demoMode ? "Mock-Pult verbunden" : "\(choice.title) verbunden"
+            switch choice.makeAdapter(demo: demoMode).liveness {
+            case .lastReceived:
+                switch peerActivity {
+                case .never: return base + ", noch nichts empfangen"
+                case .recent: return base + ", Pult sendet"
+                case .stale: return base + ", lange nichts empfangen"
+                }
+            case .ping: return base + ", Ping ok"
+            default: return base
+            }
         }
     }
 
@@ -44,46 +193,51 @@ final class AppModel {
         switch connection {
         case .disconnected: Theme.textMuted
         case .connecting: Theme.warning
-        case .connected: Theme.ok
         case .lost: Theme.error
+        case .connected: peerActivity == .stale ? Theme.warning : Theme.ok
         }
     }
 
     func connect() async {
         guard session == nil else { return }
         lastError = nil
+        let adapter = choice.makeAdapter(demo: demoMode)
         var targetHost = host
         var targetPort = UInt16(portText) ?? 0
+        var spec = adapter.defaultTransport
         if demoMode {
-            let server = MockConsoleServer()
-            do {
-                targetPort = try await server.start()
-            } catch {
+            let server = choice.makeMock()
+            do { targetPort = try await server.start() } catch {
                 lastError = "Mock-Pult startet nicht: \(error)"
                 return
             }
             targetHost = "127.0.0.1"
             mock = server
-        } else if targetPort == 0 {
-            lastError = "Ungueltiger Port"
-            return
+            if case .udp = spec { spec = .udp(listenPort: nil) }   // Mock antwortet an den Absenderport
+        } else {
+            guard targetPort != 0, !targetHost.isEmpty else { lastError = "Host und Port angeben"; return }
+            if case .udp = spec { spec = .udp(listenPort: UInt16(listenPortText)) }
         }
-        let listen = UInt16(listenPortText)
-        let h = targetHost, p = targetPort
-        let manager = ConnectionManager(livenessTimeout: nil) {
-            UDPTransport(host: h, port: p, listenPort: listen)
-        }
-        let s = ConsoleSession(adapter: GrandMA3Adapter(), connection: manager)
+        let h = targetHost, p = targetPort, sp = spec
+        let m = ConnectionManager(adapter: adapter) { sp.makeTransport(host: h, port: p) }
+        let s = ConsoleSession(adapter: adapter, connection: m)
+        manager = m
         session = s
 
         tasks.append(Task { [weak self] in
-            for await state in manager.stateUpdates {
+            for await state in m.stateUpdates {
                 self?.connection = state
                 self?.append("Status: \(state)")
             }
         })
         tasks.append(Task { [weak self] in
             for await fb in s.feedback { self?.apply(fb) }
+        })
+        tasks.append(Task { [weak self] in
+            while !Task.isCancelled {
+                if let a = await self?.manager?.peerActivity() { self?.peerActivity = a }
+                try? await Task.sleep(for: .seconds(1))
+            }
         })
         await s.start()
     }
@@ -93,52 +247,78 @@ final class AppModel {
         await mock?.stop()
         tasks.forEach { $0.cancel() }
         tasks.removeAll()
-        session = nil
-        mock = nil
+        session = nil; manager = nil; mock = nil
         connection = .disconnected
-        faderConfirmed = nil
-        keyConfirmed = nil
-        lastSentFader = nil
+        peerActivity = .never
+        confirmedValues = [:]; pressedStates = [:]; labels = [:]
     }
 
-    func setFader(_ value: Double) {
-        faderValue = min(max(value, 0), 1)
-        let step = Int32((faderValue * 100).rounded())
-        guard step != lastSentFader else { return }
-        lastSentFader = step
-        send(.fader(page: page, number: faderNumber, value: faderValue))
+    // MARK: Bedienen (nur im Live Mode)
+
+    func setValue(_ w: PanelWidget, _ value: Double) {
+        guard !editMode else { return }
+        let v = min(max(value, 0), 1)
+        faderValues[w.id] = v
+        let step = Int((v * 1000).rounded())
+        guard step != lastSent[w.id] else { return }
+        lastSent[w.id] = step
+        if let a = w.target.action(forValue: v) { send(a) }
     }
 
-    func setKey(_ pressed: Bool) {
-        guard pressed != keyPressed else { return }
-        keyPressed = pressed
-        send(.key(page: page, number: keyNumber, pressed: pressed))
+    func press(_ w: PanelWidget, down: Bool) {
+        guard !editMode else { return }
+        if let a = w.target.action(pressed: down) { send(a) }
+        else if down, let a = w.target.action(command: true) { send(a) }
+    }
+
+    func tapToggle(_ w: PanelWidget) {
+        guard !editMode else { return }
+        let on = !(toggleStates[w.id] ?? false)
+        toggleStates[w.id] = on
+        if case .command(let on_) = w.target {
+            send(.command(on ? on_ : (w.offCommand ?? on_)))
+        } else if let down = w.target.action(pressed: true), let up = w.target.action(pressed: false) {
+            send(down); send(up)
+        }
+    }
+
+    func turn(_ w: PanelWidget, delta: Int) {
+        guard !editMode, delta != 0 else { return }
+        lastTurn[w.id] = delta
+        if let a = w.target.action(turn: delta) { send(a) }
     }
 
     private func send(_ action: ConsoleAction) {
-        guard let session else { return }
+        guard let session, isConnected else {
+            lastError = "Nicht verbunden"
+            return
+        }
+        lastError = nil
         Task { [weak self] in
-            do {
-                try await session.perform(action)
-            } catch {
+            do { try await session.perform(action) } catch {
                 self?.lastError = "Senden fehlgeschlagen: \(error)"
             }
         }
     }
 
     private func apply(_ fb: ConsoleFeedback) {
-        switch fb {
-        case .fader(let p, let n, let v) where p == page && n == faderNumber:
-            faderConfirmed = v
-        case .key(let p, let n, let down) where p == page && n == keyNumber:
-            keyConfirmed = down
-        default:
-            append("Rueckmeldung: \(fb)")
+        var handled = false
+        for page in layout.pages {
+            for w in page.widgets {
+                guard let u = w.target.update(for: fb) else { continue }
+                handled = true
+                switch u {
+                case .value(let v): confirmedValues[w.id] = v
+                case .pressed(let p): pressedStates[w.id] = p
+                case .label(let t): labels[w.id] = t
+                }
+            }
         }
+        if !handled, fb != .heartbeat { append("Rueckmeldung: \(fb)") }
     }
 
     private func append(_ line: String) {
         log.append(line)
-        if log.count > 50 { log.removeFirst(log.count - 50) }
+        if log.count > 80 { log.removeFirst(log.count - 80) }
     }
 }

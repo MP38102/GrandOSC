@@ -13,5 +13,6 @@ SF Pro, Ziffern monospaced (`monospacedDigit`) fuer Werte, Labels 11-13 pt, Wert
 
 ## Prinzipien
 - Live Mode: Layout gesperrt, Edit Mode klar erkennbar (blauer Rahmen), Wechsel per einem Schalter, keine Bestaetigungsdialoge.
+- Umsetzung Edit/Live: Chip LIVE/EDIT oben rechts. Im Edit Mode blauer Rahmen und Raster, Widgets lassen sich ziehen, ein Griff skaliert das gewaehlte Widget, Inspektor als Seitenpanel (iPad, Mac) oder Sheet (iPhone, zweiter Tipp auf das gewaehlte Widget oder Button in der Leiste). Platzierung nur auf freien Rasterzellen, Vorschau rot bei Kollision.
 - Statusleiste: Verbindung, Pult, Latenz.
 - Mac: Panels/Fenster, Inspector rechts. iPad: Seiten-Tabs, Bedienelemente gross. iPhone: eigene kompakte Seiten, Schnellzugriff.
