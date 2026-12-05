@@ -56,6 +56,113 @@ final class AppModel {
         return section
     }
 
+    // MARK: Mapping (MIDI und Tastatur, MIDI Learn)
+    /// Mapping-Modus: Tippen waehlt ein Element zum Belegen, die naechste MIDI-Nachricht oder Taste wird zugewiesen.
+    var mappingMode = false { didSet { if !mappingMode { learnTarget = nil } } }
+    private(set) var learnTarget: UUID?
+    private(set) var midiBindings: [UUID: MIDIKey] = [:]
+    private(set) var keyBindings: [UUID: String] = [:]
+    private(set) var midiRunning = false
+    private(set) var midiInfo = "MIDI aus"
+    private var midi: MIDIManager?
+    private var midiTask: Task<Void, Never>?
+
+    var allWidgets: [PanelWidget] { layout.pages.flatMap(\.widgets) }
+
+    func selectLearn(_ w: PanelWidget) {
+        guard mappingMode, w.target != .none, w.kind != .label else { return }
+        learnTarget = learnTarget == w.id ? nil : w.id
+    }
+
+    func clearBinding(_ id: UUID) { midiBindings[id] = nil; keyBindings[id] = nil; saveMapping() }
+
+    func bindingText(_ id: UUID) -> String? {
+        if let k = midiBindings[id] { return k.displayText }
+        if let c = keyBindings[id] { return "Taste " + c.uppercased() }
+        return nil
+    }
+
+    func startMIDI() {
+        guard midi == nil else { return }
+        let m = MIDIManager(name: "GrandOSC")
+        do { try m.start() } catch { midiInfo = "MIDI nicht verfuegbar: \(error)"; return }
+        midi = m; midiRunning = true
+        let n = m.sourceNames.count
+        midiInfo = n == 0 ? "MIDI aktiv, kein Eingang gefunden" : "MIDI aktiv, \(n) Eingang/Eingaenge"
+        midiTask = Task { [weak self] in for await msg in m.incoming { self?.handleMIDI(msg) } }
+    }
+
+    func stopMIDI() {
+        midiTask?.cancel(); midiTask = nil; midi?.stop(); midi = nil
+        midiRunning = false; midiInfo = "MIDI aus"
+    }
+
+    private func handleMIDI(_ msg: MIDIMessage) {
+        if let id = learnTarget {
+            midiBindings[id] = msg.key; keyBindings[id] = nil; learnTarget = nil; saveMapping()
+            return
+        }
+        guard !mappingMode else { return }
+        for w in allWidgets {
+            let binding = midiBindings[w.id].map(MIDIBinding.init(key:)) ?? w.midi
+            guard let ev = binding?.event(for: msg, kind: w.kind, target: w.target) else { continue }
+            switch ev {
+            case .setValue(let v): setValue(w, v)
+            case .press(let d): press(w, down: d)
+            case .toggle: tapToggle(w)
+            case .turn(let d): turn(w, delta: d)
+            }
+        }
+    }
+
+    /// Tastatur: im Lernmodus zuweisen, sonst Tasten und Schalter bedienen. Gibt true zurueck, wenn verbraucht.
+    func handleKey(_ chars: String, down: Bool) -> Bool {
+        guard let c = chars.lowercased().first.map(String.init), c.unicodeScalars.allSatisfy({ !$0.properties.isWhitespace || $0 == " " }) else { return false }
+        if let id = learnTarget {
+            guard down else { return true }
+            keyBindings[id] = c; midiBindings[id] = nil; learnTarget = nil; saveMapping()
+            return true
+        }
+        guard !mappingMode, !editMode, let w = allWidgets.first(where: { keyBindings[$0.id] == c }) else { return false }
+        switch w.kind {
+        case .button: press(w, down: down)
+        case .toggle: if down { tapToggle(w) }
+        default: return false
+        }
+        return true
+    }
+
+    private func saveMapping() {
+        let m = Dictionary(uniqueKeysWithValues: midiBindings.map { ($0.key.uuidString, $0.value) })
+        let k = Dictionary(uniqueKeysWithValues: keyBindings.map { ($0.key.uuidString, $0.value) })
+        if let d = try? JSONEncoder().encode(m) { defaults.set(d, forKey: "midiMap") }
+        defaults.set(k, forKey: "keyMap")
+    }
+
+    private func loadMapping() {
+        if let d = defaults.data(forKey: "midiMap"), let m = try? JSONDecoder().decode([String: MIDIKey].self, from: d) {
+            midiBindings = Dictionary(uniqueKeysWithValues: m.compactMap { k, v in UUID(uuidString: k).map { ($0, v) } })
+        }
+        if let k = defaults.dictionary(forKey: "keyMap") as? [String: String] {
+            keyBindings = Dictionary(uniqueKeysWithValues: k.compactMap { k, v in UUID(uuidString: k).map { ($0, v) } })
+        }
+    }
+
+    // MARK: Werkzeuge (Programmer-Hilfen, nur wo das Pult sie per dokumentiertem Pfad annimmt)
+    /// Chimp nimmt Encoder-Drehungen und Tasten des Programmers per OSC an, MA3 und Eos haben dafuer keine geprueften Befehle.
+    var toolsSupported: Bool { choice == .chimp }
+
+    func toolTurn(encoder: Int, delta: Int) {
+        guard toolsSupported, delta != 0, let a = WidgetTarget.encoderTurn(index: encoder).action(turn: delta) else { return }
+        send(a)
+    }
+
+    func toolKey(_ name: String) {
+        guard toolsSupported else { return }
+        let t = WidgetTarget.namedKey("programmer/keypad/\(name)")
+        if let d = t.action(pressed: true), let u = t.action(pressed: false) { send(d); send(u) }
+    }
+
     // MARK: Live-Zustand
     private(set) var faderValues: [UUID: Double] = [:]
     private(set) var confirmedValues: [UUID: Double] = [:]
@@ -90,6 +197,7 @@ final class AppModel {
         let l = ConsoleLayout.surface(adapterID: c.rawValue, compact: false)
         layout = l
         selectedPageID = l.pages[0].id
+        loadMapping()
         reloadLayout()
     }
 
