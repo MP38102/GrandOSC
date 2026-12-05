@@ -80,12 +80,12 @@ private struct SurfaceBuilder {
             let k = i + 1
             let x = 4 + i * 8 + (i / 5) * 4
             add(.encoder, "~Knob A\(k)", .none, x + 2, 8, 2, 2)
-            add(.button, "", i < 10 ? .key(page: 1, number: 100 + k) : .none, x, 12, 6, 6)
+            add(.button, "≡", i < 10 ? .key(page: 1, number: 100 + k) : .none, x, 12, 6, 6)
             add(.encoder, "~Knob B\(k)", .none, x + 2, 21, 2, 2)
-            add(.button, "", i < 10 ? .key(page: 1, number: 300 + k) : .none, x, 25, 6, 6)
+            add(.button, "≡", i < 10 ? .key(page: 1, number: 300 + k) : .none, x, 25, 6, 6)
             add(.fader, "~\(k)" + ((i % 5 == 2) ? "*" : ""), i < 10 ? .fader(page: 1, number: 200 + k) : .none, x, 36, 6, 32)
-            add(.button, "", i < 10 ? .key(page: 1, number: 400 + k) : .none, x, 72, 6, 6)
-            add(.button, "", i < 10 ? .key(page: 1, number: 500 + k) : .none, x, 81, 6, 6)
+            add(.button, "▬", i < 10 ? .key(page: 1, number: 400 + k) : .none, x, 72, 6, 6)
+            add(.button, "▬", i < 10 ? .key(page: 1, number: 500 + k) : .none, x, 81, 6, 6)
         }
 
         newPage("Programmer", cols: 132, rows: 88)
