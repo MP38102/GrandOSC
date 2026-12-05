@@ -40,7 +40,8 @@ struct WidgetContentView: View {
             case .label: LabelWidget(widget: widget)
             }
         }
-        .allowsHitTesting(!model.editMode && !unbound)
+        .allowsHitTesting(!model.editMode && !unbound && !model.mappingMode)
+        .overlay { if model.mappingMode && !unbound && widget.kind != .label { MappingBadge(widget: widget) } }
         .compositingGroup()
         // Getrenntes Pult: Elemente sichtbar gedaempft, damit nie der Eindruck entsteht, sie wirkten.
         .opacity(unbound ? 0.72 : (model.isConnected || model.editMode ? 1 : 0.55))
@@ -422,5 +423,35 @@ struct LevelWheel: View {
             .padding(.horizontal, g.size.width * 0.12)
         }
         .accessibilityLabel("Level Wheel")
+    }
+}
+
+
+/// Mapping-Modus: Flaeche zum Waehlen des Lernziels, zeigt die aktuelle Belegung.
+struct MappingBadge: View {
+    @Environment(AppModel.self) private var model
+    let widget: PanelWidget
+    var body: some View {
+        let learning = model.learnTarget == widget.id
+        let text = model.bindingText(widget.id)
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 4)
+                .fill(learning ? Theme.executor[2].opacity(0.28) : Color.black.opacity(0.35))
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(learning ? Theme.executor[2] : (text == nil ? Color.white.opacity(0.18) : Theme.accent.opacity(0.8)), lineWidth: learning ? 2 : 1)
+            if learning {
+                Text("Warte auf Taste oder MIDI").font(.system(size: 9, weight: .semibold)).padding(3)
+                    .foregroundStyle(Theme.executor[2])
+            } else if let text {
+                Text(text).font(.system(size: 9, weight: .semibold)).padding(3).foregroundStyle(.white)
+                    .lineLimit(2).minimumScaleFactor(0.6)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { withAnimation(.easeOut(duration: 0.18)) { model.selectLearn(widget) } }
+        .onLongPressGesture { model.clearBinding(widget.id) }
+        .animation(.easeOut(duration: 0.18), value: learning)
+        .accessibilityLabel("Belegung fuer \(widget.title)")
+        .accessibilityHint("Tippen zum Belegen, lange druecken zum Loeschen")
     }
 }

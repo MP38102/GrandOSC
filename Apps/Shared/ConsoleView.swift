@@ -6,6 +6,7 @@ struct ConsoleView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showConnection = false
     @State private var showLog = false
+    @State private var showTools = false
     @State private var renamingPage = false
     @State private var pageName = ""
 
@@ -13,7 +14,7 @@ struct ConsoleView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(showConnection: $showConnection, showLog: $showLog)
+            TopBar(showConnection: $showConnection, showLog: $showLog, showTools: $showTools)
             if model.layoutEditorEnabled { PageTabs(renamingPage: $renamingPage, pageName: $pageName) }
             HStack(spacing: 0) {
                 if let sec = model.activeSection, let page = model.layout.pages.first(where: { $0.name == sec.viewport.pageName }) {
@@ -38,6 +39,11 @@ struct ConsoleView: View {
         .onChange(of: sizeClass) { model.setCompact(compact) }
         .sheet(isPresented: $showConnection) { ConnectionSheet() }
         .sheet(isPresented: $showLog) { LogSheet() }
+        .sheet(isPresented: $showTools) { ToolsView().presentationDetents([.large]) }
+        .focusable()
+        .onKeyPress(phases: [.down, .up]) { press in
+            model.handleKey(press.characters, down: press.phase == .down) ? .handled : .ignored
+        }
         .sheet(isPresented: Binding(get: { compact && model.editMode && model.selectedWidget != nil && model.inspectorOpen },
                                     set: { model.inspectorOpen = $0 })) {
             if let w = model.selectedWidget {
@@ -75,6 +81,7 @@ private struct TopBar: View {
     @Environment(AppModel.self) private var model
     @Binding var showConnection: Bool
     @Binding var showLog: Bool
+    @Binding var showTools: Bool
 
     var body: some View {
         HStack(spacing: 10) {
@@ -104,6 +111,12 @@ private struct TopBar: View {
                     .menuStyle(.borderlessButton).fixedSize()
                     .accessibilityLabel("Widget hinzufuegen oder Layout zuruecksetzen")
             }
+            Button { model.mappingMode.toggle() } label: {
+                Image(systemName: "keyboard").foregroundStyle(model.mappingMode ? Theme.executor[2] : Theme.text)
+            }
+            .buttonStyle(.borderless).accessibilityLabel(model.mappingMode ? "Mapping beenden" : "Mapping: Tasten und MIDI belegen")
+            Button { showTools = true } label: { Image(systemName: "dial.medium") }
+                .buttonStyle(.borderless).accessibilityLabel("Werkzeuge: Tap-Tempo, Farbe, Pan und Tilt")
             Button { showLog = true } label: { Image(systemName: "list.bullet.rectangle") }
                 .buttonStyle(.borderless).accessibilityLabel("Protokoll")
             Button { showConnection = true } label: { Image(systemName: "cable.connector") }
@@ -173,6 +186,12 @@ struct ConnectionSheet: View {
                     }
                     .disabled(model.isActive)
                     Toggle("Demo (SIMULATION, Mock-Pult)", isOn: $model.demoMode).disabled(model.isActive)
+                }
+                Section("Tasten und MIDI") {
+                    Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))
+                    Text(model.midiInfo).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    Text("Mapping ueber das Tastatur-Symbol oben: Element antippen, dann Taste druecken oder MIDI senden. Lange druecken loescht die Belegung.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 Section("Pult ueber mehrere Geraete") {
                     Picker("Sektion dieses Geraets", selection: $model.section) {

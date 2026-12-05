@@ -157,9 +157,9 @@ final class AppModel {
         send(a)
     }
 
-    func toolKey(_ name: String) {
+    func toolKey(_ path: String) {
         guard toolsSupported else { return }
-        let t = WidgetTarget.namedKey("programmer/keypad/\(name)")
+        let t = WidgetTarget.namedKey(path)
         if let d = t.action(pressed: true), let u = t.action(pressed: false) { send(d); send(u) }
     }
 

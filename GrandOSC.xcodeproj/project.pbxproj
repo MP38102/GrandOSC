@@ -11,6 +11,7 @@
 		06E8FA0B67499E002959CACA /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C4B807829BA008CEC0E454 /* AppModel.swift */; };
 		074FB5179933397B03BA73A7 /* GrandOSCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */; };
 		0BA2FB26730514964DC4C4B3 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */; };
+		0C33363A8F711E5712539B85 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590857AE03878D471E3A1D2E /* ToolsView.swift */; };
 		0DDB45D4E4F1709881DC57E1 /* ConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */; };
 		0F0DB32C1054FF0492C61440 /* PultLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50789FD1B1E44566D7B6620 /* PultLink.swift */; };
 		168D69C0AC49C77B63985D1A /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C4B807829BA008CEC0E454 /* AppModel.swift */; };
@@ -23,9 +24,11 @@
 		4B233A01358F770DFE8809F8 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */; };
 		59F8E44B7A7ADD8A4645AA5A /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */; };
 		658116CCB8293AF70BF05FD8 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B320B67B4975CBF0FB849768 /* Theme.swift */; };
+		80FCAD276F6C69A84280FD45 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590857AE03878D471E3A1D2E /* ToolsView.swift */; };
 		81CDD4C89A06DA13322B7780 /* Info--iPhone.plist in Resources */ = {isa = PBXBuildFile; fileRef = DAF1AA740D719CE2DEE0EFE8 /* Info--iPhone.plist */; };
 		8A71134A2EBBCF3783917C75 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C4B807829BA008CEC0E454 /* AppModel.swift */; };
 		8A7A82E928FD7613652192B3 /* AdapterChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A5940DD1AFD11D5B4AF4FD /* AdapterChoice.swift */; };
+		8AD5E57FDB1B9A2836E50C13 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590857AE03878D471E3A1D2E /* ToolsView.swift */; };
 		8D55FC11F42C6C2F14E928B5 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B320B67B4975CBF0FB849768 /* Theme.swift */; };
 		974F6E689E29715130880EB7 /* GrandOSCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */; };
 		9FBE4FE2128AFE0190DB9DC4 /* GrandOSCCore in Frameworks */ = {isa = PBXBuildFile; productRef = B01FB8AE152C5E95CC2D4CB4 /* GrandOSCCore */; };
@@ -47,6 +50,7 @@
 		3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
 		4FCB5914AD9A5014B955FDE1 /* GrandOSCCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrandOSCCore; path = Packages/GrandOSCCore; sourceTree = SOURCE_ROOT; };
 		53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleView.swift; sourceTree = "<group>"; };
+		590857AE03878D471E3A1D2E /* ToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsView.swift; sourceTree = "<group>"; };
 		5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
 		7470E7FF163E2688250563BD /* Info--iPad.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info--iPad.plist"; sourceTree = "<group>"; };
 		A4C4B807829BA008CEC0E454 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
@@ -117,6 +121,7 @@
 				3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */,
 				C50789FD1B1E44566D7B6620 /* PultLink.swift */,
 				B320B67B4975CBF0FB849768 /* Theme.swift */,
+				590857AE03878D471E3A1D2E /* ToolsView.swift */,
 				5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */,
 			);
 			path = Shared;
@@ -287,6 +292,7 @@
 				4B233A01358F770DFE8809F8 /* InspectorView.swift in Sources */,
 				0F0DB32C1054FF0492C61440 /* PultLink.swift in Sources */,
 				658116CCB8293AF70BF05FD8 /* Theme.swift in Sources */,
+				0C33363A8F711E5712539B85 /* ToolsView.swift in Sources */,
 				0BA2FB26730514964DC4C4B3 /* WidgetViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -303,6 +309,7 @@
 				D0AAC9E3D0962603E8674DC7 /* InspectorView.swift in Sources */,
 				DC759AA4BF71AB623AB01F5B /* PultLink.swift in Sources */,
 				49C89EEA20D7F5918DACC57D /* Theme.swift in Sources */,
+				80FCAD276F6C69A84280FD45 /* ToolsView.swift in Sources */,
 				B0AD5ED3EA70197B9B5F2CAF /* WidgetViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -319,6 +326,7 @@
 				421013DE2857F01187EBADC6 /* InspectorView.swift in Sources */,
 				256863891398C2A87B329085 /* PultLink.swift in Sources */,
 				8D55FC11F42C6C2F14E928B5 /* Theme.swift in Sources */,
+				8AD5E57FDB1B9A2836E50C13 /* ToolsView.swift in Sources */,
 				59F8E44B7A7ADD8A4645AA5A /* WidgetViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
