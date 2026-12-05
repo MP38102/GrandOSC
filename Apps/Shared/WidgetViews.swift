@@ -215,14 +215,14 @@ struct ButtonWidget: View {
                     .padding(.top, 3)
                 Spacer(minLength: 0)
                 Text(widget.title)
-                    .font(.system(size: tier == .normal ? 10 : 11, weight: tier == .normal ? .medium : .semibold))
+                    .font(.system(size: 11, weight: tier == .normal ? .medium : .semibold))
                     .foregroundStyle(Color(white: tier == .normal ? 0.7 : 0.94))
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.4)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                     .allowsTightening(true)
-                    .padding(.horizontal, 1)
+                    .padding(.horizontal, 0)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 2).padding(.bottom, 3)
+            .padding(.horizontal, 1).padding(.bottom, 3)
         }
         .padding(1)
         .scaleEffect(down && !reduceMotion ? 0.96 : 1)

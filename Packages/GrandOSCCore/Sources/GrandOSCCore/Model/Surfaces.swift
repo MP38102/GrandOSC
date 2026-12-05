@@ -9,6 +9,14 @@ import Foundation
 extension ConsoleLayout {
     public static func surface(adapterID: String, compact: Bool) -> ConsoleLayout {
         var b = SurfaceBuilder(adapterID: adapterID, compact: compact)
+        if !compact && adapterID == "chimp" {
+            b.chimpDesk()
+            return ConsoleLayout(adapterID: adapterID, columns: 132, rows: 88, pages: b.pages)
+        }
+        if !compact && adapterID == "eos" {
+            b.eosDesk()
+            return ConsoleLayout(adapterID: adapterID, columns: 132, rows: 88, pages: b.pages)
+        }
         if !compact {
             b.ma3Console()
             return ConsoleLayout(adapterID: adapterID, columns: 132, rows: 88, pages: b.pages)
@@ -117,6 +125,82 @@ private struct SurfaceBuilder {
             return n[title].map { WidgetTarget.namedKey($0) } ?? .none
         default: return .none
         }
+    }
+
+    private mutating func keyRow(_ items: [(String, WidgetTarget)], x: Int, y: Int, step: Int = 8, w: Int = 8, h: Int = 6) {
+        for (i, it) in items.enumerated() { add(.button, it.0, it.1, x + i * step, y, w, h) }
+    }
+
+    /// Infinity Chimp 300.G2: Tasten, Fader und Encoder nach den dokumentierten OSC-Pfaden (docs/PROTOCOLS.md), Beschriftung wie am Pult.
+    mutating func chimpDesk() {
+        newPage("Executors", cols: 132, rows: 88)
+        for i in 0..<10 {
+            let k = i + 1
+            let x = 4 + i * 11 + (i / 5) * 6
+            add(.button, "Flash", .namedKey("fader/\(k)/flash"), x, 6, 9, 7)
+            add(.button, "Go", .namedKey("fader/\(k)/go"), x, 15, 9, 7)
+            add(.button, "Pause", .namedKey("fader/\(k)/pause"), x, 24, 9, 7)
+            add(.fader, "\(k)" + (i % 5 == 2 ? "*" : ""), .namedFader("fader/\(k)"), x, 34, 9, 50)
+        }
+        add(.button, "Page -", .namedKey("fader/page/previous"), 121, 6, 10, 9)
+        add(.button, "Page +", .namedKey("fader/page/next"), 121, 17, 10, 9)
+        add(.button, "Template", .namedKey("fader/page/template"), 121, 28, 10, 9)
+
+        newPage("Programmer", cols: 132, rows: 88)
+        for i in 0..<4 {
+            add(.encoder, "Enc \(i + 1)", .encoderTurn(index: i + 1), 6 + i * 24, 4, 18, 18)
+            add(.button, "Enc \(i + 1)", .namedKey("programmer/encoder/\(i + 1)/btn"), 9 + i * 24, 24, 12, 6)
+        }
+        let feat = ["intensity", "position", "color", "gobo", "beam", "shaper", "control", "special"]
+        let short = ["intensity": "Intens.", "position": "Posit.", "control": "Ctrl", "special": "Spec.", "shaper": "Shape"]
+        keyRow(feat.map { (short[$0] ?? $0.capitalized, .namedKey("programmer/feature/select/\($0)")) }, x: 4, y: 33)
+        let sel: [(String, String)] = [("All/None", "all_none"), ("Next", "next"), ("Prev", "previous"), ("Even/Odd", "even_odd"),
+                                       ("Half", "first_second_half"), ("Rand.", "random"), ("Shuf.", "shuffle_selection"), ("Invert", "invert")]
+        keyRow(sel.map { ($0.0, .namedKey("programmer/select/\($0.1)")) }, x: 4, y: 41)
+        for i in 0..<4 {
+            add(.fader, "Master \(i + 1)", .namedFader("master/\(i + 1)"), 102 + i * 7, 4, 6, 34)
+            add(.button, "M\(i + 1)", .namedKey("master/\(i + 1)/flash"), 102 + i * 7, 40, 6, 6)
+        }
+        let k = { (n: String) in WidgetTarget.namedKey("programmer/keypad/\(n)") }
+        let r1 = ["record", "edit", "delete", "copy", "move", "name", "open", "select", "link", "load", "off", "skip"]
+        let r2 = ["goto", "time", "fixture", "group", "preset", "cuelist", "cue", "effect", "minus", "plus", "thru", "full"]
+        let ab = ["record": "Rec", "fixture": "Fixt.", "cuelist": "Cue L."]
+        keyRow(r1.map { (ab[$0] ?? $0.capitalized, k($0)) }, x: 4, y: 50)
+        keyRow(r2.map { (ab[$0] ?? $0.capitalized, k($0)) }, x: 4, y: 58)
+        let r3: [(String, String)] = [("At", "at"), ("/", "fw_slash"), ("Back", "backspace"), ("Shift", "shift"), ("Home", "home"), ("Set", "set")]
+        keyRow(r3.map { ($0.0, k($0.1)) }, x: 4, y: 66)
+        let r4 = [("Blind", "programmer/blind/btn"), ("Highlight", "programmer/highlight/btn"), ("Fan", "programmer/fan/btn"), ("Clear", "programmer/clear/btn")]
+        keyRow(r4.map { ($0.0, .namedKey($0.1)) }, x: 4, y: 76, step: 12, w: 11, h: 7)
+        let num: [[(String, String)]] = [[("7", "7"), ("8", "8"), ("9", "9")], [("4", "4"), ("5", "5"), ("6", "6")],
+                                         [("1", "1"), ("2", "2"), ("3", "3")], [("0", "0"), (".", "dot"), ("Enter", "enter")]]
+        for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 102, y: 50 + r * 8, step: 9, w: 8) }
+    }
+
+    /// ETC Eos: Tastennamen nach der OSC-Doku, nicht am Pult geprueft. Encoder hat Eos nicht per OSC, deshalb nicht gezeigt.
+    mutating func eosDesk() {
+        newPage("Executors", cols: 132, rows: 88)
+        for i in 0..<10 {
+            let k = i + 1
+            let x = 4 + i * 11 + (i / 5) * 6
+            add(.fader, "\(k)" + (i % 5 == 2 ? "*" : ""), .fader(page: 1, number: k), x, 8, 9, 76)
+        }
+        add(.button, "Go", .namedKey("go_0"), 121, 8, 10, 14)
+        add(.button, "Stop/Back", .namedKey("stop_back_0"), 121, 24, 10, 14)
+
+        newPage("Programmer", cols: 132, rows: 88)
+        let k = { (n: String) in WidgetTarget.namedKey(n) }
+        let r1: [(String, String)] = [("Live", "live"), ("Blind", "blind"), ("Record", "record"), ("Update", "update"), ("Delete", "delete"),
+                                      ("Label", "label"), ("Copy To", "copy_to"), ("Recall", "recall_from"), ("Group", "group"), ("Cue", "cue"), ("Macro", "macro"), ("Sub", "sub")]
+        let r2: [(String, String)] = [("Select", "select"), ("Next", "next"), ("Last", "last"), ("Thru", "thru"), ("+", "plus"), ("-", "minus"),
+                                      ("Full", "full"), ("Level", "level"), ("Out", "out"), ("Home", "home"), ("At", "at"), ("Enter", "enter")]
+        keyRow(r1.map { ($0.0, k($0.1)) }, x: 4, y: 8)
+        keyRow(r2.map { ($0.0, k($0.1)) }, x: 4, y: 16)
+        keyRow([("Clear", k("clear_cmd")), ("Go", k("go_0")), ("Stop/Back", k("stop_back_0"))], x: 4, y: 28, step: 14, w: 13, h: 9)
+        add(.fader, "Master 1", .fader(page: 0, number: 1), 102, 4, 8, 40)
+        add(.fader, "Master 2", .fader(page: 0, number: 2), 114, 4, 8, 40)
+        let num: [[(String, String)]] = [[("7", "7"), ("8", "8"), ("9", "9")], [("4", "4"), ("5", "5"), ("6", "6")],
+                                         [("1", "1"), ("2", "2"), ("3", "3")], [("0", "0"), (".", "point"), ("Enter", "enter")]]
+        for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 102, y: 50 + r * 8, step: 9, w: 8) }
     }
 
     mutating func ma3Console() {
