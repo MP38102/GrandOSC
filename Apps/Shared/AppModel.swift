@@ -44,6 +44,18 @@ final class AppModel {
         }
     }
 
+    // MARK: Pult ueber mehrere Geraete
+    let link = PultLink()
+    /// Sektion dieses Geraets beim grandMA3 full-size. Ohne Auswahl zeigt das Geraet das ganze Pult.
+    var section: PultSection? {
+        didSet { defaults.set(section?.rawValue, forKey: "section") }
+    }
+    /// Sektionen gibt es nur fuer die zweiseitige MA3-Oberflaeche (Executors, Programmer).
+    var activeSection: PultSection? {
+        guard let section, layout.pages.map(\.name) == ["Executors", "Programmer"] else { return nil }
+        return section
+    }
+
     // MARK: Live-Zustand
     private(set) var faderValues: [UUID: Double] = [:]
     private(set) var confirmedValues: [UUID: Double] = [:]
@@ -74,6 +86,7 @@ final class AppModel {
         listenPortText = c.defaultListenPort.map(String.init) ?? ""
         demoMode = d.object(forKey: "demo") as? Bool ?? true
         layoutEditorEnabled = d.bool(forKey: "layoutEditor")
+        section = (d.string(forKey: "section")).flatMap(PultSection.init(rawValue:))
         let l = ConsoleLayout.surface(adapterID: c.rawValue, compact: false)
         layout = l
         selectedPageID = l.pages[0].id

@@ -192,7 +192,7 @@ struct ButtonWidget: View {
     var body: some View {
         let active = model.pressedStates[widget.id] ?? false
         let ledOn = down || active
-        let tint: Color = tier == .go ? Theme.ok : Theme.accent
+        let tint: Color = tier == .go ? Theme.ok : Theme.executor[2]
         let top: Color = tier == .normal ? Color(red: 0x30/255, green: 0x31/255, blue: 0x35/255) : Color(red: 0x38/255, green: 0x39/255, blue: 0x3D/255)
         ZStack {
             // Flache Tastenkappe mit feiner Fase: helle Oberkante, dunkle Unterkante, kleiner Radius
@@ -298,7 +298,10 @@ struct EncoderWidget: View {
             }
             GeometryReader { geo in
                 let d = min(geo.size.width, geo.size.height)
-                let ring = Theme.executor[0]
+                let big = !compact
+                let silver = widget.title.hasSuffix("Enc 5")
+                let bound = widget.target != .none
+                let ring: Color = silver ? Color(white: 0.88) : (big || bound ? Theme.executor[0] : Color(white: 0.55))
                 ZStack {
                     // LED-Bogen (aeusserer Ring)
                     Circle().trim(from: 0, to: 0.75).rotation(.degrees(135))
@@ -306,9 +309,10 @@ struct EncoderWidget: View {
                         .padding(d * 0.03)
                     // Ruhezustand: weich leuchtender Doppelring (aussen blau, innen schwach)
                     Circle().trim(from: 0, to: 0.75).rotation(.degrees(135))
-                        .stroke(ring.opacity(model.isConnected ? 0.55 : 0.28), style: StrokeStyle(lineWidth: max(2, d * 0.03), lineCap: .round))
-                        .shadow(color: ring.opacity(model.isConnected ? 0.8 : 0.3), radius: d * 0.06)
-                        .padding(d * 0.03)
+                        .stroke(ring.opacity(model.isConnected ? (big ? 0.95 : 0.7) : 0.3),
+                                style: StrokeStyle(lineWidth: big ? max(5, d * 0.065) : max(2, d * 0.03), lineCap: .round))
+                        .shadow(color: ring.opacity(model.isConnected ? 0.9 : 0.25), radius: big ? d * 0.08 : d * 0.05)
+                        .padding(d * 0.04)
                     Circle().trim(from: 0, to: 0.75).rotation(.degrees(135))
                         .stroke(Color.white.opacity(0.22), style: StrokeStyle(lineWidth: 1, lineCap: .round))
                         .padding(d * 0.095)

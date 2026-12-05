@@ -16,7 +16,10 @@ struct ConsoleView: View {
             TopBar(showConnection: $showConnection, showLog: $showLog)
             if model.layoutEditorEnabled { PageTabs(renamingPage: $renamingPage, pageName: $pageName) }
             HStack(spacing: 0) {
-                if model.showsCombined { PultView() }
+                if let sec = model.activeSection, let page = model.layout.pages.first(where: { $0.name == sec.viewport.pageName }) {
+                    PanelSection(pageID: page.id, columns: sec.viewport.columns).padding(6)
+                }
+                else if model.showsCombined { PultView() }
                 else if model.layoutEditorEnabled { CanvasView() }
                 else { PanelSection(pageID: model.selectedPageID).padding(6).id(model.selectedPageID).transition(.opacity.combined(with: .scale(scale: 0.99))) }
                 if model.editMode, !compact, let w = model.selectedWidget {
@@ -83,7 +86,9 @@ private struct TopBar: View {
                     .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
             }
             Spacer(minLength: 6)
-            if !model.layoutEditorEnabled { PanelSwitch() }
+            if let sec = model.activeSection {
+                Text(sec.title).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textMuted)
+            } else if !model.layoutEditorEnabled { PanelSwitch() }
             if model.editMode {
                 if model.selectedWidget != nil {
                     Button { model.inspectorOpen = true } label: { Image(systemName: "slider.horizontal.3") }
@@ -168,6 +173,24 @@ struct ConnectionSheet: View {
                     }
                     .disabled(model.isActive)
                     Toggle("Demo (SIMULATION, Mock-Pult)", isOn: $model.demoMode).disabled(model.isActive)
+                }
+                Section("Pult ueber mehrere Geraete") {
+                    Picker("Sektion dieses Geraets", selection: $model.section) {
+                        Text("Ganzes Pult").tag(PultSection?.none)
+                        ForEach(PultSection.allCases, id: \.self) { Text($0.title).tag(PultSection?.some($0)) }
+                    }
+                    if model.link.isActive {
+                        Text(model.link.summary + (model.link.note.isEmpty ? "" : ": " + model.link.note))
+                            .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                        Stepper("Gemeinsame Seite: \(model.link.sharedPage)", value: Binding(
+                            get: { model.link.sharedPage }, set: { model.link.setPage($0) }), in: 1...99)
+                        Button("Kopplung beenden", role: .destructive) { model.link.stop() }
+                    } else {
+                        Button("Als Host starten") { model.link.start(as: .host, section: model.section ?? .left) }
+                        Button("Host suchen und beitreten") { model.link.start(as: .client, section: model.section ?? .middle) }
+                    }
+                    Text("Drei Geraete im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 Section("Erweitert") {
                     Toggle("Layout-Editor (Entwickler)", isOn: $model.layoutEditorEnabled).disabled(model.isActive)
@@ -279,6 +302,7 @@ private struct PanelSwitch: View {
 struct PanelSection: View {
     @Environment(AppModel.self) private var model
     let pageID: UUID
+    var columns: Range<Int>? = nil
 
     var body: some View {
         let name = model.layout.pages.first { $0.id == pageID }?.name ?? ""
@@ -287,7 +311,7 @@ struct PanelSection: View {
                 Text(name.uppercased()).font(.system(size: 9, weight: .bold, design: .default))
                     .foregroundStyle(Theme.silk).padding(.leading, 4)
             }
-            CanvasView(pageID: pageID)
+            CanvasView(pageID: pageID, columns: columns)
         }
         .padding(5)
         .background(Theme.chassis, in: RoundedRectangle(cornerRadius: 6))

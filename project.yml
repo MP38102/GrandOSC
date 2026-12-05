@@ -33,6 +33,10 @@ targets:
   GrandOSC-iPad:
     type: application
     platform: iOS
+    info:
+      path: Apps/iOS/Info--iPad.plist
+      properties:
+        NSBonjourServices: ["_grandosc-pult._tcp", "_grandosc-pult._udp"]
     sources: [Apps/Shared, Apps/iOS]
     dependencies:
       - package: GrandOSCCore
@@ -46,10 +50,14 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait"
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GrandOSC sendet OSC-Befehle an Dein Lichtpult im lokalen Netzwerk."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geraete im lokalen Netzwerk."
   GrandOSC-iPhone:
     type: application
     platform: iOS
+    info:
+      path: Apps/iOS/Info--iPhone.plist
+      properties:
+        NSBonjourServices: ["_grandosc-pult._tcp", "_grandosc-pult._udp"]
     sources: [Apps/Shared, Apps/iOS]
     dependencies:
       - package: GrandOSCCore
@@ -63,4 +71,4 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GrandOSC sendet OSC-Befehle an Dein Lichtpult im lokalen Netzwerk."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geraete im lokalen Netzwerk."

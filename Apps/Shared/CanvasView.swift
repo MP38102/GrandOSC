@@ -5,6 +5,8 @@ import GrandOSCCore
 struct CanvasView: View {
     @Environment(AppModel.self) private var model
     var pageID: UUID?
+    /// Nur dieser Spaltenbereich der Seite wird gezeigt (Sektion eines Mehrgeraete-Pults).
+    var columns: Range<Int>?
     private var page: LayoutPage {
         model.layout.pages.first { $0.id == (pageID ?? model.selectedPageID) } ?? model.currentPage
     }
@@ -14,7 +16,9 @@ struct CanvasView: View {
             let dim = model.layout.dimensions(ofPage: page.id)
             let cols = dim.columns, rows = dim.rows
             // Zellen duerfen hoeher als breit sein, damit Flaeche genutzt wird (Seitenverhaeltnis begrenzt).
-            let cw = max(geo.size.width / CGFloat(cols), 1)
+            let visible = columns.map { $0.count } ?? cols
+            let lower = columns?.lowerBound ?? 0
+            let cw = max(geo.size.width / CGFloat(visible), 1)
             let full = cols > 100
             let ch = full ? max(geo.size.height / CGFloat(rows), 8) : model.layoutEditorEnabled
                 ? max(min(geo.size.height / CGFloat(rows), cw * 1.7), cw * 0.6)
@@ -36,6 +40,9 @@ struct CanvasView: View {
                 }
             }
             .frame(width: cell.width * CGFloat(cols), height: cell.height * CGFloat(rows), alignment: .topLeading)
+            .offset(x: -CGFloat(lower) * cell.width)
+            .frame(width: cell.width * CGFloat(visible), height: cell.height * CGFloat(rows), alignment: .topLeading)
+            .clipped()
             .contentShape(Rectangle())
             .onTapGesture { if model.editMode { model.selectedWidgetID = nil } }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
