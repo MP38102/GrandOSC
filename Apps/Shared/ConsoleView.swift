@@ -16,8 +16,7 @@ struct ConsoleView: View {
             TopBar(showConnection: $showConnection, showLog: $showLog)
             if model.layoutEditorEnabled { PageTabs(renamingPage: $renamingPage, pageName: $pageName) }
             HStack(spacing: 0) {
-                if !model.layoutEditorEnabled && model.layout.pages.count == 1 { PanelSection(pageID: model.layout.pages[0].id).padding(6) }
-                else if model.showsCombined { PultView() }
+                if model.showsCombined { PultView() }
                 else if model.layoutEditorEnabled { CanvasView() }
                 else { PanelSection(pageID: model.selectedPageID).padding(6) }
                 if model.editMode, !compact, let w = model.selectedWidget {
@@ -84,7 +83,7 @@ private struct TopBar: View {
                     .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
             }
             Spacer(minLength: 6)
-            if !model.layoutEditorEnabled && model.layout.pages.count > 1 { PanelSwitch() }
+            if !model.layoutEditorEnabled { PanelSwitch() }
             if model.editMode {
                 if model.selectedWidget != nil {
                     Button { model.inspectorOpen = true } label: { Image(systemName: "slider.horizontal.3") }
@@ -238,7 +237,7 @@ private struct PanelSwitch: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if sizeClass != .compact { key("PULT", on: model.showAllPanels) { model.showAllPanels = true } }
+            if sizeClass != .compact && model.layout.pages.count == 3 { key("PULT", on: model.showAllPanels) { model.showAllPanels = true } }
             ForEach(model.layout.pages) { p in
                 key(p.name.uppercased(), on: !model.showsCombined && p.id == model.selectedPageID) {
                     model.selectedPageID = p.id
@@ -276,7 +275,7 @@ struct PanelSection: View {
     var body: some View {
         let name = model.layout.pages.first { $0.id == pageID }?.name ?? ""
         VStack(alignment: .leading, spacing: 2) {
-            if name != "Pult" {
+            if model.layout.dimensions(ofPage: pageID).columns < 100 {
                 Text(name.uppercased()).font(.system(size: 9, weight: .bold, design: .monospaced))
                     .foregroundStyle(Theme.silk).padding(.leading, 4)
             }

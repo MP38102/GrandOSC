@@ -95,7 +95,7 @@ struct FaderWidget: View {
                 MiniDisplay(title: model.labels[widget.id] ?? "Exec \(widget.title)", value: value, color: live ? color : Theme.silk)
             }
             GeometryReader { geo in
-                let cap: CGFloat = min(34, max(24, geo.size.height * 0.12))
+                let cap: CGFloat = compact ? 34 : min(34, max(24, geo.size.height * 0.12))
                 let travel = max(geo.size.height - cap, 1)
                 let capY = (1 - CGFloat(value)) * travel
                 let cx = geo.size.width / 2
@@ -104,20 +104,30 @@ struct FaderWidget: View {
                     ForEach(0..<11, id: \.self) { n in
                         let f = Double(n) / 10
                         let y = (1 - CGFloat(f)) * travel + cap / 2
-                        let major = n % 5 == 0
+                        let major = n % 2 == 0
                         Rectangle().fill(Theme.silk.opacity(major ? 0.75 : 0.4))
                             .frame(width: major ? 7 : 4, height: 1)
                             .position(x: cx - 12, y: y)
+                        if compact {
+                            Rectangle().fill(Theme.silk.opacity(major ? 0.75 : 0.4))
+                                .frame(width: major ? 7 : 4, height: 1)
+                                .position(x: cx + 12, y: y)
+                        }
                         if major && numbers {
                             Text("\(n * 10)").font(.system(size: 7, design: .monospaced)).foregroundStyle(Theme.silk.opacity(0.8))
                                 .position(x: cx - 22, y: y)
                         }
                     }
                     // Schlitz und farbiger Leuchtstreifen
-                    RoundedRectangle(cornerRadius: 2).fill(lit ? color : Color.black)
-                        .shadow(color: lit ? color.opacity(0.7) : .clear, radius: 4)
-                        .frame(width: 6, height: travel + cap)
-                        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Theme.groove, lineWidth: 1))
+                    RoundedRectangle(cornerRadius: 3).fill(Color.black)
+                        .frame(width: compact ? 10 : 6, height: travel + cap)
+                        .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.white.opacity(0.08), lineWidth: 1))
+                        .overlay {
+                            if lit {
+                                RoundedRectangle(cornerRadius: 1.5).fill(color).frame(width: 3)
+                                    .shadow(color: color.opacity(0.8), radius: 4).padding(.vertical, 3)
+                            }
+                        }
                         .position(x: cx, y: (travel + cap) / 2)
                     Rectangle().fill(live ? color : Theme.silk.opacity(0.0))
                         .frame(width: 2, height: max(0, CGFloat(value) * travel + cap / 2))
@@ -133,7 +143,7 @@ struct FaderWidget: View {
                         .fill(LinearGradient(colors: [Color(white: 0.2), Color(white: 0.07)], startPoint: .top, endPoint: .bottom))
                         .overlay(RoundedRectangle(cornerRadius: 3).stroke(.white.opacity(0.12), lineWidth: 1))
                         .overlay(Rectangle().fill(.white.opacity(0.85)).frame(height: 1.5).padding(.horizontal, 3))
-                        .frame(width: min(geo.size.width * 0.62, 34), height: cap)
+                        .frame(width: compact ? 26 : min(geo.size.width * 0.62, 34), height: cap)
                         .position(x: cx, y: capY + cap / 2)
                 }
                 .contentShape(Rectangle())

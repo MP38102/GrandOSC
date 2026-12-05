@@ -34,7 +34,7 @@ final class AppModel {
     private(set) var compact = false
     /// Alle Panels in einer Pultansicht (nur Regular-Breite, nur feste Oberflaeche).
     var showAllPanels = true
-    var showsCombined: Bool { showAllPanels && !compact && !layoutEditorEnabled }
+    var showsCombined: Bool { showAllPanels && !compact && !layoutEditorEnabled && layout.pages.count == 3 }
     /// Layout-Editor ist ausgeblendet, solange dieser Schalter aus ist. Dann gilt die feste Pult-Oberflaeche.
     var layoutEditorEnabled: Bool {
         didSet {

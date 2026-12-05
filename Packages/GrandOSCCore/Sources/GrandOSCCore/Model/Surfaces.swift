@@ -11,7 +11,7 @@ extension ConsoleLayout {
         var b = SurfaceBuilder(adapterID: adapterID, compact: compact)
         if adapterID == "grandma3" && !compact {
             b.ma3Console()
-            return ConsoleLayout(adapterID: adapterID, columns: 100, rows: 36, pages: b.pages)
+            return ConsoleLayout(adapterID: adapterID, columns: 132, rows: 88, pages: b.pages)
         }
         b.playback()
         b.programmer()
@@ -69,70 +69,70 @@ private struct SurfaceBuilder {
         pages[current].widgets.append(w)
     }
 
-    // MARK: grandMA3 Gesamtansicht (Regular)
+    // MARK: grandMA3 (Regular): zwei Panels Executors und Programmer, Raster 132 x 88
 
-    /// Ein Raster 100 x 36 fuer das ganze Pult. Titel mit "~" davor: kompakt (ohne Display),
-    /// mit "*" am Ende: Fader mit Zahlenskala. Alle Tasten sind Beispiele der Anordnung.
+    /// Anordnung nach dem Prinzip eines MA3-Pults: 15 Executor-Spalten in drei 5er-Gruppen, Programmer mit
+    /// 5 Encodern, Tastenclustern und Level-Wheel. Titel mit "~" davor: kompakt (ohne Display).
+    /// Alle Tasten sind Beispiele der Anordnung, nur Elemente mit Ziel sind belegt.
     mutating func ma3Console() {
-        newPage("Pult", cols: 100, rows: 36)
-        // Executor-Spalten in zwei 5er-Gruppen
-        for i in 0..<10 {
+        newPage("Executors", cols: 132, rows: 88)
+        for i in 0..<15 {
             let k = i + 1
-            let x = 1 + i * 3 + (i >= 5 ? 2 : 0)
-            add(.encoder, "~Knob A\(k)", .none, x, 0, 3, 1)
-            add(.button, "", .key(page: 1, number: 100 + k), x, 1, 3, 2)
-            add(.encoder, "~Knob B\(k)", .none, x, 3, 3, 1)
-            add(.button, "", .key(page: 1, number: 300 + k), x, 4, 3, 2)
-            add(.fader, "~\(k)" + ((i == 0 || i == 5) ? "*" : ""), .fader(page: 1, number: 200 + k), x, 6, 3, 22)
-            add(.button, "", .key(page: 1, number: 400 + k), x, 28, 3, 2)
-            add(.button, "", .key(page: 1, number: 500 + k), x, 30, 3, 2)
+            let x = 4 + i * 8 + (i / 5) * 4
+            add(.encoder, "~Knob A\(k)", .none, x + 2, 8, 2, 2)
+            add(.button, "", i < 10 ? .key(page: 1, number: 100 + k) : .none, x, 12, 6, 6)
+            add(.encoder, "~Knob B\(k)", .none, x + 2, 21, 2, 2)
+            add(.button, "", i < 10 ? .key(page: 1, number: 300 + k) : .none, x, 25, 6, 6)
+            add(.fader, "~\(k)" + ((i % 5 == 2) ? "*" : ""), i < 10 ? .fader(page: 1, number: 200 + k) : .none, x, 36, 6, 32)
+            add(.button, "", i < 10 ? .key(page: 1, number: 400 + k) : .none, x, 72, 6, 6)
+            add(.button, "", i < 10 ? .key(page: 1, number: 500 + k) : .none, x, 81, 6, 6)
         }
-        // Mitte
-        let mid: [(String, WidgetTarget)] = [("Prev", .command("Prev")), ("Next", .command("Next")), ("Set", .none), ("Up", .none),
-                                             ("SelFix", .none), ("Down", .none)]
-        for (i, k) in mid.enumerated() { add(.button, k.0, k.1, 35 + (i % 2) * 3, i / 2, 3, 1) }
-        add(.encoder, "~Knob M1", .none, 42, 0, 3, 1)
-        add(.encoder, "~Knob M2", .none, 42, 1, 3, 1)
-        add(.button, "", .none, 42, 2, 3, 1)
-        add(.button, "", .none, 45, 2, 3, 1)
-        add(.fader, "~M1*", .none, 36, 6, 3, 22)
-        add(.fader, "~M2", .none, 41, 6, 3, 22)
-        add(.button, "Pause", .command("Pause"), 35, 30, 4, 4)
-        add(.button, "Go-", .command("GoBack"), 39, 30, 4, 4)
-        add(.button, "Go+", .command("Go+"), 43, 30, 4, 4)
-        // Encoder rechts oben
+
+        newPage("Programmer", cols: 132, rows: 88)
+        func key(_ t: String, _ c: String?, _ x: Int, _ y: Int, _ w: Int = 6, _ h: Int = 4) {
+            add(.button, t, c.map { WidgetTarget.command($0) } ?? .none, x, y, w, h)
+        }
+        func knob(_ n: String, _ x: Int, _ y: Int) { add(.encoder, "~Knob \(n)", .none, x, y, 2, 2) }
+        // links: Prev/Next, kleine Knoepfe, Master, Pause/Go
+        key("Prev", "Prev", 7, 10); key("Next", "Next", 14, 10)
+        key("Set", nil, 7, 15); key("Up", nil, 14, 15)
+        key("SelFix", nil, 7, 20); key("Down", nil, 14, 20)
+        knob("L1", 10, 29); knob("L2", 16, 29)
+        key("I", nil, 9, 34, 5, 4); key("I", nil, 16, 34, 5, 4)
+        add(.fader, "~M1*", .none, 9, 41, 5, 24)
+        add(.fader, "~M2", .none, 15, 41, 5, 24)
+        key("Pause", "Pause", 7, 70, 14, 4); key("Go-", "GoBack", 7, 75, 14, 4); key("Go+", "Go+", 7, 80, 14, 4)
+        // Encoder
         for i in 0..<5 {
-            add(.encoder, "~Enc \(i + 1)", .none, 51 + i * 9, 0, 9, 10)
+            add(.encoder, "~Enc \(i + 1)", .none, 28 + i * 20 + (i >= 3 ? 1 : 0), 8, 14, 14)
+            knob("E\(i + 1)", 24 + i * 20 + (i >= 3 ? 1 : 0), 22)
         }
-        // Knopfreihe
-        for i in 0..<8 { add(.encoder, "~Knob K\(i + 1)", .none, 51 + i * 4, 10, 4, 2) }
-        func keys(_ names: [(String, String?)], col: Int, row: Int, w: Int, h: Int, perRow: Int) {
-            for (i, n) in names.enumerated() {
-                add(.button, n.0, n.1.map { WidgetTarget.command($0) } ?? .none, col + (i % perRow) * w, row + (i / perRow) * h, w, h)
-            }
-        }
-        keys([("Highlt", "Highlight"), ("Solo", "Solo"), ("Freeze", "Freeze"), ("Prvw", "Preview"), ("Blind", "Blind")],
-             col: 51, row: 12, w: 4, h: 2, perRow: 1)
-        keys([("On", "On"), ("Off", "Off"), ("Move", "Move"), ("Copy", "Copy"), ("Delete", "Delete"), ("Align", "Align"),
-              ("Stomp", nil), ("Help", "Help"), ("Select", "Select"), ("Goto", "Goto")],
-             col: 55, row: 12, w: 4, h: 2, perRow: 2)
-        let x = ["X1\nClone", "X2\nLink", "X3\nGrid", "X4\nLayout", "X5\nStep", "X6\nTC", "X7\nView", "X8\nDMX",
-                 "X9", "X10", "X11", "X12", "X13\nPhaser", "X14\nMacro", "X15\nPage", "X16\nExec"]
-        keys(x.map { ($0, nil) }, col: 63, row: 12, w: 3, h: 2, perRow: 8)
-        keys([("Xkeys", nil), ("List", nil), ("Menu", nil)], col: 87, row: 12, w: 4, h: 2, perRow: 3)
-        keys([("Pause\nFix", nil), ("Go-\nTop", nil), ("Go+\nTemp", nil), ("Shift", nil),
-              ("Learn\nRate1", nil), ("<<<\nBlack", nil), (">>>\nFlash", nil), ("U1", nil),
-              ("U2", nil), ("Page+", nil), ("Page-", nil)],
-             col: 63, row: 16, w: 4, h: 2, perRow: 6)
-        keys([("Fixture", "Fixture"), ("Channel", "Channel"), ("Group", "Group"), ("Preset", "Preset"), ("Sequ", "Sequence"),
-              ("Cue", "Cue"), ("Edit", "Edit"), ("Assign", "Assign"), ("Time", "Time"), ("Update", "Update"), ("Store", "Store")],
-             col: 51, row: 22, w: 4, h: 2, perRow: 11)
-        keys([("7", nil), ("8", nil), ("9", nil), ("+", nil), ("4", nil), ("5", nil), ("6", nil), ("Thru", nil),
-              ("1", nil), ("2", nil), ("3", nil), ("-", nil), ("0", nil), (".", nil), ("If", nil), ("At", nil)],
-             col: 51, row: 24, w: 4, h: 2, perRow: 4)
-        keys([("Shift", nil), ("/*", nil), ("Please", nil)], col: 51, row: 32, w: 4, h: 2, perRow: 3)
-        keys([("Oops", "Oops"), ("Esc", nil), ("Clear", "Clear"), ("Full", nil)], col: 71, row: 24, w: 5, h: 2, perRow: 2)
-        add(.fader, "~Level*", .none, 93, 24, 5, 12)
+        // Mittelblock
+        key("Hightl", "Highlight", 28, 30); key("Solo", "Solo", 28, 35); key("Freeze", "Freeze", 28, 40)
+        key("Prvw", "Preview", 28, 45); key("Blind", "Blind", 28, 50)
+        let pairs: [(String, String?)] = [("On", "On"), ("Off", "Off"), ("Move", "Move"), ("Copy", "Copy"), ("Delete", "Delete"),
+                                          ("Align", "Align"), ("Stomp", nil), ("Help", "Help"), ("Select", "Select"), ("Goto", "Goto")]
+        for (i, k) in pairs.enumerated() { key(k.0, k.1, 38 + (i % 2) * 6, 30 + (i / 2) * 5) }
+        for (i, x) in [57, 63, 69, 75, 83, 89, 95, 101, 120].enumerated() { knob("K\(i + 1)", x, 30) }
+        let xs = ["X1\nClone", "X2\nLink", "X3\nGrid", "X4\nLayout", "X5\nStep", "X6\nTC", "X7\nView", "X8\nDMX"]
+        for (i, t) in xs.enumerated() { key(t, nil, 55 + i * 6 + (i >= 4 ? 2 : 0), 35) }
+        let xs2 = ["X9", "X10", "X11", "X12", "X13\nPhaser", "X14\nMacro", "X15\nPage", "X16\nExec"]
+        for (i, t) in xs2.enumerated() { key(t, nil, 55 + i * 6 + (i >= 4 ? 2 : 0), 42) }
+        key("Xkeys", nil, 108, 35); key("Menu", nil, 118, 35); key("List", nil, 108, 42)
+        key("Pause\nFix", nil, 55, 50); key("Go-\nTop", nil, 61, 50); key("Go+\nTemp", nil, 67, 50)
+        key("Shift", nil, 77, 50); key("Learn\nRate1", nil, 101, 50); key("<<<\nBlack", nil, 109, 50); key(">>>\nFlash", nil, 117, 50)
+        // unten
+        key("U1", nil, 28, 59); key("U2", nil, 28, 64)
+        key("Fixture", "Fixture", 38, 59); key("Channel", "Channel", 46, 59); key("Group", "Group", 54, 59)
+        key("Preset", "Preset", 38, 66); key("Sequ", "Sequence", 46, 66); key("Cue", "Cue", 54, 66)
+        key("Edit", "Edit", 38, 73); key("Assign", "Assign", 46, 73); key("Time", "Time", 54, 73)
+        key("Page+", nil, 28, 74); key("Page-", nil, 28, 79)
+        key("Update", "Update", 38, 79); key("Store", "Store", 50, 79)
+        let num: [[String]] = [["7", "8", "9", "+"], ["4", "5", "6", "Thru"], ["1", "2", "3", "-"], ["0", ".", "If", "At"]]
+        for (r, line) in num.enumerated() { for (c, t) in line.enumerated() { key(t, nil, 65 + c * 6, 59 + r * 5) } }
+        key("Shift", nil, 65, 79); key("/*", nil, 71, 79); key("Please", nil, 83, 79)
+        key("Oops", "Oops", 93, 59); key("Esc", nil, 93, 73); key("Clear", "Clear", 93, 79); key("Full", nil, 103, 79)
+        add(.fader, "~Level*", .none, 118, 61, 7, 18)
     }
 
     // MARK: Playback
