@@ -186,13 +186,20 @@ struct ButtonWidget: View {
         let tint: Color = tier == .go ? Theme.ok : Theme.accent
         let top: Color = tier == .normal ? Theme.keyTop.opacity(0.85) : Color(white: 0.27)
         ZStack {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(LinearGradient(colors: [top, Theme.keyBottom], startPoint: .top, endPoint: .bottom))
-                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .stroke(tier == .go ? Theme.ok.opacity(0.45) : Color.white.opacity(tier == .main ? 0.14 : 0.07), lineWidth: 1))
-                .shadow(color: .black.opacity(0.55), radius: 0, y: down ? 0 : 1.5)
+            // Flache Tastenkappe mit feiner Fase: helle Oberkante, dunkle Unterkante, kleiner Radius
+            RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                .fill(LinearGradient(colors: [top, top.opacity(0.92), Theme.keyBottom], startPoint: .top, endPoint: .bottom))
+                .overlay(alignment: .top) {
+                    Rectangle().fill(Color.white.opacity(tier == .go ? 0.28 : 0.2)).frame(height: 1).padding(.horizontal, 1)
+                }
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(Color.black.opacity(0.55)).frame(height: 1).padding(.horizontal, 1)
+                }
+                .overlay(RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                    .stroke(tier == .go ? Theme.ok.opacity(0.5) : Color.black.opacity(0.6), lineWidth: 1))
+                .shadow(color: .black.opacity(0.5), radius: 0, y: down ? 0 : 1)
             VStack(spacing: 0) {
-                Capsule().fill(ledOn ? tint : tint.opacity(tier == .normal ? 0 : 0.28))
+                Rectangle().fill(ledOn ? tint : tint.opacity(tier == .normal ? 0 : 0.28))
                     .frame(width: 14, height: 2)
                     .shadow(color: ledOn ? tint.opacity(0.9) : .clear, radius: 4)
                     .padding(.top, 3)

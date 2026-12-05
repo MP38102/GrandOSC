@@ -79,7 +79,7 @@ private struct TopBar: View {
             Text(model.statusText).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
             if model.demoMode {
                 Text("SIMULATION").font(.system(size: 9, weight: .bold, design: .default)).foregroundStyle(.black)
-                    .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.warning, in: Capsule())
+                    .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.warning, in: RoundedRectangle(cornerRadius: 3))
                     .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
             }
             Spacer(minLength: 6)
@@ -250,7 +250,7 @@ private struct PanelSwitch: View {
             }
         }
         .padding(2)
-        .background(Theme.groove, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .background(Theme.groove, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
     }
 
     private func seg(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
@@ -263,8 +263,8 @@ private struct PanelSwitch: View {
                 .padding(.horizontal, 14).frame(minWidth: 64, minHeight: 28)
                 .background {
                     if on {
-                        RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.surfaceRaised)
-                            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.white.opacity(0.1), lineWidth: 1))
+                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Theme.surfaceRaised)
+                            .overlay(RoundedRectangle(cornerRadius: 3, style: .continuous).stroke(.white.opacity(0.1), lineWidth: 1))
                             .matchedGeometryEffect(id: "sel", in: ns)
                     }
                 }
@@ -290,8 +290,8 @@ struct PanelSection: View {
             CanvasView(pageID: pageID)
         }
         .padding(5)
-        .background(Theme.chassis, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.groove, lineWidth: 3))
+        .background(Theme.chassis, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.groove, lineWidth: 3))
     }
 }
 

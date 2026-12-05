@@ -76,6 +76,8 @@ private struct SurfaceBuilder {
     /// Alle Tasten sind Beispiele der Anordnung, nur Elemente mit Ziel sind belegt.
     mutating func ma3Console() {
         newPage("Executors", cols: 132, rows: 88)
+        // Je fuenf Executor-Spalten in einer gemeinsamen vertieften Wanne
+        pages[current].groups = (0..<3).map { GridRect(col: 2 + 44 * $0, row: 5, cols: 42, rows: 83) }
         for i in 0..<15 {
             let k = i + 1
             let x = 4 + i * 8 + (i / 5) * 4

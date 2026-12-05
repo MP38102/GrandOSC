@@ -23,9 +23,10 @@ struct CanvasView: View {
             ZStack(alignment: .topLeading) {
                 if model.editMode { GridBackdrop(cols: cols, rows: rows, cell: cell) }
                 ForEach(Array((page.groups ?? []).enumerated()), id: \.offset) { _, g in
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.white.opacity(0.025))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.white.opacity(0.05), lineWidth: 1))
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(Color.black.opacity(0.32))
+                        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Color.white.opacity(0.045), lineWidth: 1))
+                        .overlay(alignment: .top) { Rectangle().fill(Color.black.opacity(0.5)).frame(height: 1).padding(.horizontal, 2) }
                         .frame(width: CGFloat(g.cols) * cell.width, height: CGFloat(g.rows) * cell.height)
                         .offset(x: CGFloat(g.col) * cell.width, y: CGFloat(g.row) * cell.height)
                         .allowsHitTesting(false)
