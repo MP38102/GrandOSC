@@ -15,7 +15,8 @@ struct CanvasView: View {
             let cols = dim.columns, rows = dim.rows
             // Zellen duerfen hoeher als breit sein, damit Flaeche genutzt wird (Seitenverhaeltnis begrenzt).
             let cw = max(geo.size.width / CGFloat(cols), 1)
-            let ch = model.layoutEditorEnabled
+            let full = page.name == "Pult"
+            let ch = full ? max(geo.size.height / CGFloat(rows), 8) : model.layoutEditorEnabled
                 ? max(min(geo.size.height / CGFloat(rows), cw * 1.7), cw * 0.6)
                 : max(min(geo.size.height / CGFloat(rows), cw * 1.05), 8)
             let cell = CGSize(width: cw, height: ch)
@@ -60,7 +61,7 @@ private struct PlacedWidget: View {
     @State private var dragOffset: CGSize = .zero
     @State private var resizeOffset: CGSize = .zero
 
-    private var gap: CGFloat { model.layoutEditorEnabled ? 4 : 2.5 }
+    private var gap: CGFloat { model.layoutEditorEnabled ? 4 : (model.currentPage.name == "Pult" || cell.width < 20 ? 1.5 : 2.5) }
 
     private var moveTarget: (col: Int, row: Int) {
         (widget.rect.col + Int((dragOffset.width / cell.width).rounded()),

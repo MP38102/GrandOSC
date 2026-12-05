@@ -13,11 +13,11 @@ struct ConsoleView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if model.demoMode { SimulationBanner() }
             TopBar(showConnection: $showConnection, showLog: $showLog)
             if model.layoutEditorEnabled { PageTabs(renamingPage: $renamingPage, pageName: $pageName) }
             HStack(spacing: 0) {
-                if model.showsCombined { PultView() }
+                if !model.layoutEditorEnabled && model.layout.pages.count == 1 { PanelSection(pageID: model.layout.pages[0].id).padding(6) }
+                else if model.showsCombined { PultView() }
                 else if model.layoutEditorEnabled { CanvasView() }
                 else { PanelSection(pageID: model.selectedPageID).padding(6) }
                 if model.editMode, !compact, let w = model.selectedWidget {
@@ -78,8 +78,13 @@ private struct TopBar: View {
         HStack(spacing: 10) {
             Circle().fill(model.statusColor).frame(width: 10, height: 10)
             Text(model.statusText).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            if model.demoMode {
+                Text("SIMULATION").font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(.black)
+                    .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.warning, in: Capsule())
+                    .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
+            }
             Spacer(minLength: 6)
-            if !model.layoutEditorEnabled { PanelSwitch() }
+            if !model.layoutEditorEnabled && model.layout.pages.count > 1 { PanelSwitch() }
             if model.editMode {
                 if model.selectedWidget != nil {
                     Button { model.inspectorOpen = true } label: { Image(systemName: "slider.horizontal.3") }
@@ -271,13 +276,15 @@ struct PanelSection: View {
     var body: some View {
         let name = model.layout.pages.first { $0.id == pageID }?.name ?? ""
         VStack(alignment: .leading, spacing: 2) {
-            Text(name.uppercased()).font(.system(size: 9, weight: .bold, design: .monospaced))
-                .foregroundStyle(Theme.silk).padding(.leading, 4)
+            if name != "Pult" {
+                Text(name.uppercased()).font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .foregroundStyle(Theme.silk).padding(.leading, 4)
+            }
             CanvasView(pageID: pageID)
         }
         .padding(5)
-        .background(Theme.chassis, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.groove, lineWidth: 2))
+        .background(Theme.chassis, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.groove, lineWidth: 3))
     }
 }
 

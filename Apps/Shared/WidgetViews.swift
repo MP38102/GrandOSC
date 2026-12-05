@@ -43,8 +43,8 @@ struct WidgetContentView: View {
         .allowsHitTesting(!model.editMode && !unbound)
         .compositingGroup()
         // Getrenntes Pult: Elemente sichtbar gedaempft, damit nie der Eindruck entsteht, sie wirkten.
-        .opacity(unbound ? 0.4 : (model.isConnected || model.editMode ? 1 : 0.55))
-        .saturation(model.isConnected || model.editMode || unbound ? (unbound ? 0.2 : 1) : 0.3)
+        .opacity(unbound ? 0.72 : (model.isConnected || model.editMode ? 1 : 0.55))
+        .saturation(model.isConnected || model.editMode || unbound ? 0.7 : 0.3)
         .animation(.easeOut(duration: 0.2), value: model.isConnected)
     }
 }
@@ -86,9 +86,14 @@ struct FaderWidget: View {
     var body: some View {
         let value = model.faderValues[widget.id] ?? 0
         let live = value > 0.001
-        let color = Theme.executor[widget.rect.col % Theme.executor.count]
+        let color = Theme.executor[(widget.rect.col / 3) % Theme.executor.count]
+        let compact = widget.title.hasPrefix("~")
+        let numbers = !compact || widget.title.hasSuffix("*")
+        let lit = compact && widget.target != .none
         VStack(spacing: 3) {
-            MiniDisplay(title: model.labels[widget.id] ?? "Exec \(widget.title)", value: value, color: live ? color : Theme.silk)
+            if !compact {
+                MiniDisplay(title: model.labels[widget.id] ?? "Exec \(widget.title)", value: value, color: live ? color : Theme.silk)
+            }
             GeometryReader { geo in
                 let cap: CGFloat = min(34, max(24, geo.size.height * 0.12))
                 let travel = max(geo.size.height - cap, 1)
@@ -103,13 +108,14 @@ struct FaderWidget: View {
                         Rectangle().fill(Theme.silk.opacity(major ? 0.75 : 0.4))
                             .frame(width: major ? 7 : 4, height: 1)
                             .position(x: cx - 12, y: y)
-                        if major {
+                        if major && numbers {
                             Text("\(n * 10)").font(.system(size: 7, design: .monospaced)).foregroundStyle(Theme.silk.opacity(0.8))
                                 .position(x: cx - 22, y: y)
                         }
                     }
                     // Schlitz und farbiger Leuchtstreifen
-                    RoundedRectangle(cornerRadius: 2).fill(Color.black)
+                    RoundedRectangle(cornerRadius: 2).fill(lit ? color : Color.black)
+                        .shadow(color: lit ? color.opacity(0.7) : .clear, radius: 4)
                         .frame(width: 6, height: travel + cap)
                         .overlay(RoundedRectangle(cornerRadius: 2).stroke(Theme.groove, lineWidth: 1))
                         .position(x: cx, y: (travel + cap) / 2)
@@ -155,14 +161,14 @@ struct ButtonWidget: View {
         let active = model.pressedStates[widget.id] ?? false
         let ledOn = down || active
         ZStack {
-            RoundedRectangle(cornerRadius: 4)
+            RoundedRectangle(cornerRadius: 6)
                 .fill(LinearGradient(colors: down ? [Theme.keyBottom, Theme.keyBottom] : [Theme.keyTop, Theme.keyBottom],
                                      startPoint: .top, endPoint: .bottom))
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.white.opacity(0.07), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.white.opacity(0.08), lineWidth: 1))
                 .shadow(color: .black.opacity(0.6), radius: 0, y: down ? 0 : 1.5)
             VStack(spacing: 0) {
-                Rectangle().fill(ledOn ? Theme.accent : Color.black.opacity(0.7))
-                    .frame(height: 3)
+                Rectangle().fill(ledOn ? Theme.accent : Color.clear)
+                    .frame(height: 2)
                     .shadow(color: ledOn ? Theme.accent.opacity(0.9) : .clear, radius: 4)
                 Spacer(minLength: 0)
                 Text(widget.title).font(.system(size: 10, weight: .semibold))
@@ -233,7 +239,9 @@ struct EncoderWidget: View {
         let absolute = widget.target.isFaderLike
         let value = model.faderValues[widget.id] ?? 0
         let turn = model.lastTurn[widget.id]
+        let compact = widget.title.hasPrefix("~")
         VStack(spacing: 4) {
+            if !compact {
             MiniDisplay(title: widget.title, value: absolute ? value : nil, color: Theme.executor[0])
                 .overlay(alignment: .bottomLeading) {
                     if !absolute, let t = turn {
@@ -241,6 +249,7 @@ struct EncoderWidget: View {
                             .foregroundStyle(Theme.text).padding(.horizontal, 4).padding(.bottom, 3)
                     }
                 }
+            }
             GeometryReader { geo in
                 let d = min(geo.size.width, geo.size.height)
                 let ring = Theme.executor[0]
