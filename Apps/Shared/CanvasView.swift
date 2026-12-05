@@ -8,14 +8,17 @@ struct CanvasView: View {
     var body: some View {
         GeometryReader { geo in
             let cols = model.layout.columns, rows = model.layout.rows
-            let cell = max(min(geo.size.width / CGFloat(cols), geo.size.height / CGFloat(rows)), 1)
+            // Zellen duerfen hoeher als breit sein, damit Flaeche genutzt wird (Seitenverhaeltnis begrenzt).
+            let cw = max(geo.size.width / CGFloat(cols), 1)
+            let ch = max(min(geo.size.height / CGFloat(rows), cw * 1.7), cw * 0.6)
+            let cell = CGSize(width: cw, height: ch)
             ZStack(alignment: .topLeading) {
                 if model.editMode { GridBackdrop(cols: cols, rows: rows, cell: cell) }
                 ForEach(model.currentPage.widgets) { w in
                     PlacedWidget(widget: w, cell: cell)
                 }
             }
-            .frame(width: cell * CGFloat(cols), height: cell * CGFloat(rows), alignment: .topLeading)
+            .frame(width: cell.width * CGFloat(cols), height: cell.height * CGFloat(rows), alignment: .topLeading)
             .contentShape(Rectangle())
             .onTapGesture { if model.editMode { model.selectedWidgetID = nil } }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -30,13 +33,13 @@ struct CanvasView: View {
 }
 
 private struct GridBackdrop: View {
-    let cols: Int, rows: Int, cell: CGFloat
+    let cols: Int, rows: Int, cell: CGSize
 
     var body: some View {
         Canvas { ctx, size in
             var path = Path()
-            for c in 0...cols { path.move(to: CGPoint(x: CGFloat(c) * cell, y: 0)); path.addLine(to: CGPoint(x: CGFloat(c) * cell, y: CGFloat(rows) * cell)) }
-            for r in 0...rows { path.move(to: CGPoint(x: 0, y: CGFloat(r) * cell)); path.addLine(to: CGPoint(x: CGFloat(cols) * cell, y: CGFloat(r) * cell)) }
+            for c in 0...cols { path.move(to: CGPoint(x: CGFloat(c) * cell.width, y: 0)); path.addLine(to: CGPoint(x: CGFloat(c) * cell.width, y: CGFloat(rows) * cell.height)) }
+            for r in 0...rows { path.move(to: CGPoint(x: 0, y: CGFloat(r) * cell.height)); path.addLine(to: CGPoint(x: CGFloat(cols) * cell.width, y: CGFloat(r) * cell.height)) }
             ctx.stroke(path, with: .color(Theme.edit.opacity(0.18)), lineWidth: 1)
         }
         .allowsHitTesting(false)
@@ -46,20 +49,20 @@ private struct GridBackdrop: View {
 private struct PlacedWidget: View {
     @Environment(AppModel.self) private var model
     let widget: PanelWidget
-    let cell: CGFloat
+    let cell: CGSize
     @State private var dragOffset: CGSize = .zero
     @State private var resizeOffset: CGSize = .zero
 
     private let gap: CGFloat = 4
 
     private var moveTarget: (col: Int, row: Int) {
-        (widget.rect.col + Int((dragOffset.width / cell).rounded()),
-         widget.rect.row + Int((dragOffset.height / cell).rounded()))
+        (widget.rect.col + Int((dragOffset.width / cell.width).rounded()),
+         widget.rect.row + Int((dragOffset.height / cell.height).rounded()))
     }
 
     private var resizeTarget: (cols: Int, rows: Int) {
-        (max(1, widget.rect.cols + Int((resizeOffset.width / cell).rounded())),
-         max(1, widget.rect.rows + Int((resizeOffset.height / cell).rounded())))
+        (max(1, widget.rect.cols + Int((resizeOffset.width / cell.width).rounded())),
+         max(1, widget.rect.rows + Int((resizeOffset.height / cell.height).rounded())))
     }
 
     private var ghostRect: GridRect? {
@@ -86,8 +89,8 @@ private struct PlacedWidget: View {
                 if selected { resizeHandle }
             }
         }
-        .frame(width: CGFloat(r.cols) * cell - gap * 2, height: CGFloat(r.rows) * cell - gap * 2)
-        .offset(x: CGFloat(r.col) * cell + gap + dragOffset.width, y: CGFloat(r.row) * cell + gap + dragOffset.height)
+        .frame(width: CGFloat(r.cols) * cell.width - gap * 2, height: CGFloat(r.rows) * cell.height - gap * 2)
+        .offset(x: CGFloat(r.col) * cell.width + gap + dragOffset.width, y: CGFloat(r.row) * cell.height + gap + dragOffset.height)
         .zIndex(dragOffset != .zero || resizeOffset != .zero ? 2 : 0)
         .gesture(model.editMode ? moveGesture : nil)
         .onTapGesture {
@@ -104,9 +107,9 @@ private struct PlacedWidget: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill((ok ? Theme.edit : Theme.error).opacity(0.22))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(ok ? Theme.edit : Theme.error, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
-                .frame(width: CGFloat(g.cols) * cell - gap * 2, height: CGFloat(g.rows) * cell - gap * 2)
-                .offset(x: CGFloat(g.col - widget.rect.col) * cell - dragOffset.width,
-                        y: CGFloat(g.row - widget.rect.row) * cell - dragOffset.height)
+                .frame(width: CGFloat(g.cols) * cell.width - gap * 2, height: CGFloat(g.rows) * cell.height - gap * 2)
+                .offset(x: CGFloat(g.col - widget.rect.col) * cell.width - dragOffset.width,
+                        y: CGFloat(g.row - widget.rect.row) * cell.height - dragOffset.height)
         }
     }
 

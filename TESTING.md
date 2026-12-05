@@ -18,6 +18,7 @@ Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 67 auto
 | Gesamtkette Session -> Transport -> Mock-Pult -> Rueckmeldung (MA3 UDP, Eos TCP, Chimp UDP) | nur simuliert | Loopback gegen `MockConsoleServer` |
 | iPhone-App Live: Verbinden, Fader, Taste, Schalter, Rueckmeldung | nur simuliert | iPhone 17 Simulator, Demo-Modus, Screenshots |
 | iPhone-App Edit: Widget waehlen, verschieben, skalieren, hinzufuegen, Inspektor, Layout bleibt nach Neustart | nur simuliert | iPhone 17 Simulator, per Touch-Pfad |
+| Optik der Widgets (Fader, Taste, Encoder, Getrennt-Zustand) | nur simuliert | iPhone 17 und iPad Simulator, Screenshots, verbunden und getrennt. Mac nur gebaut. |
 | iPad-App: Live-Ansicht, Edit-Raster, Inspektor als Seitenpanel | nur simuliert | iPad Pro 13-inch (M5) Simulator, Sichtpruefung. Verschieben und Skalieren dort nicht eigens bedient. |
 | macOS-App: Verbinden (Demo), Taste, Fader, Rueckmeldung, Status | nur simuliert | App gestartet, per Accessibility bedient, Mock-Pult. Edit-Modus am Mac nicht bedient. |
 | Lokales-Netzwerk-Berechtigung iOS (echtes Geraet) | nicht getestet | Simulator fragt nicht |
@@ -33,7 +34,8 @@ Die Mock-Pulte sind eine SIMULATION. Sie zeigen, dass Codec, Transport, Zustands
 
 ## Bekannte Schwaechen
 - Starterlayouts sind Beispiele mit ungeprueften Belegungen.
-- iPad: das Raster fuellt die Hoehe nicht, Widgets sitzen oben links.
+- iPad: das Starterlayout belegt nur 8 von 12 Spalten, rechts bleibt Flaeche frei.
+- Aktiver Tastenzustand (LED) nur im Code, im Simulator nicht gesehen, weil das Mock-Pult keine Tasten-Rueckmeldung sendet.
 - Der Skalieren-Griff verdeckt bei sehr schmalen Widgets einen Teil des Wertes.
 
 ## Naechster echter Test

@@ -2,13 +2,15 @@ import SwiftUI
 import GrandOSCCore
 
 private struct WidgetCard<Content: View>: View {
-    let title: String
+    let title: String?
     let subtitle: String?
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(title).font(.system(size: 11)).foregroundStyle(Theme.textMuted).lineLimit(1)
+            if let title {
+                Text(title).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textMuted).lineLimit(1)
+            }
             content
             if let subtitle {
                 Text(subtitle).font(.system(size: 11)).foregroundStyle(Theme.textMuted).lineLimit(1)
@@ -37,6 +39,11 @@ struct WidgetContentView: View {
             }
         }
         .allowsHitTesting(!model.editMode)
+        .compositingGroup()
+        // Getrenntes Pult: Elemente sichtbar gedaempft, damit nie der Eindruck entsteht, sie wirkten.
+        .opacity(model.isConnected || model.editMode ? 1 : 0.55)
+        .saturation(model.isConnected || model.editMode ? 1 : 0.3)
+        .animation(.easeOut(duration: 0.2), value: model.isConnected)
     }
 }
 
@@ -46,22 +53,54 @@ struct FaderWidget: View {
 
     var body: some View {
         let value = model.faderValues[widget.id] ?? 0
+        let live = value > 0.001
         WidgetCard(title: widget.title, subtitle: model.labels[widget.id]) {
             GeometryReader { geo in
                 let cap = min(56, max(36, geo.size.height * 0.28))
                 let travel = max(geo.size.height - cap, 1)
+                let capY = (1 - CGFloat(value)) * travel
                 ZStack(alignment: .top) {
-                    RoundedRectangle(cornerRadius: 6).fill(Theme.surfaceRaised).frame(width: 10)
+                    // Skala links und rechts vom Kanal: 0, 25, 50, 75, 100
+                    ForEach([0.0, 0.25, 0.5, 0.75, 1.0], id: \.self) { f in
+                        let y = (1 - CGFloat(f)) * travel + cap / 2
+                        let long = f == 0 || f == 0.5 || f == 1
+                        HStack(spacing: 22) {
+                            Rectangle().fill(Theme.textMuted.opacity(0.55)).frame(width: long ? 8 : 5, height: 1)
+                            Rectangle().fill(Theme.textMuted.opacity(0.55)).frame(width: long ? 8 : 5, height: 1)
+                        }
+                        .offset(y: y - 0.5)
+                        .frame(maxWidth: .infinity)
+                    }
+                    // Kanal mit Pegelfuellung bis zur Kappenmitte
+                    RoundedRectangle(cornerRadius: 6).fill(Theme.background)
+                        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.line, lineWidth: 1))
+                        .frame(width: 12, height: travel + cap)
+                        .overlay(alignment: .bottom) {
+                            RoundedRectangle(cornerRadius: 6).fill(Theme.accent.opacity(0.4))
+                                .frame(width: 12, height: max(0, CGFloat(value) * travel + cap / 2))
+                        }
                         .frame(maxWidth: .infinity)
                     if let c = model.confirmedValues[widget.id] {
-                        Rectangle().fill(Theme.ok).frame(width: 28, height: 3)
-                            .offset(y: (1 - CGFloat(c)) * travel + cap / 2)
+                        Rectangle().fill(Theme.ok).frame(width: 30, height: 3)
+                            .offset(y: (1 - CGFloat(c)) * travel + cap / 2 - 1.5)
                             .accessibilityHidden(true)
                     }
-                    RoundedRectangle(cornerRadius: 10).fill(Theme.accent)
-                        .frame(width: min(geo.size.width, 72), height: cap)
-                        .overlay(Rectangle().fill(.black.opacity(0.5)).frame(height: 2))
-                        .offset(y: (1 - CGFloat(value)) * travel)
+                    // Kappe: grau im Nullstand, bernstein sobald Pegel anliegt; drei Griffrillen, mittige Marke
+                    RoundedRectangle(cornerRadius: 9)
+                        .fill(LinearGradient(colors: live ? [Theme.accent, Theme.accent.opacity(0.82)]
+                                                          : [Color(red: 0.26, green: 0.29, blue: 0.34), Color(red: 0.19, green: 0.21, blue: 0.25)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(.white.opacity(live ? 0.25 : 0.1), lineWidth: 1))
+                        .overlay {
+                            VStack(spacing: cap > 44 ? 5 : 4) {
+                                ForEach(0..<3, id: \.self) { i in
+                                    Rectangle().fill(.black.opacity(i == 1 ? 0.75 : 0.28)).frame(height: i == 1 ? 2 : 1)
+                                }
+                            }
+                            .padding(.horizontal, 10)
+                        }
+                        .frame(width: min(geo.size.width, 68), height: cap)
+                        .offset(y: capY)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .contentShape(Rectangle())
@@ -70,7 +109,8 @@ struct FaderWidget: View {
                 })
             }
             Text("\(Int((value * 100).rounded()))")
-                .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                .font(.system(size: 20, weight: .semibold, design: .rounded).monospacedDigit())
+                .foregroundStyle(live ? Theme.text : Theme.textMuted)
             if let c = model.confirmedValues[widget.id] {
                 Text("Pult \(Int((c * 100).rounded()))").font(.system(size: 11).monospacedDigit()).foregroundStyle(Theme.textMuted)
             }
@@ -90,27 +130,44 @@ struct ButtonWidget: View {
     @State private var down = false
 
     var body: some View {
-        let lit = down || (model.pressedStates[widget.id] ?? false)
-        WidgetCard(title: widget.title, subtitle: model.labels[widget.id]) {
+        let active = model.pressedStates[widget.id] ?? false
+        // Drei Zustaende: Ruhe, Finger drauf, Pult meldet aktiv (LED).
+        let ledOn = down || active
+        ZStack {
             RoundedRectangle(cornerRadius: 12)
-                .fill(lit ? Theme.accent : Theme.surfaceRaised)
-                .overlay(Text(widget.kind.displayName.uppercased()).font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(lit ? .black : Theme.text))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !down else { return }
-                        down = true
-                        model.press(widget, down: true)
-                    }
-                    .onEnded { _ in
-                        down = false
-                        model.press(widget, down: false)
-                    })
+                .fill(down ? Theme.surfaceRaised.opacity(1.25) : (active ? Theme.accent.opacity(0.16) : Theme.surfaceRaised))
+                .overlay(RoundedRectangle(cornerRadius: 12)
+                    .stroke(active ? Theme.accent : (down ? Theme.text.opacity(0.5) : Theme.line), lineWidth: active ? 2 : 1))
+            VStack(spacing: 6) {
+                Capsule().fill(ledOn ? (active ? Theme.accent : Theme.text) : Theme.line)
+                    .frame(width: 28, height: 5)
+                    .shadow(color: active ? Theme.accent.opacity(0.9) : .clear, radius: 5)
+                Spacer(minLength: 0)
+                Text(widget.title).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.text)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                if let l = model.labels[widget.id] {
+                    Text(l).font(.system(size: 11)).foregroundStyle(Theme.textMuted).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 10).padding(.horizontal, 6)
         }
+        .scaleEffect(down ? 0.97 : 1)
+        .animation(.easeOut(duration: 0.08), value: down)
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 0)
+            .onChanged { _ in
+                guard !down else { return }
+                down = true
+                model.press(widget, down: true)
+            }
+            .onEnded { _ in
+                down = false
+                model.press(widget, down: false)
+            })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(widget.title)
+        .accessibilityValue(active ? "aktiv" : "")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { model.press(widget, down: true); model.press(widget, down: false) }
     }
@@ -158,10 +215,27 @@ struct EncoderWidget: View {
             GeometryReader { geo in
                 let d = min(geo.size.width, geo.size.height)
                 ZStack {
-                    Circle().fill(Theme.surfaceRaised)
-                    Circle().stroke(Theme.line, lineWidth: 2)
-                    Capsule().fill(Theme.accent).frame(width: 4, height: d * 0.28)
-                        .offset(y: -d * 0.28).rotationEffect(angle)
+                    // Bogen 270 Grad: Spur, bei absoluten Zielen mit Fuellung bis zum Wert; relativ mit Rastpunkten
+                    Circle().trim(from: 0, to: 0.75).rotation(.degrees(135))
+                        .stroke(Theme.line, style: StrokeStyle(lineWidth: max(4, d * 0.07), lineCap: .round))
+                        .padding(d * 0.04)
+                    if absolute {
+                        Circle().trim(from: 0, to: 0.75 * value).rotation(.degrees(135))
+                            .stroke(Theme.accent, style: StrokeStyle(lineWidth: max(4, d * 0.07), lineCap: .round))
+                            .padding(d * 0.04)
+                    } else {
+                        ForEach(0..<13, id: \.self) { i in
+                            Circle().fill(Theme.textMuted.opacity(0.6)).frame(width: 3, height: 3)
+                                .offset(y: -d * 0.46).rotationEffect(.degrees(-135 + Double(i) * 22.5))
+                        }
+                    }
+                    Circle().fill(LinearGradient(colors: [Color(red: 0.26, green: 0.29, blue: 0.34), Theme.surfaceRaised],
+                                                 startPoint: .top, endPoint: .bottom))
+                        .overlay(Circle().stroke(.white.opacity(0.1), lineWidth: 1))
+                        .padding(d * 0.2)
+                    Capsule().fill(absolute && value > 0.001 ? Theme.accent : Theme.text)
+                        .frame(width: 4, height: d * 0.2)
+                        .offset(y: -d * 0.17).rotationEffect(angle)
                 }
                 .frame(width: d, height: d)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
