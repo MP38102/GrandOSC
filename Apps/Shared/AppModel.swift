@@ -32,6 +32,14 @@ final class AppModel {
         didSet { if !editMode { selectedWidgetID = nil } }
     }
     private(set) var compact = false
+    /// Layout-Editor ist ausgeblendet, solange dieser Schalter aus ist. Dann gilt die feste Pult-Oberflaeche.
+    var layoutEditorEnabled: Bool {
+        didSet {
+            defaults.set(layoutEditorEnabled, forKey: "layoutEditor")
+            if !layoutEditorEnabled { editMode = false }
+            reloadLayout()
+        }
+    }
 
     // MARK: Live-Zustand
     private(set) var faderValues: [UUID: Double] = [:]
@@ -62,7 +70,8 @@ final class AppModel {
         portText = String(c.defaultPort)
         listenPortText = c.defaultListenPort.map(String.init) ?? ""
         demoMode = d.object(forKey: "demo") as? Bool ?? true
-        let l = ConsoleLayout.starter(adapterID: c.rawValue, compact: false)
+        layoutEditorEnabled = d.bool(forKey: "layoutEditor")
+        let l = ConsoleLayout.surface(adapterID: c.rawValue, compact: false)
         layout = l
         selectedPageID = l.pages[0].id
         reloadLayout()
@@ -77,8 +86,9 @@ final class AppModel {
     }
 
     private func reloadLayout() {
-        let l = store.load(adapterID: choice.rawValue, compact: compact)
-            ?? .starter(adapterID: choice.rawValue, compact: compact)
+        let l = (layoutEditorEnabled ? store.load(adapterID: choice.rawValue, compact: compact) : nil)
+            ?? (layoutEditorEnabled ? .starter(adapterID: choice.rawValue, compact: compact)
+                                    : .surface(adapterID: choice.rawValue, compact: compact))
         layout = l
         if !l.pages.contains(where: { $0.id == selectedPageID }) { selectedPageID = l.pages[0].id }
         selectedWidgetID = nil
@@ -86,6 +96,7 @@ final class AppModel {
     }
 
     private func commit() {
+        guard layoutEditorEnabled else { return }
         do { try store.save(layout, compact: compact) } catch { lastError = "Layout nicht gespeichert: \(error.localizedDescription)" }
     }
 

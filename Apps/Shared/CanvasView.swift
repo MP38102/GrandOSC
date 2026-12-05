@@ -7,7 +7,8 @@ struct CanvasView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let cols = model.layout.columns, rows = model.layout.rows
+            let dim = model.layout.dimensions(ofPage: model.selectedPageID)
+            let cols = dim.columns, rows = dim.rows
             // Zellen duerfen hoeher als breit sein, damit Flaeche genutzt wird (Seitenverhaeltnis begrenzt).
             let cw = max(geo.size.width / CGFloat(cols), 1)
             let ch = max(min(geo.size.height / CGFloat(rows), cw * 1.7), cw * 0.6)

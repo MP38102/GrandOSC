@@ -96,6 +96,7 @@ private struct TopBar: View {
                 .buttonStyle(.borderless).accessibilityLabel("Protokoll")
             Button { showConnection = true } label: { Image(systemName: "cable.connector") }
                 .buttonStyle(.borderless).accessibilityLabel("Verbindung")
+            if model.layoutEditorEnabled {
             Button { model.editMode.toggle() } label: {
                 Text(model.editMode ? "EDIT" : "LIVE")
                     .font(.system(size: 12, weight: .bold))
@@ -105,6 +106,7 @@ private struct TopBar: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(model.editMode ? "Edit Mode, zu Live wechseln" : "Live Mode, zu Edit wechseln")
+            }
         }
         .font(.system(size: 17))
         .padding(.horizontal, 14).padding(.vertical, 8)
@@ -159,6 +161,10 @@ struct ConnectionSheet: View {
                     }
                     .disabled(model.isActive)
                     Toggle("Demo (SIMULATION, Mock-Pult)", isOn: $model.demoMode).disabled(model.isActive)
+                }
+                Section("Erweitert") {
+                    Toggle("Layout-Editor (Entwickler)", isOn: $model.layoutEditorEnabled).disabled(model.isActive)
+                    Text("Aus: feste Pult-Oberflaeche. An: frei anordenbares Layout.").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 if !model.demoMode {
                     Section("Netzwerk (\(model.choice.usesTCP ? "TCP" : "UDP"))") {

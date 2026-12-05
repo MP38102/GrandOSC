@@ -227,3 +227,30 @@ func starterLayoutsAreValidAndUseOnlyAdapterFriendlyTargets(adapterID: String, c
     #expect(store.load(adapterID: "eos", compact: false)?.pages[0].name == "D")
     #expect(store.backups(adapterID: "eos", compact: true).isEmpty)
 }
+
+@Test(arguments: ["grandma3", "eos", "chimp"], [true, false])
+func surfacesAreValidStableAndTranslatable(adapterID: String, compact: Bool) throws {
+    let l = ConsoleLayout.surface(adapterID: adapterID, compact: compact)
+    try l.validate()
+    #expect(l.pages.map(\.name) == ["Playback", "Programmer", "Befehle"])
+    #expect(l == ConsoleLayout.surface(adapterID: adapterID, compact: compact))   // stabile IDs
+    let adapter: any ConsoleAdapter = switch adapterID {
+    case "grandma3": GrandMA3Adapter()
+    case "eos": EosAdapter()
+    default: ChimpAdapter()
+    }
+    for w in l.pages.flatMap(\.widgets) {
+        switch w.kind {
+        case .fader:
+            if let a = w.target.action(forValue: 0.5) { _ = try adapter.messages(for: a) }
+        case .button, .toggle:
+            if let a = w.target.action(pressed: true) { _ = try adapter.messages(for: a) }
+        case .encoder:
+            if let a = w.target.action(turn: 1) { _ = try adapter.messages(for: a) }
+        case .label: break
+        }
+    }
+    let c = l.surfaceBindingCounts
+    #expect(c.bound > 0)
+    if adapterID == "chimp" { #expect(c.arrangementOnly == 0) }
+}

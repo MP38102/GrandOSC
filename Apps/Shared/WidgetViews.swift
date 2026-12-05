@@ -27,6 +27,8 @@ private struct WidgetCard<Content: View>: View {
 struct WidgetContentView: View {
     @Environment(AppModel.self) private var model
     let widget: PanelWidget
+    /// Nur Anordnung: das Element hat am Pult keine belegte Funktion und wird gedaempft gezeigt.
+    private var unbound: Bool { widget.target == .none && widget.kind != .label && !model.layoutEditorEnabled }
 
     var body: some View {
         Group {
@@ -38,11 +40,11 @@ struct WidgetContentView: View {
             case .label: LabelWidget(widget: widget)
             }
         }
-        .allowsHitTesting(!model.editMode)
+        .allowsHitTesting(!model.editMode && !unbound)
         .compositingGroup()
         // Getrenntes Pult: Elemente sichtbar gedaempft, damit nie der Eindruck entsteht, sie wirkten.
-        .opacity(model.isConnected || model.editMode ? 1 : 0.55)
-        .saturation(model.isConnected || model.editMode ? 1 : 0.3)
+        .opacity(unbound ? 0.4 : (model.isConnected || model.editMode ? 1 : 0.55))
+        .saturation(model.isConnected || model.editMode || unbound ? (unbound ? 0.2 : 1) : 0.3)
         .animation(.easeOut(duration: 0.2), value: model.isConnected)
     }
 }

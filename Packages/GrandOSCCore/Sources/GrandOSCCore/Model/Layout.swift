@@ -154,9 +154,13 @@ public struct LayoutPage: Codable, Equatable, Identifiable, Sendable {
     public var id: UUID
     public var name: String
     public var widgets: [PanelWidget]
+    /// Eigene Rastergroesse der Seite. Ohne Angabe gilt das Raster des Layouts.
+    public var columns: Int?
+    public var rows: Int?
 
-    public init(id: UUID = UUID(), name: String, widgets: [PanelWidget] = []) {
+    public init(id: UUID = UUID(), name: String, widgets: [PanelWidget] = [], columns: Int? = nil, rows: Int? = nil) {
         self.id = id; self.name = name; self.widgets = widgets
+        self.columns = columns; self.rows = rows
     }
 }
 
@@ -199,15 +203,23 @@ public struct ConsoleLayout: Codable, Equatable, Sendable {
 
     // MARK: Raster
 
+    /// Rastergroesse einer Seite (eigene Angabe oder Layout-Raster).
+    public func dimensions(ofPage pageID: UUID) -> (columns: Int, rows: Int) {
+        guard let pi = pageIndex(pageID) else { return (columns, rows) }
+        return (pages[pi].columns ?? columns, pages[pi].rows ?? rows)
+    }
+
     public func canPlace(_ rect: GridRect, onPage pageID: UUID, ignoring: UUID? = nil) -> Bool {
-        guard rect.fits(columns: columns, rows: rows), let pi = pageIndex(pageID) else { return false }
+        let d = dimensions(ofPage: pageID)
+        guard rect.fits(columns: d.columns, rows: d.rows), let pi = pageIndex(pageID) else { return false }
         return !pages[pi].widgets.contains { $0.id != ignoring && $0.rect.intersects(rect) }
     }
 
     public func firstFreeRect(cols: Int, rows wantedRows: Int, onPage pageID: UUID) -> GridRect? {
-        guard cols <= columns, wantedRows <= rows else { return nil }
-        for r in 0...(rows - wantedRows) {
-            for c in 0...(columns - cols) {
+        let d = dimensions(ofPage: pageID)
+        guard cols <= d.columns, wantedRows <= d.rows else { return nil }
+        for r in 0...(d.rows - wantedRows) {
+            for c in 0...(d.columns - cols) {
                 let rect = GridRect(col: c, row: r, cols: cols, rows: wantedRows)
                 if canPlace(rect, onPage: pageID) { return rect }
             }
@@ -297,8 +309,9 @@ public struct ConsoleLayout: Codable, Equatable, Sendable {
         guard columns >= 1, rows >= 1 else { throw LayoutError.invalid("Raster leer") }
         guard !pages.isEmpty else { throw LayoutError.invalid("Keine Seite") }
         for p in pages {
+            let d = dimensions(ofPage: p.id)
             for (i, w) in p.widgets.enumerated() {
-                guard w.rect.fits(columns: columns, rows: rows) else {
+                guard w.rect.fits(columns: d.columns, rows: d.rows) else {
                     throw LayoutError.invalid("\(w.title) liegt ausserhalb des Rasters")
                 }
                 for o in p.widgets[(i + 1)...] where o.rect.intersects(w.rect) {
