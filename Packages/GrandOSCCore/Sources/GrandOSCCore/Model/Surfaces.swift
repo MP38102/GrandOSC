@@ -91,7 +91,7 @@ private struct SurfaceBuilder {
                 second = .namedKey("fader/\(k)/go")
             }
             add(.button, adapterID == "chimp" ? "Flash \(k)" : "Taste \(k)", top, i, 0, 1, 1)
-            add(.button, adapterID == "chimp" ? "Go \(k)" : "Taste \(k)b", second, i, 1, 1, 1)
+            add(.button, adapterID == "chimp" ? "Go \(k)" : "Taste \(k)", second, i, 1, 1, 1)
             add(.fader, "\(k)", fader, i, 2, 1, rows - 2)
         }
         if !compact {
@@ -99,7 +99,6 @@ private struct SurfaceBuilder {
             add(.button, "Seite -", ch ? .namedKey("fader/page/previous") : .none, n, 0, 1, 2)
             add(.button, "Seite +", ch ? .namedKey("fader/page/next") : .none, n, 2, 1, 2)
             add(.button, "Vorlage", ch ? .namedKey("fader/page/template") : .none, n, 4, 1, 2)
-            add(.label, "Status", .none, n, 6, 1, 3, status: true)
         }
     }
 
