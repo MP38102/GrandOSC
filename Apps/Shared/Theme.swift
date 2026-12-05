@@ -22,8 +22,8 @@ enum Theme {
     static let keyBottom = Color(red: 0x1F / 255, green: 0x20 / 255, blue: 0x23 / 255)
     /// Executor-Farben fuer Pegelstreifen und Displays.
     static let executor: [Color] = [
-        Color(red: 0.30, green: 0.50, blue: 1.0), Color(red: 0.17, green: 0.77, blue: 0.69),
-        Color(red: 0.62, green: 0.48, blue: 1.0), Color(red: 0.36, green: 0.78, blue: 0.35),
+        Color(red: 0x3B / 255, green: 0x5B / 255, blue: 1.0), Color(red: 0x2F / 255, green: 0xD3 / 255, blue: 0xB5 / 255),
+        Color(red: 0x9C / 255, green: 0x8C / 255, blue: 1.0), Color(red: 0.36, green: 0.78, blue: 0.35),
         Color(red: 1.0, green: 0.62, blue: 0.11),
     ]
 }

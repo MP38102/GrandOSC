@@ -33,7 +33,7 @@ struct WidgetContentView: View {
     var body: some View {
         Group {
             switch widget.kind {
-            case .fader: FaderWidget(widget: widget)
+            case .fader: widget.title.contains("Level") ? AnyView(LevelWheel()) : AnyView(FaderWidget(widget: widget))
             case .button: ButtonWidget(widget: widget)
             case .toggle: ToggleWidget(widget: widget)
             case .encoder: EncoderWidget(widget: widget)
@@ -96,7 +96,7 @@ struct FaderWidget: View {
                 MiniDisplay(title: model.labels[widget.id] ?? "Exec \(widget.title)", value: value, color: live ? color : Theme.silk)
             }
             GeometryReader { geo in
-                let cap: CGFloat = compact ? 34 : min(34, max(24, geo.size.height * 0.12))
+                let cap: CGFloat = compact ? min(46, max(30, geo.size.height * 0.17)) : min(34, max(24, geo.size.height * 0.12))
                 let travel = max(geo.size.height - cap, 1)
                 let capY = (1 - CGFloat(value)) * travel
                 let cx = geo.size.width / 2
@@ -120,20 +120,27 @@ struct FaderWidget: View {
                         }
                     }
                     // Schlitz und farbiger Leuchtstreifen
-                    RoundedRectangle(cornerRadius: 3).fill(Color.black)
-                        .frame(width: compact ? 10 : 6, height: travel + cap)
-                        .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.white.opacity(0.08), lineWidth: 1))
-                        .overlay {
-                            if lit {
-                                RoundedRectangle(cornerRadius: 1.5).fill(color).frame(width: 3)
-                                    .shadow(color: color.opacity(0.8), radius: 4).padding(.vertical, 3)
-                            }
-                        }
+                    Capsule().fill(Color.black)
+                        .frame(width: compact ? 12 : 6, height: travel + cap)
+                        .overlay(Capsule().stroke(Color.white.opacity(0.07), lineWidth: 1))
                         .position(x: cx, y: (travel + cap) / 2)
-                    Rectangle().fill(live ? color : Theme.silk.opacity(0.0))
-                        .frame(width: 2, height: max(0, CGFloat(value) * travel + cap / 2))
-                        .shadow(color: live ? color.opacity(0.8) : .clear, radius: 3)
-                        .position(x: cx + 6, y: (travel + cap) - max(0, CGFloat(value) * travel + cap / 2) / 2 - 0)
+                    // Leuchtlinie im Schlitz: durchgehend bei belegtem Executor, kraeftiger unterhalb der Kappe
+                    if lit {
+                        Capsule().fill(color.opacity(0.55))
+                            .frame(width: 4, height: max(0, travel + cap - 10))
+                            .shadow(color: color.opacity(0.6), radius: 5)
+                            .position(x: cx, y: (travel + cap) / 2)
+                        if live {
+                            Capsule().fill(color)
+                                .frame(width: 4, height: max(0, CGFloat(value) * travel + cap / 2 - 4))
+                                .shadow(color: color.opacity(0.9), radius: 6)
+                                .position(x: cx, y: (travel + cap) - max(0, CGFloat(value) * travel + cap / 2 - 4) / 2 - 2)
+                        }
+                    } else if !compact && live {
+                        Rectangle().fill(color).frame(width: 2, height: max(0, CGFloat(value) * travel + cap / 2))
+                            .shadow(color: color.opacity(0.8), radius: 3)
+                            .position(x: cx + 6, y: (travel + cap) - max(0, CGFloat(value) * travel + cap / 2) / 2)
+                    }
                     if let c = model.confirmedValues[widget.id] {
                         Rectangle().fill(Theme.ok).frame(width: 14, height: 2)
                             .position(x: cx + 14, y: (1 - CGFloat(c)) * travel + cap / 2)
@@ -141,10 +148,12 @@ struct FaderWidget: View {
                     }
                     // Kappe: schwarzer Gummiknopf mit hellem Indexstrich
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(LinearGradient(colors: [Color(white: 0.2), Color(white: 0.07)], startPoint: .top, endPoint: .bottom))
-                        .overlay(RoundedRectangle(cornerRadius: 3).stroke(.white.opacity(0.12), lineWidth: 1))
-                        .overlay(Rectangle().fill(.white.opacity(0.85)).frame(height: 1.5).padding(.horizontal, 3))
-                        .frame(width: compact ? 26 : min(geo.size.width * 0.62, 34), height: cap)
+                        .fill(LinearGradient(colors: [Color(red: 0x4A/255, green: 0x4B/255, blue: 0x50/255), Color(red: 0x26/255, green: 0x27/255, blue: 0x2A/255)], startPoint: .top, endPoint: .bottom))
+                        .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.18)).frame(height: 1).padding(.horizontal, 1) }
+                        .overlay(RoundedRectangle(cornerRadius: 3).stroke(.black.opacity(0.55), lineWidth: 1))
+                        .overlay(Rectangle().fill(.white.opacity(0.92)).frame(height: 2).padding(.horizontal, 5))
+                        .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
+                        .frame(width: compact ? 30 : min(geo.size.width * 0.62, 38), height: cap)
                         .position(x: cx, y: capY + cap / 2)
                 }
                 .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.78), value: value)
@@ -184,20 +193,20 @@ struct ButtonWidget: View {
         let active = model.pressedStates[widget.id] ?? false
         let ledOn = down || active
         let tint: Color = tier == .go ? Theme.ok : Theme.accent
-        let top: Color = tier == .normal ? Theme.keyTop.opacity(0.85) : Color(white: 0.27)
+        let top: Color = tier == .normal ? Color(red: 0x30/255, green: 0x31/255, blue: 0x35/255) : Color(red: 0x38/255, green: 0x39/255, blue: 0x3D/255)
         ZStack {
             // Flache Tastenkappe mit feiner Fase: helle Oberkante, dunkle Unterkante, kleiner Radius
-            RoundedRectangle(cornerRadius: 2.5, style: .continuous)
-                .fill(LinearGradient(colors: [top, top.opacity(0.92), Theme.keyBottom], startPoint: .top, endPoint: .bottom))
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(LinearGradient(colors: [top, Color(red: 0x22/255, green: 0x23/255, blue: 0x26/255)], startPoint: .top, endPoint: .bottom))
                 .overlay(alignment: .top) {
-                    Rectangle().fill(Color.white.opacity(tier == .go ? 0.28 : 0.2)).frame(height: 1).padding(.horizontal, 1)
+                    Rectangle().fill(Color.white.opacity(tier == .go ? 0.2 : 0.09)).frame(height: 1).padding(.horizontal, 1)
                 }
                 .overlay(alignment: .bottom) {
                     Rectangle().fill(Color.black.opacity(0.55)).frame(height: 1).padding(.horizontal, 1)
                 }
-                .overlay(RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .stroke(tier == .go ? Theme.ok.opacity(0.5) : Color.black.opacity(0.6), lineWidth: 1))
-                .shadow(color: .black.opacity(0.5), radius: 0, y: down ? 0 : 1)
+                .shadow(color: .black.opacity(0.65), radius: 1.5, y: down ? 0 : 2)
             VStack(spacing: 0) {
                 Rectangle().fill(ledOn ? tint : tint.opacity(tier == .normal ? 0 : 0.28))
                     .frame(width: 14, height: 2)
@@ -384,5 +393,30 @@ enum Haptics {
         #if os(iOS)
         UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.6)
         #endif
+    }
+}
+
+/// Level-Wheel: senkrechter geriffelter Zylinder, oben und unten abgedunkelt.
+struct LevelWheel: View {
+    var body: some View {
+        GeometryReader { g in
+            let n = max(8, Int(g.size.height / 4))
+            ZStack {
+                RoundedRectangle(cornerRadius: 4).fill(Color.black)
+                VStack(spacing: 2) {
+                    ForEach(0..<n, id: \.self) { i in
+                        let t = abs(Double(i) / Double(n - 1) - 0.5) * 2
+                        Rectangle().fill(Color(white: 0.34 - 0.22 * t)).frame(height: 2)
+                    }
+                }
+                .padding(.vertical, 3)
+                LinearGradient(colors: [.black.opacity(0.75), .clear, .clear, .black.opacity(0.75)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(.white.opacity(0.08), lineWidth: 1))
+            .padding(.horizontal, g.size.width * 0.12)
+        }
+        .accessibilityLabel("Level Wheel")
     }
 }

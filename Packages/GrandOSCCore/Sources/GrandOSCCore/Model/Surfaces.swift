@@ -77,7 +77,6 @@ private struct SurfaceBuilder {
     mutating func ma3Console() {
         newPage("Executors", cols: 132, rows: 88)
         // Je fuenf Executor-Spalten in einer gemeinsamen vertieften Wanne
-        pages[current].groups = (0..<3).map { GridRect(col: 2 + 44 * $0, row: 5, cols: 42, rows: 83) }
         for i in 0..<15 {
             let k = i + 1
             let x = 4 + i * 8 + (i / 5) * 4
@@ -91,14 +90,6 @@ private struct SurfaceBuilder {
         }
 
         newPage("Programmer", cols: 132, rows: 88)
-        pages[current].groups = [
-            GridRect(col: 5, row: 7, cols: 18, rows: 21), GridRect(col: 5, row: 28, cols: 18, rows: 39),
-            GridRect(col: 5, row: 68, cols: 18, rows: 19), GridRect(col: 24, row: 6, cols: 102, rows: 20),
-            GridRect(col: 26, row: 28, cols: 26, rows: 28), GridRect(col: 53, row: 28, cols: 74, rows: 28),
-            GridRect(col: 26, row: 57, cols: 9, rows: 29), GridRect(col: 36, row: 57, cols: 26, rows: 29),
-            GridRect(col: 63, row: 57, cols: 28, rows: 29), GridRect(col: 92, row: 57, cols: 19, rows: 29),
-            GridRect(col: 116, row: 57, cols: 11, rows: 29),
-        ]
         func key(_ t: String, _ c: String?, _ x: Int, _ y: Int, _ w: Int = 6, _ h: Int = 4) {
             add(.button, t, c.map { WidgetTarget.command($0) } ?? .none, x, y, w, h)
         }
