@@ -434,6 +434,11 @@ final class AppModel {
 
     // MARK: Bedienen (nur im Live Mode)
 
+    /// Ziel des Widgets, bei aktiver Kopplung auf der gemeinsamen Pultseite.
+    private func target(of w: PanelWidget) -> WidgetTarget {
+        w.target.onSharedPage(link.isActive ? link.sharedPage : nil)
+    }
+
     func setValue(_ w: PanelWidget, _ value: Double) {
         guard !editMode else { return }
         let v = min(max(value, 0), 1)
@@ -441,13 +446,13 @@ final class AppModel {
         let step = Int((v * 1000).rounded())
         guard step != lastSent[w.id] else { return }
         lastSent[w.id] = step
-        if let a = w.target.action(forValue: v) { send(a) }
+        if let a = target(of: w).action(forValue: v) { send(a) }
     }
 
     func press(_ w: PanelWidget, down: Bool) {
         guard !editMode else { return }
-        if let a = w.target.action(pressed: down) { send(a) }
-        else if down, let a = w.target.action(command: true) { send(a) }
+        if let a = target(of: w).action(pressed: down) { send(a) }
+        else if down, let a = target(of: w).action(command: true) { send(a) }
     }
 
     func tapToggle(_ w: PanelWidget) {
@@ -456,7 +461,7 @@ final class AppModel {
         toggleStates[w.id] = on
         if case .command(let on_) = w.target {
             send(.command(on ? on_ : (w.offCommand ?? on_)))
-        } else if let down = w.target.action(pressed: true), let up = w.target.action(pressed: false) {
+        } else if let down = target(of: w).action(pressed: true), let up = target(of: w).action(pressed: false) {
             send(down); send(up)
         }
     }
@@ -484,7 +489,7 @@ final class AppModel {
         var handled = false
         for page in layout.pages {
             for w in page.widgets {
-                guard let u = w.target.update(for: fb) else { continue }
+                guard let u = target(of: w).update(for: fb) else { continue }
                 handled = true
                 switch u {
                 case .value(let v): confirmedValues[w.id] = v
