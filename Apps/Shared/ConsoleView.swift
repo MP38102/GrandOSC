@@ -4,9 +4,7 @@ import GrandOSCCore
 struct ConsoleView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var showConnection = false
-    @State private var showLog = false
-    @State private var showTools = false
+    @State private var showSettings = false
     @State private var renamingPage = false
     @State private var pageName = ""
 
@@ -15,17 +13,17 @@ struct ConsoleView: View {
     /// Mac: Fenster in dem Seitenverhaeltnis oeffnen, das zur Pultflaeche passt (Chimp annaehernd wie das Pult, MA3 und Eos breit).
     private func fitWindow() {
         #if os(macOS)
-        let size = model.choice == .chimp ? CGSize(width: 1420, height: 900) : CGSize(width: 1500, height: 740)
+        let size = model.choice == .chimp ? CGSize(width: 1420, height: 780) : CGSize(width: 1500, height: 740)
         DispatchQueue.main.async { NSApp.windows.first { $0.isVisible && $0.canBecomeMain }?.setContentSize(size) }
         #endif
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(showConnection: $showConnection, showLog: $showLog, showTools: $showTools)
+            TopBar(showSettings: $showSettings)
             if model.layoutEditorEnabled { PageTabs(renamingPage: $renamingPage, pageName: $pageName) }
             HStack(spacing: 0) {
-                if let sec = model.activeSection, let page = model.layout.pages.first(where: { $0.name == sec.viewport.pageName }) {
+                if let sec = model.effectiveSection, let page = model.layout.pages.first(where: { $0.name == sec.viewport.pageName }) {
                     PanelSection(pageID: page.id, columns: sec.viewport.columns).padding(6)
                 }
                 else if model.showsFullConsole {
@@ -51,9 +49,7 @@ struct ConsoleView: View {
         .onAppear { model.setCompact(compact); fitWindow() }
         .onChange(of: model.choice) { fitWindow() }
         .onChange(of: sizeClass) { model.setCompact(compact) }
-        .sheet(isPresented: $showConnection) { ConnectionSheet() }
-        .sheet(isPresented: $showLog) { LogSheet() }
-        .sheet(isPresented: $showTools) { ToolsView().presentationDetents([.large]) }
+        .sheet(isPresented: $showSettings) { SettingsSheet() }
         .focusable()
         .onKeyPress(phases: [.down, .up]) { press in
             model.handleKey(press.characters, down: press.phase == .down) ? .handled : .ignored
@@ -80,6 +76,12 @@ struct ConsoleView: View {
     }
 }
 
+extension AppModel {
+    /// Eine gespeicherte Sektion gilt nur, solange dieses Geraet wirklich mit anderen gekoppelt ist.
+    /// Ohne Kopplung zeigt jedes Geraet das ganze Pult, auch wenn frueher eine Sektion gewaehlt wurde.
+    var effectiveSection: PultSection? { link.isActive ? activeSection : nil }
+}
+
 struct SimulationBanner: View {
     var body: some View {
         Text("SIMULATION: Mock-Pult, kein echtes Geraet")
@@ -94,21 +96,19 @@ struct SimulationBanner: View {
 private struct TopBar: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Binding var showConnection: Bool
-    @Binding var showLog: Bool
-    @Binding var showTools: Bool
+    @Binding var showSettings: Bool
 
     var body: some View {
         HStack(spacing: 10) {
             StatusDot(color: model.statusColor, pulsing: model.isConnected)
             if sizeClass != .compact { Text(model.statusText).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7) }
             if model.demoMode {
-                Text(sizeClass == .compact ? "SIM" : "SIMULATION").font(.system(size: 9, weight: .bold, design: .default)).foregroundStyle(.black)
+                Text(sizeClass == .compact ? "DEMO" : "DEMO: sendet nichts ans Pult").font(.system(size: 9, weight: .bold, design: .default)).foregroundStyle(.black)
                     .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.warning, in: RoundedRectangle(cornerRadius: 3))
                     .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
             }
             Spacer(minLength: 6)
-            if let sec = model.activeSection {
+            if let sec = model.effectiveSection {
                 Text(sec.title).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textMuted)
             } else if !model.layoutEditorEnabled && !model.showsFullConsole { PanelSwitch() }
             if model.editMode {
@@ -126,16 +126,16 @@ private struct TopBar: View {
                     .menuStyle(.borderlessButton).fixedSize()
                     .accessibilityLabel("Widget hinzufuegen oder Layout zuruecksetzen")
             }
-            Button { model.mappingMode.toggle() } label: {
-                Image(systemName: "keyboard").foregroundStyle(model.mappingMode ? Theme.executor[2] : Theme.text)
+            if model.mappingMode {
+                Button { model.mappingMode = false } label: {
+                    Label("Mapping beenden", systemImage: "keyboard").font(.system(size: 12, weight: .bold))
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Theme.executor[2], in: Capsule()).foregroundStyle(.black)
+                }
+                .buttonStyle(.plain).accessibilityLabel("Mapping beenden")
             }
-            .buttonStyle(.borderless).accessibilityLabel(model.mappingMode ? "Mapping beenden" : "Mapping: Tasten und MIDI belegen")
-            Button { showTools = true } label: { Image(systemName: "dial.medium") }
-                .buttonStyle(.borderless).accessibilityLabel("Werkzeuge: Tap-Tempo, Farbe, Pan und Tilt")
-            Button { showLog = true } label: { Image(systemName: "list.bullet.rectangle") }
-                .buttonStyle(.borderless).accessibilityLabel("Protokoll")
-            Button { showConnection = true } label: { Image(systemName: "cable.connector") }
-                .buttonStyle(.borderless).accessibilityLabel("Verbindung")
+            Button { showSettings = true } label: { Image(systemName: "gearshape").frame(minWidth: 40, minHeight: 36).contentShape(Rectangle()) }
+                .buttonStyle(.borderless).accessibilityLabel("Einstellungen")
             if model.layoutEditorEnabled {
             Button { model.editMode.toggle() } label: {
                 Text(model.editMode ? "EDIT" : "LIVE")
@@ -187,7 +187,8 @@ private struct PageTabs: View {
     }
 }
 
-struct ConnectionSheet: View {
+/// Alle Einstellungen an einem Ort: Pult, Verbindung, Tasten und MIDI, Werkzeuge, Sicherungen, Diagnose, Mehrgeraete-Pult.
+struct SettingsSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
@@ -195,20 +196,50 @@ struct ConnectionSheet: View {
         @Bindable var model = model
         NavigationStack {
             Form {
-                Section("Pult") {
+                if model.demoMode {
+                    Section {
+                        Label("Demo-Modus an: Es wird nichts an ein Pult gesendet. Schalte ihn unten aus, um Dein Pult zu verbinden.", systemImage: "exclamationmark.triangle.fill")
+                            .font(.system(size: 13, weight: .semibold)).foregroundStyle(.black)
+                            .listRowBackground(Theme.warning)
+                    }
+                }
+                Section("Verbindung") {
                     Picker("Pult", selection: $model.choice) {
                         ForEach(AdapterChoice.allCases) { Text($0.title).tag($0) }
                     }
                     .disabled(model.isActive)
-                    Toggle("Demo (SIMULATION, Mock-Pult)", isOn: $model.demoMode).disabled(model.isActive)
+                    if !model.demoMode {
+                        TextField("Pult-IP", text: $model.host).disabled(model.isActive)
+                        TextField("Port", text: $model.portText).disabled(model.isActive)
+                        if !model.choice.usesTCP { TextField("Empfangsport (optional)", text: $model.listenPortText).disabled(model.isActive) }
+                        Text("Protokoll: \(model.choice.usesTCP ? "TCP" : "UDP")").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    }
+                    Button(model.isActive ? "Trennen" : (model.demoMode ? "Demo starten" : "Verbinden")) {
+                        Task { model.isActive ? await model.disconnect() : await model.connect() }
+                    }
+                    .fontWeight(.semibold)
+                    Text(model.statusText).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    if let h = model.statusHint { Text(h).font(.system(size: 12)).foregroundStyle(Theme.warning) }
+                    if let e = model.lastError { Text(e).font(.system(size: 12)).foregroundStyle(Theme.error) }
+                    Toggle("Demo-Modus (Mock-Pult, sendet nichts)", isOn: $model.demoMode).disabled(model.isActive)
                 }
-                Section("Diagnose") {
-                    ForEach(Array(model.diagnosis.enumerated()), id: \.offset) { _, d in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Image(systemName: d.ok == nil ? "circle.dotted" : (d.ok! ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"))
-                                .foregroundStyle(d.ok == nil ? Theme.textMuted : (d.ok! ? Theme.ok : Theme.warning))
-                            Text(d.text).font(.system(size: 13))
-                        }
+                #if os(iOS)
+                .keyboardType(.numbersAndPunctuation)
+                .autocorrectionDisabled()
+                #endif
+                Section("Tasten und MIDI") {
+                    Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))
+                    Text(model.midiInfo).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    Button(model.mappingMode ? "Mapping beenden" : "Mapping starten (MIDI Learn)") {
+                        model.mappingMode.toggle()
+                        if model.mappingMode { dismiss() }
+                    }
+                    Text("Nach dem Start: Element antippen, dann Taste druecken oder MIDI senden. Lange druecken loescht die Belegung.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                }
+                if model.choice == .chimp {
+                    Section("Werkzeuge") {
+                        NavigationLink("Tap-Tempo, Pan und Tilt, Merkmale, Farbe") { ToolsView() }
                     }
                 }
                 if model.layoutEditorEnabled {
@@ -220,11 +251,15 @@ struct ConnectionSheet: View {
                         }
                     }
                 }
-                Section("Tasten und MIDI") {
-                    Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))
-                    Text(model.midiInfo).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
-                    Text("Mapping ueber das Tastatur-Symbol oben: Element antippen, dann Taste druecken oder MIDI senden. Lange druecken loescht die Belegung.")
-                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                Section("Diagnose") {
+                    ForEach(Array(model.diagnosis.enumerated()), id: \.offset) { _, d in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Image(systemName: d.ok == nil ? "circle.dotted" : (d.ok! ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"))
+                                .foregroundStyle(d.ok == nil ? Theme.textMuted : (d.ok! ? Theme.ok : Theme.warning))
+                            Text(d.text).font(.system(size: 13))
+                        }
+                    }
+                    NavigationLink("Protokoll") { LogSheet() }
                 }
                 Section("Pult ueber mehrere Geraete") {
                     Picker("Sektion dieses Geraets", selection: $model.section) {
@@ -241,66 +276,42 @@ struct ConnectionSheet: View {
                         Button("Als Host starten") { model.link.start(as: .host, section: model.section ?? .left) }
                         Button("Host suchen und beitreten") { model.link.start(as: .client, section: model.section ?? .middle) }
                     }
-                    Text("Drei Geraete im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.")
+                    Text("Die Sektion gilt nur bei aktiver Kopplung, sonst zeigt dieses Geraet das ganze Pult. Drei Geraete im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 Section("Erweitert") {
                     Toggle("Layout-Editor (Entwickler)", isOn: $model.layoutEditorEnabled).disabled(model.isActive)
                     Text("Aus: feste Pult-Oberflaeche. An: frei anordenbares Layout.").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
-                if !model.demoMode {
-                    Section("Netzwerk (\(model.choice.usesTCP ? "TCP" : "UDP"))") {
-                        TextField("Pult-IP", text: $model.host)
-                        TextField("Port", text: $model.portText)
-                        if !model.choice.usesTCP { TextField("Empfangsport (optional)", text: $model.listenPortText) }
-                    }
-                    .disabled(model.isActive)
-                    #if os(iOS)
-                    .keyboardType(.numbersAndPunctuation)
-                    .autocorrectionDisabled()
-                    #endif
-                }
-                Section {
-                    Button(model.isActive ? "Trennen" : "Verbinden") {
-                        Task { model.isActive ? await model.disconnect() : await model.connect() }
-                    }
-                    Text(model.statusText).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
-                    if let e = model.lastError { Text(e).font(.system(size: 12)).foregroundStyle(Theme.error) }
-                }
             }
             .formStyle(.grouped)
-            .navigationTitle("Verbindung")
+            .navigationTitle("Einstellungen")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
         }
-        .frame(minWidth: 360, minHeight: 360)
-        .presentationDetents([.medium, .large])
+        .frame(minWidth: 460, minHeight: 560)
+        .presentationDetents([.large])
     }
 }
 
 struct LogSheet: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(Array(model.log.enumerated()), id: \.offset) { _, line in
-                        Text(line).font(.system(size: 11, design: .default)).foregroundStyle(Theme.textMuted)
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(Array(model.log.enumerated()), id: \.offset) { _, line in
+                    Text(line).font(.system(size: 11, design: .default)).foregroundStyle(Theme.textMuted)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading).padding()
             }
-            .navigationTitle("Protokoll")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+            .frame(maxWidth: .infinity, alignment: .leading).padding()
         }
-        .frame(minWidth: 360, minHeight: 300)
+        .navigationTitle("Protokoll")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 }
 

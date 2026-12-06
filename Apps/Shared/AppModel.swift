@@ -17,7 +17,7 @@ final class AppModel {
     var host: String { didSet { defaults.set(host, forKey: "host") } }
     var portText: String
     var listenPortText: String
-    var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demo") } }
+    var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demoMode2") } }
 
     // MARK: Layout
     private(set) var layout: ConsoleLayout
@@ -199,7 +199,7 @@ final class AppModel {
         host = d.string(forKey: "host") ?? "192.168.0.10"
         portText = String(c.defaultPort)
         listenPortText = c.defaultListenPort.map(String.init) ?? ""
-        demoMode = d.object(forKey: "demo") as? Bool ?? true
+        demoMode = d.object(forKey: "demoMode2") as? Bool ?? AppDefaults.demoMode
         layoutEditorEnabled = d.bool(forKey: "layoutEditor")
         section = (d.string(forKey: "section")).flatMap(PultSection.init(rawValue:))
         let l = ConsoleLayout.surface(adapterID: c.rawValue, compact: false)
@@ -232,6 +232,10 @@ final class AppModel {
         switch connection {
         case .disconnected: r.append((nil, "Nicht verbunden"))
         case .connecting(let n): r.append((nil, "Verbinde, Versuch \(n). Gleiches Netz? Firewall am Pult oder Rechner?"))
+        case .searching: r.append((nil, "Suche Pult: Ping gesendet, noch keine Antwort"))
+        case .noReply:
+            r.append((false, "Keine Antwort vom Pult"))
+            r.append((nil, Self.noReplyHint(for: choice)))
         case .lost: r.append((false, "Verbindung verloren. Am Pult pruefen: OSC-Eingang aktiv, Port gleich, Geraet im selben WLAN"))
         case .connected:
             r.append((true, "Transport steht"))
@@ -346,12 +350,32 @@ final class AppModel {
     // MARK: Verbindung
 
     var isActive: Bool { connection != .disconnected }
+    /// Erst wahr, wenn das Pult wirklich geantwortet hat (bei Adaptern mit Ping), sonst sobald der Transport steht.
     var isConnected: Bool { connection == .connected }
+    /// Zustand fuer die UI: Pult wird gesucht (Ping gesendet, noch keine Antwort).
+    var isSearching: Bool { connection == .searching }
+    /// Zustand fuer die UI: Timeout ohne Antwort, es wird weiter gepingt.
+    var hasNoReply: Bool { connection == .noReply }
+    /// Hilfreicher Hinweistext, nur bei "Keine Antwort vom Pult", sonst nil.
+    var statusHint: String? { hasNoReply ? Self.noReplyHint(for: choice) : nil }
+
+    static func noReplyHint(for choice: AdapterChoice) -> String {
+        switch choice {
+        case .chimp:
+            "IP-Adresse und Port pruefen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall pruefen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+        case .eos:
+            "IP-Adresse und Port pruefen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall pruefen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+        case .grandma3:
+            "IP-Adresse und Port pruefen, Pult im selben Netz, OSC-Eingang am Pult aktivieren, Firewall pruefen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+        }
+    }
 
     var statusText: String {
         switch connection {
         case .disconnected: return "Getrennt"
         case .connecting(let n): return n > 1 ? "Verbinde (Versuch \(n))" : "Verbinde"
+        case .searching: return "Suche Pult ..."
+        case .noReply: return "Keine Antwort vom Pult"
         case .lost(let s, _): return "Verbindung verloren, neuer Versuch in \(String(format: "%.0f", s)) s"
         case .connected:
             let base = demoMode ? "Mock-Pult verbunden" : "\(choice.title) verbunden"
@@ -371,8 +395,8 @@ final class AppModel {
     var statusColor: Color {
         switch connection {
         case .disconnected: Theme.textMuted
-        case .connecting: Theme.warning
-        case .lost: Theme.error
+        case .connecting, .searching: Theme.warning
+        case .noReply, .lost: Theme.error
         case .connected: peerActivity == .stale ? Theme.warning : Theme.ok
         }
     }

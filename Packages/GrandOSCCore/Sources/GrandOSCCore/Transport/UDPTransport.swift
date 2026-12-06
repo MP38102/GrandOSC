@@ -44,8 +44,14 @@ public final class UDPTransport: OSCTransport, @unchecked Sendable {
             actualListenPort = try await listener.start(port: listenPort)
             let datagrams = listener.datagrams
             let cont = continuation
+            // Nur Pakete vom Pult zaehlen. Ist das Ziel keine IP-Adresse oder der Absender unbekannt, wird nicht gefiltert.
+            let expected: String? = (IPv4Address(host) != nil || IPv6Address(host) != nil)
+                ? UDPDatagram.normalizeHost(host) : nil
             forwardTask = Task {
-                for await d in datagrams { cont.yield(.received(d.data)) }
+                for await d in datagrams {
+                    if let expected, let from = d.remoteHost, UDPDatagram.normalizeHost(from) != expected { continue }
+                    cont.yield(.received(d.data))
+                }
             }
         }
 

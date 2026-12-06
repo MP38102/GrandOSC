@@ -58,10 +58,10 @@ private let chimp = ChimpAdapter()
     #expect(chimp.defaultTransport == .udp(listenPort: 9000))
 }
 
-@Test func chimpKeepAliveAndLiveness() {
-    #expect(chimp.keepAlive == KeepAlive(message: OSCMessage("/ping"), interval: 60))
-    #expect(ChimpAdapter(profile: ChimpProfile(sendPing: false)).keepAlive == nil)
-    #expect(chimp.liveness == .lastReceived(staleAfter: 130))
+@Test func chimpLivenessIsPingWithReply() {
+    #expect(chimp.keepAlive == nil)
+    #expect(chimp.liveness == .ping(message: OSCMessage("/ping"), interval: 1.5, timeout: 10))
+    #expect(chimp.feedback(from: OSCMessage("/ping")) == .heartbeat)
 }
 
 @Test func chimpFeedbackParsing() {
@@ -109,8 +109,67 @@ private let chimp = ChimpAdapter()
 
     try await Task.sleep(for: .milliseconds(250))
     let got = await server.received
-    #expect(got.filter { $0.address == "/ping" }.count >= 2)   // Keep-alive sofort und wiederholt
+    #expect(got.filter { $0.address == "/ping" }.count >= 2)   // Ping sofort und wiederholt
     #expect(got.contains(OSCMessage("/chimp/fader/2/value", [.float(250)])))
     await session.stop()
+    await server.stop()
+}
+
+private func chimpWait(_ timeout: Double = 4, _ cond: @escaping @Sendable () async -> Bool) async -> Bool {
+    let end = Date().addingTimeInterval(timeout)
+    while Date() < end {
+        if await cond() { return true }
+        try? await Task.sleep(for: .milliseconds(10))
+    }
+    return false
+}
+
+// Echter UDP-Loopback ohne Gegenstelle: UDP meldet keinen Fehler, trotzdem darf nie "connected" erscheinen.
+@Test func chimpNoReplyNeverConnected() async throws {
+    let silent = MockConsoleServer(kind: .udp, responder: MockResponders.chimp())
+    await silent.setResponding(false)
+    let port = try await silent.start()
+    let adapter = ChimpAdapter(profile: ChimpProfile(pingInterval: 0.05))
+    let mgr = ConnectionManager(adapter: adapter, noReplyAfter: 0.3) { UDPTransport(host: "127.0.0.1", port: port) }
+    await mgr.connect()
+    #expect(await chimpWait { await mgr.state == .searching })
+    #expect(await chimpWait { await mgr.state == .noReply })
+    try await Task.sleep(for: .milliseconds(300))
+    #expect(await mgr.state == .noReply)
+    #expect(await mgr.state != .connected)
+    #expect(await silent.received.contains { $0.address == "/ping" })   // es wird weiter gepingt
+    // Pult wacht auf: Antwort fuehrt zu connected
+    await silent.setResponding(true)
+    #expect(await chimpWait { await mgr.state == .connected })
+    await mgr.disconnect()
+    await silent.stop()
+}
+
+@Test func chimpReplyConnects() async throws {
+    let server = MockConsoleServer(kind: .udp, responder: MockResponders.chimp())
+    let port = try await server.start()
+    let adapter = ChimpAdapter(profile: ChimpProfile(pingInterval: 0.05))
+    let mgr = ConnectionManager(adapter: adapter) { UDPTransport(host: "127.0.0.1", port: port) }
+    await mgr.connect()
+    #expect(await chimpWait { await mgr.state == .connected })
+    await mgr.disconnect()
+    await server.stop()
+}
+
+@Test func chimpSilenceAfterConnectedIsLost() async throws {
+    let server = MockConsoleServer(kind: .udp, responder: MockResponders.chimp())
+    let port = try await server.start()
+    let adapter = ChimpAdapter(profile: ChimpProfile(pingInterval: 0.05, lostAfter: 0.4))
+    let mgr = ConnectionManager(adapter: adapter, backoff: Backoff(base: 5, factor: 1, maximum: 5)) {
+        UDPTransport(host: "127.0.0.1", port: port)
+    }
+    await mgr.connect()
+    #expect(await chimpWait { await mgr.state == .connected })
+    await server.setResponding(false)
+    #expect(await chimpWait {
+        if case .lost = await mgr.state { return true }
+        return false
+    })
+    await mgr.disconnect()
     await server.stop()
 }
