@@ -140,6 +140,18 @@ public struct ChimpAdapter: ConsoleAdapter {
             }
         case .command:
             throw AdapterError.unsupported
+        case .tool(let t):
+            switch t {
+            case .feature(let f):
+                guard Self.isDocumentedKey("programmer/feature/select/\(f)") else { throw AdapterError.invalidArgument("Unbekanntes Merkmal \(f)") }
+                return [OSCMessage("/chimp/programmer/feature/select/\(f)", [num(1)])]
+            case .panTilt(let pan, let tilt):
+                // Pfad gesichert (Handbuch, "0 < 1" XY). Zwei Zahlen als Argumente ist eine Annahme, nicht belegt.
+                return [OSCMessage("/chimp/programmer/pan_tilt", [num(min(max(pan, 0), 1)), num(min(max(tilt, 0), 1))])]
+            case .tapTempo, .color:
+                // Kein OSC-Pfad: Tempo nur per MIDI (Note 100 bis 102), Farbe nur als Merkmalwahl.
+                throw AdapterError.unsupported
+            }
         }
     }
 

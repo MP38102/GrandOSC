@@ -62,3 +62,18 @@ import Testing
         #expect(b.receive(.join(deviceID: "Z", section: .left)).isEmpty)
     }
 }
+
+import Testing
+@testable import GrandOSCCore
+
+@Suite struct SharedPageTargetTests {
+    @Test func gemeinsamePageGiltFuerFaderUndTasten() {
+        #expect(WidgetTarget.fader(page: 1, number: 201).onSharedPage(4) == .fader(page: 4, number: 201))
+        #expect(WidgetTarget.key(page: 1, number: 101).onSharedPage(4) == .key(page: 4, number: 101))
+    }
+    @Test func masterUndBenannteZieleBleiben() {
+        #expect(WidgetTarget.fader(page: 0, number: 1).onSharedPage(4) == .fader(page: 0, number: 1))
+        #expect(WidgetTarget.namedKey("go_0").onSharedPage(4) == .namedKey("go_0"))
+        #expect(WidgetTarget.key(page: 1, number: 5).onSharedPage(nil) == .key(page: 1, number: 5))
+    }
+}

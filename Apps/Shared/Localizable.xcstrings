@@ -338,6 +338,38 @@
         }
       }
     },
+    "DEMO": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEMO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEMO"
+          }
+        }
+      }
+    },
+    "DEMO: sendet nichts ans Pult": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEMO: sendet nichts ans Pult"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEMO: sends nothing to the console"
+          }
+        }
+      }
+    },
     "Das Pult sendet Namen und Werte, sobald es sie meldet": {
       "localizations": {
         "de": {
@@ -370,6 +402,54 @@
         }
       }
     },
+    "Demo starten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start demo"
+          }
+        }
+      }
+    },
+    "Demo-Modus (Mock-Pult, sendet nichts)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo-Modus (Mock-Pult, sendet nichts)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo mode (mock console, sends nothing)"
+          }
+        }
+      }
+    },
+    "Demo-Modus an: Es wird nichts an ein Pult gesendet. Schalte ihn unten aus, um Dein Pult zu verbinden.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo-Modus an: Es wird nichts an ein Pult gesendet. Schalte ihn unten aus, um Dein Pult zu verbinden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo mode is on: nothing is sent to a console. Turn it off below to connect your console."
+          }
+        }
+      }
+    },
     "Diagnose": {
       "localizations": {
         "de": {
@@ -382,6 +462,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diagnostics"
+          }
+        }
+      }
+    },
+    "Die Sektion gilt nur bei aktiver Kopplung, sonst zeigt dieses Gerät das ganze Pult. Drei Geräte im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sektion gilt nur bei aktiver Kopplung, sonst zeigt dieses Gerät das ganze Pult. Drei Geräte im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The section only applies while paired; otherwise this device shows the whole console. Three devices on the same Wi-Fi together form a grandMA3 full-size. The shared page is synchronized; you still switch the executor page on the console itself."
           }
         }
       }
@@ -494,6 +590,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Console setup"
+          }
+        }
+      }
+    },
+    "Einstellungen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Empfangsport": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfangsport"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receive port"
           }
         }
       }
@@ -898,6 +1026,70 @@
         }
       }
     },
+    "IP-Adresse": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP address"
+          }
+        }
+      }
+    },
+    "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check IP address and port (Chimp default: 8000), console on the same network, enable OSC input on the Chimp, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
+          }
+        }
+      }
+    },
+    "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check IP address and port (Eos: 3032), console on the same network, enable OSC input (TCP) on the console, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
+          }
+        }
+      }
+    },
+    "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check IP address and port. For grandMA3 onPC this is the IP of the computer (not 127.0.0.1). In In & Out > OSC, create a line with Enable Input and Receive Command set to Yes and the same port. Allow the UDP port in the computer firewall. On iPad and iPhone, allow Local Network access in Settings."
+          }
+        }
+      }
+    },
     "In grandMA3 unter In & Out > OSC eine Zeile anlegen: Enable Input auf Yes, derselbe Port wie oben, Receive Command auf Yes. Als Pult-IP die Adresse des Rechners eintragen, auf dem onPC läuft (nicht 127.0.0.1). Für Rückmeldungen dort zusätzlich Enable Output, Send auf Yes und die IP dieses Geräts als Destination, dazu oben denselben Port als Empfangsport. Am Rechner den UDP-Port in der Firewall freigeben. Auf dem iPad muss unter Einstellungen > Datenschutz > Lokales Netzwerk GrandOSC aktiviert sein.": {
       "localizations": {
         "de": {
@@ -942,6 +1134,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "No target"
+          }
+        }
+      }
+    },
+    "Keine Antwort vom Pult": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Antwort vom Pult"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No reply from the console"
           }
         }
       }
@@ -1186,6 +1394,22 @@
         }
       }
     },
+    "Mapping starten (MIDI Learn)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapping starten (MIDI Learn)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start mapping (MIDI Learn)"
+          }
+        }
+      }
+    },
     "Mapping über das Tastatur-Symbol oben: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung.": {
       "localizations": {
         "de": {
@@ -1294,6 +1518,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mock console connected"
+          }
+        }
+      }
+    },
+    "Nach dem Start: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Start: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After starting: tap an element, then press a key or send MIDI. A long press clears the assignment."
           }
         }
       }
@@ -1598,6 +1838,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log"
+          }
+        }
+      }
+    },
+    "Protokoll: TCP": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protokoll: TCP"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protocol: TCP"
+          }
+        }
+      }
+    },
+    "Protokoll: UDP": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protokoll: UDP"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protocol: UDP"
           }
         }
       }
@@ -1922,6 +2194,22 @@
         }
       }
     },
+    "Sendeport": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendeport"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send port"
+          }
+        }
+      }
+    },
     "Sendet relative Drehungen an Encoder 1 und 2, keine absoluten Werte.": {
       "localizations": {
         "de": {
@@ -2098,6 +2386,38 @@
         }
       }
     },
+    "Suche Pult ...": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche Pult ..."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for the console ..."
+          }
+        }
+      }
+    },
+    "Suche Pult: Ping gesendet, noch keine Antwort": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche Pult: Ping gesendet, noch keine Antwort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for the console: ping sent, no reply yet"
+          }
+        }
+      }
+    },
     "TAP": {
       "localizations": {
         "de": {
@@ -2126,6 +2446,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap tempo"
+          }
+        }
+      }
+    },
+    "Tap-Tempo, Pan und Tilt, Merkmale, Farbe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap-Tempo, Pan und Tilt, Merkmale, Farbe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap tempo, pan and tilt, features, color"
           }
         }
       }
@@ -2626,214 +2962,6 @@
         }
       }
     },
-    "Suche Pult: Ping gesendet, noch keine Antwort": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suche Pult: Ping gesendet, noch keine Antwort"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Looking for the console: ping sent, no reply yet"
-          }
-        }
-      }
-    },
-    "Keine Antwort vom Pult": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Antwort vom Pult"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No reply from the console"
-          }
-        }
-      }
-    },
-    "Suche Pult ...": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suche Pult ..."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Looking for the console ..."
-          }
-        }
-      }
-    },
-    "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check IP address and port (Chimp default: 8000), console on the same network, enable OSC input on the Chimp, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
-          }
-        }
-      }
-    },
-    "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check IP address and port (Eos: 3032), console on the same network, enable OSC input (TCP) on the console, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
-          }
-        }
-      }
-    },
-    "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Check IP address and port. For grandMA3 onPC this is the IP of the computer (not 127.0.0.1). In In & Out > OSC, create a line with Enable Input and Receive Command set to Yes and the same port. Allow the UDP port in the computer firewall. On iPad and iPhone, allow Local Network access in Settings."
-          }
-        }
-      }
-    },
-    "DEMO": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DEMO"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DEMO"
-          }
-        }
-      }
-    },
-    "DEMO: sendet nichts ans Pult": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DEMO: sendet nichts ans Pult"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DEMO: sends nothing to the console"
-          }
-        }
-      }
-    },
-    "Einstellungen": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einstellungen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings"
-          }
-        }
-      }
-    },
-    "Demo-Modus an: Es wird nichts an ein Pult gesendet. Schalte ihn unten aus, um Dein Pult zu verbinden.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo-Modus an: Es wird nichts an ein Pult gesendet. Schalte ihn unten aus, um Dein Pult zu verbinden."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo mode is on: nothing is sent to a console. Turn it off below to connect your console."
-          }
-        }
-      }
-    },
-    "IP-Adresse": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IP-Adresse"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "IP address"
-          }
-        }
-      }
-    },
-    "Sendeport": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sendeport"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Send port"
-          }
-        }
-      }
-    },
-    "Empfangsport": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empfangsport"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Receive port"
-          }
-        }
-      }
-    },
     "optional": {
       "localizations": {
         "de": {
@@ -2850,130 +2978,2050 @@
         }
       }
     },
-    "Demo starten": {
+    "Gesendet: %lld, empfangen: %lld": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo starten"
+            "value": "Gesendet: %lld, empfangen: %lld"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start demo"
+            "value": "Sent: %lld, received: %lld"
           }
         }
       }
     },
-    "Protokoll: TCP": {
+    ", davon keinem Element zugeordnet: %lld": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Protokoll: TCP"
+            "value": ", davon keinem Element zugeordnet: %lld"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Protocol: TCP"
+            "value": ", of which not matched to any element: %lld"
           }
         }
       }
     },
-    "Protokoll: UDP": {
+    "Chimp: Senden an UDP %@. Rückmeldungen kommen auf UDP %@ herein, dort muss die Firewall dieses Geräts eingehend offen sein.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Protokoll: UDP"
+            "value": "Chimp: Senden an UDP %@. Rückmeldungen kommen auf UDP %@ herein, dort muss die Firewall dieses Geräts eingehend offen sein."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Protocol: UDP"
+            "value": "Chimp: sending to UDP %@. Feedback arrives on UDP %@, so the firewall of this device must allow incoming traffic there."
           }
         }
       }
     },
-    "Demo-Modus (Mock-Pult, sendet nichts)": {
+    "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Bei Clients Connected sollte dieses Gerät erscheinen.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo-Modus (Mock-Pult, sendet nichts)"
+            "value": "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Bei Clients Connected sollte dieses Gerät erscheinen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo mode (mock console, sends nothing)"
+            "value": "On the console: Setup, Input Output, OSC Connection, Enable OSC Input. This device should appear under Clients Connected."
           }
         }
       }
     },
-    "Mapping starten (MIDI Learn)": {
+    "Eos: TCP %@ (Standard 3032). Pult und Gerät im selben Netz, Firewall am Rechner mit Eos-Software prüfen.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mapping starten (MIDI Learn)"
+            "value": "Eos: TCP %@ (Standard 3032). Pult und Gerät im selben Netz, Firewall am Rechner mit Eos-Software prüfen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start mapping (MIDI Learn)"
+            "value": "Eos: TCP %@ (default 3032). Console and device on the same network, check the firewall on the computer running the Eos software."
           }
         }
       }
     },
-    "Nach dem Start: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung.": {
+    "Am Pult: Show Control, OSC, TCP aktivieren. Der Ping alle paar Sekunden zeigt, ob das Pult antwortet.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach dem Start: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung."
+            "value": "Am Pult: Show Control, OSC, TCP aktivieren. Der Ping alle paar Sekunden zeigt, ob das Pult antwortet."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "After starting: tap an element, then press a key or send MIDI. A long press clears the assignment."
+            "value": "On the console: enable Show Control, OSC, TCP. The ping every few seconds shows whether the console answers."
           }
         }
       }
     },
-    "Tap-Tempo, Pan und Tilt, Merkmale, Farbe": {
+    "grandMA3: UDP %@ muss mit der OSC-Zeile am Pult übereinstimmen. Enable Input und Receive Command aktivieren.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap-Tempo, Pan und Tilt, Merkmale, Farbe"
+            "value": "grandMA3: UDP %@ muss mit der OSC-Zeile am Pult übereinstimmen. Enable Input und Receive Command aktivieren."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap tempo, pan and tilt, features, color"
+            "value": "grandMA3: UDP %@ must match the OSC line on the console. Enable Input and Receive Command."
           }
         }
       }
     },
-    "Die Sektion gilt nur bei aktiver Kopplung, sonst zeigt dieses Gerät das ganze Pult. Drei Geräte im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.": {
+    "Rückmeldungen nur mit Enable Output und Send auf der Zeile, Zielport = Port dieses Geräts. Die Firewall muss ihn eingehend erlauben.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Sektion gilt nur bei aktiver Kopplung, sonst zeigt dieses Gerät das ganze Pult. Drei Geräte im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst."
+            "value": "Rückmeldungen nur mit Enable Output und Send auf der Zeile, Zielport = Port dieses Geräts. Die Firewall muss ihn eingehend erlauben."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The section only applies while paired; otherwise this device shows the whole console. Three devices on the same Wi-Fi together form a grandMA3 full-size. The shared page is synchronized; you still switch the executor page on the console itself."
+            "value": "Feedback only works with Enable Output and Send on the line, destination port = port of this device. The firewall must allow it incoming."
+          }
+        }
+      }
+    },
+    "Zum Wiederherstellen erst trennen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Wiederherstellen erst trennen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect before restoring"
+          }
+        }
+      }
+    },
+    "Sicherung stammt aus einer neueren App-Version (%lld)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherung stammt aus einer neueren App-Version (%lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup comes from a newer app version (%lld)"
+          }
+        }
+      }
+    },
+    "Sicherung der Einstellungen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherung der Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings backup"
+          }
+        }
+      }
+    },
+    "Einstellungen und Belegungen sichern": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen und Belegungen sichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back up settings and assignments"
+          }
+        }
+      }
+    },
+    "Sicherung wiederherstellen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherung wiederherstellen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore backup"
+          }
+        }
+      }
+    },
+    "Enthält Pult, Adresse, Ports, Sektion sowie MIDI- und Tastatur-Belegungen als JSON-Datei. Wiederherstellen geht nur im getrennten Zustand.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enthält Pult, Adresse, Ports, Sektion sowie MIDI- und Tastatur-Belegungen als JSON-Datei. Wiederherstellen geht nur im getrennten Zustand."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contains console, address, ports, section and MIDI and keyboard assignments as a JSON file. Restoring only works while disconnected."
+          }
+        }
+      }
+    },
+    "Dieses Pult hat keinen Befehl für diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Pult hat keinen Befehl für diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This console has no command for these tools. They stay visible but send nothing."
+          }
+        }
+      }
+    },
+    "Sendet das Tempo ans Pult.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet das Tempo ans Pult."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends the tempo to the console."
+          }
+        }
+      }
+    },
+    "Nur Anzeige: dieses Pult hat keinen OSC-Pfad für Tempo.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Anzeige: dieses Pult hat keinen OSC-Pfad für Tempo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display only: this console has no OSC path for tempo."
+          }
+        }
+      }
+    },
+    "Sendet absolute Pan- und Tilt-Werte (0 bis 1).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet absolute Pan- und Tilt-Werte (0 bis 1)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends absolute pan and tilt values (0 to 1)."
+          }
+        }
+      }
+    },
+    "Nur Anzeige: dieses Pult hat keinen Pfad für Pan/Tilt.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Anzeige: dieses Pult hat keinen Pfad für Pan/Tilt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display only: this console has no path for pan/tilt."
+          }
+        }
+      }
+    },
+    "Sendet RGB als Attribute oder Hue/Saturation, je nach Pult.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet RGB als Attribute oder Hue/Saturation, je nach Pult."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends RGB as attributes or hue/saturation, depending on the console."
+          }
+        }
+      }
+    },
+    "Nur Vorschau: dieses Pult hat keinen Pfad für Farbe.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Vorschau: dieses Pult hat keinen Pfad für Farbe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview only: this console has no path for color."
+          }
+        }
+      }
+    },
+    "Licht": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        }
+      }
+    },
+    "Licht (eigene DMX-Engine)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licht (eigene DMX-Engine)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light (built-in DMX engine)"
+          }
+        }
+      }
+    },
+    "Licht: eigene DMX-Engine (Szenen, Chaser, Effekte)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licht: eigene DMX-Engine (Szenen, Chaser, Effekte)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light: built-in DMX engine (scenes, chasers, effects)"
+          }
+        }
+      }
+    },
+    "GrandOSC-Einstellungen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GrandOSC-Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GrandOSC settings"
+          }
+        }
+      }
+    },
+    "Szene bearbeiten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szene bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit scene"
+          }
+        }
+      }
+    },
+    "Richtung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richtung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direction"
+          }
+        }
+      }
+    },
+    "Vorwaerts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorwaerts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forward"
+          }
+        }
+      }
+    },
+    "Rueckwaerts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rueckwaerts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backward"
+          }
+        }
+      }
+    },
+    "Hin und her": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hin und her"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back and forth"
+          }
+        }
+      }
+    },
+    "Im Takt (Beats)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Takt (Beats)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In time (beats)"
+          }
+        }
+      }
+    },
+    "Endlos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endlos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endless"
+          }
+        }
+      }
+    },
+    "Wiederholungen %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederholungen %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeats %lld"
+          }
+        }
+      }
+    },
+    "Prioritaet %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prioritaet %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priority %lld"
+          }
+        }
+      }
+    },
+    "Bank %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank %lld"
+          }
+        }
+      }
+    },
+    "Springe danach zu": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Springe danach zu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then jump to"
+          }
+        }
+      }
+    },
+    "Nichts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing"
+          }
+        }
+      }
+    },
+    "STEPS (%lld)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STEPS (%lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STEPS (%lld)"
+          }
+        }
+      }
+    },
+    "Step %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %lld"
+          }
+        }
+      }
+    },
+    "Fade %.2f Halten %.2f": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fade %.2f Halten %.2f"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fade %.2f Hold %.2f"
+          }
+        }
+      }
+    },
+    "%lld Geraete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Geraete"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fixtures"
+          }
+        }
+      }
+    },
+    "Ziel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target"
+          }
+        }
+      }
+    },
+    "Alle Geraete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Geraete"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All fixtures"
+          }
+        }
+      }
+    },
+    "Fade %.2f": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fade %.2f"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fade %.2f"
+          }
+        }
+      }
+    },
+    "Halten %.2f": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halten %.2f"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold %.2f"
+          }
+        }
+      }
+    },
+    "Step hinzufuegen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step hinzufuegen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add step"
+          }
+        }
+      }
+    },
+    "EFFEKTE (%lld)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EFFEKTE (%lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EFFECTS (%lld)"
+          }
+        }
+      }
+    },
+    "Funktion": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funktion"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Function"
+          }
+        }
+      }
+    },
+    "Welle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waveform"
+          }
+        }
+      }
+    },
+    "Relativ": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relativ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relative"
+          }
+        }
+      }
+    },
+    "Zyklen/Beat %.2f": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zyklen/Beat %.2f"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycles/beat %.2f"
+          }
+        }
+      }
+    },
+    "Groesse %.2f": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groesse %.2f"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size %.2f"
+          }
+        }
+      }
+    },
+    "Phasing %.2f": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phasing %.2f"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phasing %.2f"
+          }
+        }
+      }
+    },
+    "Effekt hinzufuegen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effekt hinzufuegen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add effect"
+          }
+        }
+      }
+    },
+    "Farbzyklus": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbzyklus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color cycle"
+          }
+        }
+      }
+    },
+    "Loeschen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loeschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Super Scene bearbeiten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super Scene bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit super scene"
+          }
+        }
+      }
+    },
+    "Laenge %lld Beats": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laenge %lld Beats"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Length %lld beats"
+          }
+        }
+      }
+    },
+    "Schleife": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schleife"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        }
+      }
+    },
+    "ab Beat %lld, %lld Beats": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ab Beat %lld, %lld Beats"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from beat %lld, %lld beats"
+          }
+        }
+      }
+    },
+    "Szene": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szene"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scene"
+          }
+        }
+      }
+    },
+    "Waehlen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waehlen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
+          }
+        }
+      }
+    },
+    "Start %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start %lld"
+          }
+        }
+      }
+    },
+    "Laenge %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laenge %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Length %lld"
+          }
+        }
+      }
+    },
+    "Clip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clip"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clip"
+          }
+        }
+      }
+    },
+    "Automation bei Beat %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automation bei Beat %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automation at beat %lld"
+          }
+        }
+      }
+    },
+    "Punkt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punkt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point"
+          }
+        }
+      }
+    },
+    "Automation leeren": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automation leeren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear automation"
+          }
+        }
+      }
+    },
+    "Szenen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szenen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scenes"
+          }
+        }
+      }
+    },
+    "Patch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patch"
+          }
+        }
+      }
+    },
+    "Belegung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belegung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assignment"
+          }
+        }
+      }
+    },
+    "Ausgabe aus": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgabe aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output off"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        }
+      }
+    },
+    "Speichern unter ...": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern unter ..."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as ..."
+          }
+        }
+      }
+    },
+    "Oeffnen ...": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oeffnen ..."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open ..."
+          }
+        }
+      }
+    },
+    "Ausgabe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgabe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output"
+          }
+        }
+      }
+    },
+    "Alle aus": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All off"
+          }
+        }
+      }
+    },
+    "BLACKOUT": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLACKOUT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BLACKOUT"
+          }
+        }
+      }
+    },
+    "Gesperrt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesperrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        }
+      }
+    },
+    "Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        }
+      }
+    },
+    "Entsperren": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entsperren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        }
+      }
+    },
+    "Standardcode ist 1234, wenn beim Sperren kein Code im Feld stand.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardcode ist 1234, wenn beim Sperren kein Code im Feld stand."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The default code is 1234 if the field was empty when locking."
+          }
+        }
+      }
+    },
+    "Live-Mixer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-Mixer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live mixer"
+          }
+        }
+      }
+    },
+    "Super Scenes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super Scenes"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super scenes"
+          }
+        }
+      }
+    },
+    "DMX-Beobachter, Universum 1": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DMX-Beobachter, Universum 1"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DMX monitor, universe 1"
+          }
+        }
+      }
+    },
+    "LAEUFT": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LAEUFT"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RUNNING"
+          }
+        }
+      }
+    },
+    "%lld Steps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Steps"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld steps"
+          }
+        }
+      }
+    },
+    "Bearbeiten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearbeiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Neue Szene": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Szene"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New scene"
+          }
+        }
+      }
+    },
+    "Rechtsklick oder langer Druck auf eine Szene: Bearbeiten.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtsklick oder langer Druck auf eine Szene: Bearbeiten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right-click or long-press a scene to edit it."
+          }
+        }
+      }
+    },
+    "Master": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Master"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Master"
+          }
+        }
+      }
+    },
+    "FLASH": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLASH"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLASH"
+          }
+        }
+      }
+    },
+    "Tempo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo"
+          }
+        }
+      }
+    },
+    "%.1f BPM": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f BPM"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f BPM"
+          }
+        }
+      }
+    },
+    "Mikrofon-Beat": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon-Beat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone beat"
+          }
+        }
+      }
+    },
+    "%lld Beats, %lld Clips": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Beats, %lld Clips"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld beats, %lld clips"
+          }
+        }
+      }
+    },
+    "Stopp": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopp"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "Neue Super Scene": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Super Scene"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New super scene"
+          }
+        }
+      }
+    },
+    "DMX-Ausgabe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DMX-Ausgabe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DMX output"
+          }
+        }
+      }
+    },
+    "Art-Net und sACN laufen ohne Test an einem Node. Die Ausgabe der App ist unabhaengig vom Chimp. Ob der Chimp Art-Net oder sACN empfaengt, ist offen (docs/DASLIGHT.md).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art-Net und sACN laufen ohne Test an einem Node. Die Ausgabe der App ist unabhaengig vom Chimp. Ob der Chimp Art-Net oder sACN empfaengt, ist offen (docs/DASLIGHT.md)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art-Net and sACN have not been tested with a node. The app output is independent of the Chimp. Whether the Chimp receives Art-Net or sACN is still open (docs/DASLIGHT.md)."
+          }
+        }
+      }
+    },
+    "Ziel-IP (Node oder Pult)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel-IP (Node oder Pult)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target IP (node or console)"
+          }
+        }
+      }
+    },
+    "Ausgabe aktiv": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgabe aktiv"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output active"
+          }
+        }
+      }
+    },
+    "GERAETE": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GERAETE"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FIXTURES"
+          }
+        }
+      }
+    },
+    "Profil": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile"
+          }
+        }
+      }
+    },
+    "Universum %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Universum %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Universe %lld"
+          }
+        }
+      }
+    },
+    "Hinzufuegen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzufuegen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "PROFIL-EDITOR": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROFIL-EDITOR"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROFILE EDITOR"
+          }
+        }
+      }
+    },
+    "Name des Profils": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name des Profils"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile name"
+          }
+        }
+      }
+    },
+    "Kanal anhaengen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanal anhaengen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Append channel"
+          }
+        }
+      }
+    },
+    "Letzten entfernen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzten entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove last"
+          }
+        }
+      }
+    },
+    "Profil speichern": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil speichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save profile"
+          }
+        }
+      }
+    },
+    "Noch keine Kanaele": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Kanaele"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No channels yet"
+          }
+        }
+      }
+    },
+    "Open-Fixture-Library-Datei importieren (JSON)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-Fixture-Library-Datei importieren (JSON)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import Open Fixture Library file (JSON)"
+          }
+        }
+      }
+    },
+    "GDTF-Datei importieren": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GDTF-Datei importieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import GDTF file"
+          }
+        }
+      }
+    },
+    "Die eingebaute Bibliothek ist klein, siehe docs/DASLIGHT.md. GDTF und OFL nur mit selbst gebauten Beispielen getestet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die eingebaute Bibliothek ist klein, siehe docs/DASLIGHT.md. GDTF und OFL nur mit selbst gebauten Beispielen getestet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The built-in library is small, see docs/DASLIGHT.md. GDTF and OFL were only tested with self-made examples."
+          }
+        }
+      }
+    },
+    "Blackout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blackout"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blackout"
+          }
+        }
+      }
+    },
+    "Tap": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap"
+          }
+        }
+      }
+    },
+    "MIDI-Eingang": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIDI-Eingang"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIDI input"
+          }
+        }
+      }
+    },
+    "Art-Net-Eingang (6454)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art-Net-Eingang (6454)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art-Net input (6454)"
+          }
+        }
+      }
+    },
+    "Funktion waehlen, dann Taste, MIDI-Note oder Regler betaetigen (Lernen). DMX-Eingang ist ueber die Liste unten setzbar.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funktion waehlen, dann Taste, MIDI-Note oder Regler betaetigen (Lernen). DMX-Eingang ist ueber die Liste unten setzbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a function, then press a key, MIDI note or move a control (learn). DMX input can be set via the list below."
+          }
+        }
+      }
+    },
+    "Warte ...": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte ..."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting ..."
+          }
+        }
+      }
+    },
+    "Lernen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learn"
+          }
+        }
+      }
+    },
+    "Demo-Show": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo-Show"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo show"
+          }
+        }
+      }
+    },
+    "Taste, Note oder Regler betaetigen ...": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taste, Note oder Regler betaetigen ..."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press a key, note or move a control ..."
+          }
+        }
+      }
+    },
+    "Kein Audioeingang": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Audioeingang"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No audio input"
+          }
+        }
+      }
+    },
+    "Eigene": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        }
+      }
+    },
+    "Unbekanntes Pult in der Sicherung: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekanntes Pult in der Sicherung: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown console in the backup: %@"
           }
         }
       }
