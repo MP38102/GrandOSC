@@ -441,9 +441,18 @@ private struct StatusDot: View {
         }
         .frame(width: 18, height: 18)
         .animation(.easeOut(duration: 0.3), value: color)
-        .onAppear {
-            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) { phase = true }
-        }
+        // Dauerhafte Animation nur, solange wirklich gesucht wird.
+        .onAppear { setPulse(pulsing) }
+        .onChange(of: pulsing) { _, now in setPulse(now) }
         .accessibilityHidden(true)
+    }
+
+    private func setPulse(_ on: Bool) {
+        if on && !reduceMotion {
+            withAnimation(.easeOut(duration: 1.8).repeatForever(autoreverses: false)) { phase = true }
+        } else {
+            var t = Transaction(); t.animation = nil
+            withTransaction(t) { phase = false }
+        }
     }
 }

@@ -52,6 +52,14 @@ public enum WidgetTarget: Codable, Equatable, Sendable {
     case namedKey(String)
     case command(String)
     case encoderTurn(index: Int)
+    /// Haengt ein Stueck an die lokale Kommandozeile (MA3: Ziffern und Schluesselwoerter).
+    case cmdToken(String)
+    /// Sendet die lokale Kommandozeile als ganzen Befehl und leert sie ("Please").
+    case cmdEnter
+    /// Leert die lokale Kommandozeile; ist sie leer, wird der Befehl gesendet (MA3: "Clear").
+    case cmdClear(String)
+    /// MA3-Encoder: relative Aenderung eines Attributs per Befehl, `step` Prozent je Raste.
+    case attribute(String, step: Int)
 
     public var summary: String {
         switch self {
@@ -62,6 +70,10 @@ public enum WidgetTarget: Codable, Equatable, Sendable {
         case .namedKey(let s): "Taste \(s)"
         case .command(let s): "Befehl \(s)"
         case .encoderTurn(let i): "Encoder \(i)"
+        case .cmdToken(let t): "Eingabe \(t)"
+        case .cmdEnter: "Eingabe senden"
+        case .cmdClear: "Eingabe loeschen"
+        case .attribute(let a, _): "Attribut \(a)"
         }
     }
 
@@ -91,8 +103,14 @@ public enum WidgetTarget: Codable, Equatable, Sendable {
     }
 
     public func action(turn delta: Int) -> ConsoleAction? {
-        if case .encoderTurn(let i) = self { return .encoder(index: i, delta: delta) }
-        return nil
+        switch self {
+        case .encoderTurn(let i): return .encoder(index: i, delta: delta)
+        case .attribute(let name, let step):
+            let amount = abs(delta) * max(step, 1)
+            let sign = delta > 0 ? "+" : "-"
+            return .command(name.isEmpty ? "At \(sign) \(amount)" : "Attribute \"\(name)\" At \(sign) \(amount)")
+        default: return nil
+        }
     }
 
     public func action(command: Bool) -> ConsoleAction? {

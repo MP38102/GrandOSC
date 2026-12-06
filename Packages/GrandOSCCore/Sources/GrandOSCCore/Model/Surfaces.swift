@@ -100,9 +100,26 @@ private struct SurfaceBuilder {
         }
     }
 
+    /// MA3 nimmt per OSC keine einzelnen Tasten fuer die Kommandozeile an, nur `/cmd` mit ganzem Text.
+    /// Ziffern und Schluesselwoerter wandern deshalb in eine lokale Kommandozeile, "Please" sendet sie.
+    /// Direktbefehle (Go, Blind, Highlight ...) gehen sofort.
+    private func ma3Key(_ title: String, _ cmd: String?) -> WidgetTarget {
+        let immediate: Set<String> = ["Highlight", "Solo", "Freeze", "Preview", "Blind", "Prev", "Next", "Pause", "GoBack", "Go+", "Oops"]
+        switch title {
+        case "Please": return .cmdEnter
+        case "Clear": return .cmdClear("Clear")
+        case "Esc": return .cmdClear("")
+        case "Thru", "If", "At", "Full", "+", "-", ".": return .cmdToken(title)
+        default: break
+        }
+        if title.count == 1, title.first!.isNumber { return .cmdToken(title) }
+        guard let cmd else { return .none }
+        return immediate.contains(cmd) ? .command(cmd) : .cmdToken(cmd)
+    }
+
     func keyTarget(_ title: String, _ ma3: String?) -> WidgetTarget {
         switch adapterID {
-        case "grandma3": return ma3.map { WidgetTarget.command($0) } ?? .none
+        case "grandma3": return ma3Key(title, ma3)
         case "chimp":
             let pad: [String: String] = ["Move": "move", "Copy": "copy", "Delete": "delete", "Goto": "goto", "Select": "select",
                 "Fixture": "fixture", "Group": "group", "Preset": "preset", "Sequ": "cuelist", "Cue": "cue", "Edit": "edit",
@@ -204,9 +221,9 @@ private struct SurfaceBuilder {
         for i in 0..<15 {
             let k = i + 1
             let x = 4 + i * 8 + (i / 5) * 4
-            add(.encoder, "~Knob A\(k)", .none, x + 2, 8, 2, 2)
+            add(.encoder, "~Knob A\(k)", .none, x, 5, 6, 6)
             add(.button, "≡", i < 10 ? execKey(0, k) : .none, x, 12, 6, 6)
-            add(.encoder, "~Knob B\(k)", .none, x + 2, 21, 2, 2)
+            add(.encoder, "~Knob B\(k)", .none, x, 18, 6, 6)
             add(.button, "≡", i < 10 ? execKey(1, k) : .none, x, 25, 6, 6)
             add(.fader, "~\(k)" + ((i % 5 == 2) ? "*" : ""), i < 10 ? execFader(k) : .none, x, 36, 6, 32)
             add(.button, "▬", i < 10 ? execKey(2, k) : .none, x, 72, 6, 6)
@@ -217,7 +234,7 @@ private struct SurfaceBuilder {
         func key(_ t: String, _ c: String?, _ x: Int, _ y: Int, _ w: Int = 6, _ h: Int = 4) {
             add(.button, t, keyTarget(t, c), x, y, w, h)
         }
-        func knob(_ n: String, _ x: Int, _ y: Int) { add(.encoder, "~Knob \(n)", .none, x, y, 2, 2) }
+        func knob(_ n: String, _ x: Int, _ y: Int, _ t: WidgetTarget = .none) { add(.encoder, "~Knob \(n)", t, x - 1, y - 2, 5, 5) }
         // links: Prev/Next, kleine Knoepfe, Master, Pause/Go
         key("Prev", "Prev", 7, 10); key("Next", "Next", 14, 10)
         key("Set", nil, 7, 15); key("Up", nil, 14, 15)
@@ -227,10 +244,11 @@ private struct SurfaceBuilder {
         add(.fader, "~M1*", masterTarget(1), 9, 41, 5, 24)
         add(.fader, "~M2", masterTarget(2), 15, 41, 5, 24)
         key("Pause", "Pause", 7, 70, 14, 4); key("Go-", "GoBack", 7, 75, 14, 4); key("Go+", "Go+", 7, 80, 14, 4)
-        // Encoder
+        // Kommandozeile oben, darunter Encoder
+        add(.label, "@cmdline", .none, 28, 1, 76, 5)
         for i in 0..<5 {
-            add(.encoder, "~Enc \(i + 1)", i < 4 ? encoderTarget(i + 1) : .none, 28 + i * 20 + (i >= 3 ? 1 : 0), 8, 14, 14)
-            knob("E\(i + 1)", 24 + i * 20 + (i >= 3 ? 1 : 0), 22)
+            add(.encoder, "~Enc \(i + 1)", encoderTarget(i + 1), 28 + i * 20 + (i >= 3 ? 1 : 0), 8, 14, 14)
+            knob("E\(i + 1)", 24 + i * 20 + (i >= 3 ? 1 : 0), 24, ma3Attribute(i + 1, step: 1))
         }
         // Mittelblock
         key("Hightl", "Highlight", 28, 30); key("Solo", "Solo", 28, 35); key("Freeze", "Freeze", 28, 40)
@@ -257,7 +275,7 @@ private struct SurfaceBuilder {
         for (r, line) in num.enumerated() { for (c, t) in line.enumerated() { key(t, nil, 65 + c * 6, 59 + r * 5) } }
         key("Shift", nil, 65, 79); key("/*", nil, 71, 79); key("Please", nil, 83, 79)
         key("Oops", "Oops", 93, 59); key("Esc", nil, 93, 73); key("Clear", "Clear", 93, 79); key("Full", nil, 103, 79)
-        add(.fader, "~Level*", .none, 118, 61, 7, 18)
+        add(.fader, "~Level*", adapterID == "grandma3" ? .attribute("", step: 2) : .none, 118, 61, 7, 18)
     }
 
     // MARK: Playback
@@ -338,7 +356,18 @@ private struct SurfaceBuilder {
     }
 
     private func encoderTarget(_ i: Int) -> WidgetTarget {
-        adapterID == "chimp" ? .encoderTurn(index: i) : .none
+        switch adapterID {
+        case "chimp": .encoderTurn(index: i)
+        case "grandma3": ma3Attribute(i, step: 5)
+        default: .none
+        }
+    }
+
+    /// MA3: Encoder wirken ueber Befehl auf die gewaehlten Geraete (relativ, in Prozent).
+    private func ma3Attribute(_ i: Int, step: Int) -> WidgetTarget {
+        let names = ["Dimmer", "Pan", "Tilt", "Zoom", "Focus"]
+        guard adapterID == "grandma3", i >= 1, i <= names.count else { return .none }
+        return .attribute(names[i - 1], step: step)
     }
 
     private func masterTarget(_ i: Int) -> WidgetTarget {

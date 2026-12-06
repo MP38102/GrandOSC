@@ -172,12 +172,13 @@ final class AppModel {
     }
 
     // MARK: Live-Zustand
-    private(set) var faderValues: [UUID: Double] = [:]
-    private(set) var confirmedValues: [UUID: Double] = [:]
-    private(set) var pressedStates: [UUID: Bool] = [:]
-    private(set) var toggleStates: [UUID: Bool] = [:]
-    private(set) var labels: [UUID: String] = [:]
-    private(set) var lastTurn: [UUID: Int] = [:]
+    // Pro Widget ein eigener Beobachtungs-Slot: eine Faderbewegung oder ein Tastendruck zeichnet nur dieses eine Element neu.
+    let faderValues = SlotMap<Double>()
+    let confirmedValues = SlotMap<Double>()
+    let pressedStates = SlotMap<Bool>()
+    let toggleStates = SlotMap<Bool>()
+    let labels = SlotMap<String>()
+    let lastTurn = SlotMap<Int>()
 
     private(set) var connection: ConnectionState = .disconnected
     private(set) var peerActivity: PeerActivity = .never
@@ -291,8 +292,8 @@ final class AppModel {
     }
 
     private func resetLiveState() {
-        faderValues = [:]; confirmedValues = [:]; pressedStates = [:]
-        toggleStates = [:]; labels = [:]; lastTurn = [:]; lastSent = [:]
+        faderValues.removeAll(); confirmedValues.removeAll(); pressedStates.removeAll()
+        toggleStates.removeAll(); labels.removeAll(); lastTurn.removeAll(); lastSent = [:]
     }
 
     // MARK: Layout bearbeiten (nur im Edit Mode)
@@ -456,7 +457,7 @@ final class AppModel {
         session = nil; manager = nil; mock = nil
         connection = .disconnected
         peerActivity = .never
-        confirmedValues = [:]; pressedStates = [:]; labels = [:]
+        confirmedValues.removeAll(); pressedStates.removeAll(); labels.removeAll()
     }
 
     #if DEBUG
@@ -487,8 +488,33 @@ final class AppModel {
         if let a = w.target.action(forValue: v) { send(a) }
     }
 
+    // MARK: Lokale Kommandozeile (MA3)
+    /// Was auf dem Display steht, bis "Please" es als ganzen Befehl sendet.
+    var commandLine = CommandBuffer()
+    private(set) var lastCommand = ""
+
+    func commandEnter() {
+        let text = commandLine.text.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return }
+        guard isConnected else { lastError = "Nicht verbunden"; return }
+        lastCommand = text
+        commandLine.clear()
+        send(.command(text))
+    }
+
+    func commandClear(sending cmd: String) {
+        if commandLine.isEmpty { if !cmd.isEmpty, isConnected { lastCommand = cmd; send(.command(cmd)) } }
+        else { commandLine.clear() }
+    }
+
     func press(_ w: PanelWidget, down: Bool) {
         guard !editMode else { return }
+        switch w.target {
+        case .cmdToken(let t): if down { commandLine.append(t) }; return
+        case .cmdEnter: if down { commandEnter() }; return
+        case .cmdClear(let c): if down { commandClear(sending: c) }; return
+        default: break
+        }
         if let a = w.target.action(pressed: down) { send(a) }
         else if down, let a = w.target.action(command: true) { send(a) }
     }
@@ -549,4 +575,24 @@ final class AppModel {
         log.append(line)
         if log.count > 80 { log.removeFirst(log.count - 80) }
     }
+}
+
+/// Ein beobachtbarer Wert fuer genau ein Widget.
+@Observable final class Slot<V> {
+    var value: V?
+    init(_ value: V? = nil) { self.value = value }
+}
+
+/// Dictionary mit Beobachtung pro Schluessel: Lesen im View-Body registriert nur den einen Slot.
+final class SlotMap<V> {
+    private var slots: [UUID: Slot<V>] = [:]
+    private func slot(_ id: UUID) -> Slot<V> {
+        if let s = slots[id] { return s }
+        let s = Slot<V>(); slots[id] = s; return s
+    }
+    subscript(id: UUID) -> V? {
+        get { slot(id).value }
+        set { slot(id).value = newValue }
+    }
+    func removeAll() { for s in slots.values where s.value != nil { s.value = nil } }
 }
