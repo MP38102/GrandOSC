@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0342DD460B873707457E8DFD /* ConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */; };
+		05D2107B17A190CB9F9750DC /* LightingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23AB0948D9724787B20B2CD5 /* LightingStage.swift */; };
 		06E8FA0B67499E002959CACA /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C4B807829BA008CEC0E454 /* AppModel.swift */; };
 		074FB5179933397B03BA73A7 /* GrandOSCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */; };
 		0BA2FB26730514964DC4C4B3 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */; };
@@ -15,6 +16,7 @@
 		0DDB45D4E4F1709881DC57E1 /* ConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */; };
 		0F0DB32C1054FF0492C61440 /* PultLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50789FD1B1E44566D7B6620 /* PultLink.swift */; };
 		168D69C0AC49C77B63985D1A /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C4B807829BA008CEC0E454 /* AppModel.swift */; };
+		19FC825941B7A5DCE08FF528 /* LightingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23AB0948D9724787B20B2CD5 /* LightingStage.swift */; };
 		1F058EFDD8EB2208B7174BFA /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71B267E8C297CF8626EFB2C /* CanvasView.swift */; };
 		256863891398C2A87B329085 /* PultLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50789FD1B1E44566D7B6620 /* PultLink.swift */; };
 		27A9E9B6B47DB6F041A18F42 /* LightingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978671B458DDA03EB64807BE /* LightingModel.swift */; };
@@ -33,6 +35,7 @@
 		8D55FC11F42C6C2F14E928B5 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B320B67B4975CBF0FB849768 /* Theme.swift */; };
 		974F6E689E29715130880EB7 /* GrandOSCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */; };
 		9FBE4FE2128AFE0190DB9DC4 /* GrandOSCCore in Frameworks */ = {isa = PBXBuildFile; productRef = B01FB8AE152C5E95CC2D4CB4 /* GrandOSCCore */; };
+		A5E74AD27F710D3294D2F5B9 /* LightingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23AB0948D9724787B20B2CD5 /* LightingStage.swift */; };
 		B0AD5ED3EA70197B9B5F2CAF /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */; };
 		B6A1753AD8854CAE9593F358 /* LightingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD37A115AAE72B0555290B39 /* LightingView.swift */; };
 		B7239A88212082D0FFE23EA3 /* GrandOSCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */; };
@@ -52,6 +55,7 @@
 
 /* Begin PBXFileReference section */
 		2068FD2B8703955300911A74 /* GrandOSC-iPad.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "GrandOSC-iPad.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		23AB0948D9724787B20B2CD5 /* LightingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingStage.swift; sourceTree = "<group>"; };
 		278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrandOSCApp.swift; sourceTree = "<group>"; };
 		3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
 		4FCB5914AD9A5014B955FDE1 /* GrandOSCCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrandOSCCore; path = Packages/GrandOSCCore; sourceTree = SOURCE_ROOT; };
@@ -128,6 +132,7 @@
 				278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */,
 				3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */,
 				978671B458DDA03EB64807BE /* LightingModel.swift */,
+				23AB0948D9724787B20B2CD5 /* LightingStage.swift */,
 				BD37A115AAE72B0555290B39 /* LightingView.swift */,
 				C50789FD1B1E44566D7B6620 /* PultLink.swift */,
 				B320B67B4975CBF0FB849768 /* Theme.swift */,
@@ -301,6 +306,7 @@
 				074FB5179933397B03BA73A7 /* GrandOSCApp.swift in Sources */,
 				4B233A01358F770DFE8809F8 /* InspectorView.swift in Sources */,
 				D3C01CDB10DB7C5ED406D186 /* LightingModel.swift in Sources */,
+				A5E74AD27F710D3294D2F5B9 /* LightingStage.swift in Sources */,
 				CBC28F978F723483FE173436 /* LightingView.swift in Sources */,
 				0F0DB32C1054FF0492C61440 /* PultLink.swift in Sources */,
 				658116CCB8293AF70BF05FD8 /* Theme.swift in Sources */,
@@ -320,6 +326,7 @@
 				B7239A88212082D0FFE23EA3 /* GrandOSCApp.swift in Sources */,
 				D0AAC9E3D0962603E8674DC7 /* InspectorView.swift in Sources */,
 				27A9E9B6B47DB6F041A18F42 /* LightingModel.swift in Sources */,
+				19FC825941B7A5DCE08FF528 /* LightingStage.swift in Sources */,
 				B6A1753AD8854CAE9593F358 /* LightingView.swift in Sources */,
 				DC759AA4BF71AB623AB01F5B /* PultLink.swift in Sources */,
 				49C89EEA20D7F5918DACC57D /* Theme.swift in Sources */,
@@ -339,6 +346,7 @@
 				974F6E689E29715130880EB7 /* GrandOSCApp.swift in Sources */,
 				421013DE2857F01187EBADC6 /* InspectorView.swift in Sources */,
 				F030980D04FCECF3BD6451E3 /* LightingModel.swift in Sources */,
+				05D2107B17A190CB9F9750DC /* LightingStage.swift in Sources */,
 				CCB31CD14EC6D7ADBB6605EA /* LightingView.swift in Sources */,
 				256863891398C2A87B329085 /* PultLink.swift in Sources */,
 				8D55FC11F42C6C2F14E928B5 /* Theme.swift in Sources */,
@@ -359,6 +367,7 @@
 				INFOPLIST_FILE = "Apps/iOS/Info--iPhone.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geraete im lokalen Netzwerk.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fuer die Beat-Erkennung im Licht-Fenster.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -384,6 +393,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fuer die Beat-Erkennung im Licht-Fenster.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -463,6 +473,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fuer die Beat-Erkennung im Licht-Fenster.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -547,6 +558,7 @@
 				INFOPLIST_FILE = "Apps/iOS/Info--iPad.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geraete im lokalen Netzwerk.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fuer die Beat-Erkennung im Licht-Fenster.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
@@ -570,6 +582,7 @@
 				INFOPLIST_FILE = "Apps/iOS/Info--iPad.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geraete im lokalen Netzwerk.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fuer die Beat-Erkennung im Licht-Fenster.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
@@ -593,6 +606,7 @@
 				INFOPLIST_FILE = "Apps/iOS/Info--iPhone.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geraete im lokalen Netzwerk.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fuer die Beat-Erkennung im Licht-Fenster.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

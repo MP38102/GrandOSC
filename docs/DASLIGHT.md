@@ -76,6 +76,19 @@ Runde 2: Engine als Ziel der Widgets und MIDI-Zuordnung, 2D-Ansicht, Profil-Edit
 
 Runde 3: 3D-Visualizer, Audio-Beat-Erkennung, GDTF/OFL-Import, Link.
 
+## Stand nach Runde 2 und 3 (2026-12-06)
+
+Gebaut: Trigger-Belegung (MIDI, Tastatur, Art-Net-Eingang als DMX-In, Lernen, gespeichert), Engine-Aktionen (Szene, Flash, Pegel, Tempo, Master, Gruppen, Blackout, Tap, Super Scene), 2D-Ansicht (Position ziehen, Flash), 3D-Visualizer (SceneKit, Kegel mit Farbe und Pegel, Mover mit Pan und Tilt), Patch-Editor, Profil-Editor, OFL-JSON-Import, Mikrofon-Beat-Erkennung, Softwaresperre mit Code.
+
+Nicht gebaut, mit Grund:
+- **GDTF-Import:** ZIP mit XML, kein ZIP-Leser im Kern. Offen.
+- **Ableton Link:** Fremd-SDK mit Lizenz, nicht eingebunden.
+- **Overlay-Mapping in 2D (FX per Flaeche):** nicht gebaut.
+- **Szenen- und Timeline-Editor in der Oberflaeche:** Szenen entstehen bisher nur im Code (Demo-Szenen). Das ist die wichtigste Luecke fuer "alle Funktionen".
+- **Blind-Bearbeitung, Farbpaletten, Segmente innerhalb einer Szene:** Modell vorbereitet, keine Oberflaeche.
+- **Widgets der Pult-Oberflaeche als Ziel der Engine:** die Belegung laeuft ueber die eigene Trigger-Liste im Licht-Fenster, nicht ueber die Chimp-Widgets.
+- Alle Teile nur gebaut, nicht bedient. Screenshots fehlen (keine Bildschirmaufnahme-Berechtigung in der Sitzung).
+
 ## Ehrlich zu den Grenzen
 
 - Die "knapp 25.000 Profile" lassen sich nicht uebernehmen. Eine eigene Mini-Bibliothek ist moeglich, Import von GDTF und Open Fixture Library ist der realistische Weg.
