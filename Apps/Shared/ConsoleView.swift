@@ -193,6 +193,24 @@ struct ConnectionSheet: View {
                     .disabled(model.isActive)
                     Toggle("Demo (SIMULATION, Mock-Pult)", isOn: $model.demoMode).disabled(model.isActive)
                 }
+                Section("Diagnose") {
+                    ForEach(Array(model.diagnosis.enumerated()), id: \.offset) { _, d in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Image(systemName: d.ok == nil ? "circle.dotted" : (d.ok! ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"))
+                                .foregroundStyle(d.ok == nil ? Theme.textMuted : (d.ok! ? Theme.ok : Theme.warning))
+                            Text(d.text).font(.system(size: 13))
+                        }
+                    }
+                }
+                if model.layoutEditorEnabled {
+                    Section("Sicherungen des Layouts") {
+                        let list = model.backups
+                        if list.isEmpty { Text("Noch keine Sicherung").foregroundStyle(Theme.textMuted) }
+                        ForEach(Array(list.prefix(10).enumerated()), id: \.offset) { _, b in
+                            Button("Wiederherstellen: \(b.date.formatted(date: .abbreviated, time: .standard))") { model.restore(b) }
+                        }
+                    }
+                }
                 Section("Tasten und MIDI") {
                     Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))
                     Text(model.midiInfo).font(.system(size: 12)).foregroundStyle(Theme.textMuted)

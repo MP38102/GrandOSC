@@ -209,6 +209,42 @@ final class AppModel {
         reloadLayout()
     }
 
+    // MARK: Sicherungen und Diagnose
+    var backups: [LayoutStore.Backup] { store.backups(adapterID: choice.rawValue, compact: compact) }
+
+    /// Spielt eine Sicherung zurueck. Gilt nur mit aktivem Layout-Editor, die feste Oberflaeche hat nichts zu sichern.
+    func restore(_ b: LayoutStore.Backup) {
+        guard layoutEditorEnabled, let l = store.loadBackup(b) else { lastError = "Sicherung nicht lesbar"; return }
+        layout = l
+        if !l.pages.contains(where: { $0.id == selectedPageID }) { selectedPageID = l.pages[0].id }
+        selectedWidgetID = nil
+        commit()
+    }
+
+    /// Pruefliste fuer die Verbindung: nennt, was vorliegt, und was als Naechstes zu pruefen ist. Keine Annahme ueber das Pult.
+    var diagnosis: [(ok: Bool?, text: String)] {
+        var r: [(Bool?, String)] = []
+        if demoMode { return [(nil, "Simulation: es laeuft ein Mock-Pult in der App, kein echtes Geraet")] }
+        let h = host.trimmingCharacters(in: .whitespaces)
+        r.append((!h.isEmpty, h.isEmpty ? "Host fehlt" : "Host: \(h)"))
+        let port = UInt16(portText)
+        r.append((port != nil && port != 0, port == nil || port == 0 ? "Port fehlt oder ist ungueltig" : "Port: \(portText)"))
+        switch connection {
+        case .disconnected: r.append((nil, "Nicht verbunden"))
+        case .connecting(let n): r.append((nil, "Verbinde, Versuch \(n). Gleiches Netz? Firewall am Pult oder Rechner?"))
+        case .lost: r.append((false, "Verbindung verloren. Am Pult pruefen: OSC-Eingang aktiv, Port gleich, Geraet im selben WLAN"))
+        case .connected:
+            r.append((true, "Transport steht"))
+            switch peerActivity {
+            case .never: r.append((nil, "Noch keine Antwort vom Pult. UDP meldet keinen Fehler, wenn nichts ankommt. Einen Fader bewegen und am Pult nachsehen"))
+            case .recent: r.append((true, "Pult sendet"))
+            case .stale: r.append((false, "Lange nichts vom Pult empfangen"))
+            }
+        }
+        if let e = lastError { r.append((false, e)) }
+        return r
+    }
+
     // MARK: Layout laden und speichern
 
     func setCompact(_ value: Bool) {
