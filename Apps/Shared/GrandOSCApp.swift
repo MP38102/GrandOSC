@@ -24,6 +24,10 @@ struct GrandOSCApp: App {
                 .environment(model)
                 .preferredColorScheme(.dark)
         }
+        Window("Licht", id: "light") {
+            LightingView().frame(minWidth: 560, minHeight: 560)
+                .preferredColorScheme(.dark)
+        }
         .commands { WindowCommands(model: model) }
         #endif
     }
@@ -55,6 +59,8 @@ struct WindowCommands: Commands {
                 .keyboardShortcut("1", modifiers: [.command, .option])
             Button("Programmer als eigenes Fenster") { openWindow(id: "panel", value: "Programmer") }
                 .keyboardShortcut("2", modifiers: [.command, .option])
+            Button("Licht (eigene DMX-Engine)") { openWindow(id: "light") }
+                .keyboardShortcut("l", modifiers: [.command, .option])
             Button("Werkzeuge") { openWindow(id: "tools") }
                 .keyboardShortcut("t", modifiers: [.command, .option])
             Divider()

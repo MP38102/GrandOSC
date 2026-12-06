@@ -33,3 +33,6 @@ Eos, Titan, MagicQ, Onyx, grandMA2: Recherche in docs/PROTOCOLS.md. Eos-Adapter 
 - Gesamtoberflaeche: `ConsoleLayout.surface` baut fuer alle Profile in Regular-Breite dieselbe 132 x 88 Geometrie, Ziele je Adapter ueber `execFader`, `execKey`, `keyTarget`. Herstellerlogik bleibt in den Adaptern und Zielzuordnungen, nicht in der UI.
 - Mapping: `MIDIManager` und `MIDIBinding` im Kern, Lernmodus und Tastenbelegung im `AppModel`, gespeichert in UserDefaults ("midiMap", "keyMap").
 - Mac-Szenen in `GrandOSCApp.swift`: Hauptfenster, Panel-Fenster je Seite, Werkzeug-Fenster, Menue "Fenster oeffnen".
+
+## Lichtengine (2026-12-06)
+`Packages/GrandOSCCore/Sources/GrandOSCCore/Lighting`: `Patch` mit Profilen, `LightingEngine` (reine Logik, Zeit von aussen: Szenen, Chaser, Effekte, Super Scenes, Master, Blackout, Flash, Solo, Gruppen), `BeatClock`, `DMXPackets` (Art-Net, sACN), `NetworkDMXOutput`, `LightingRunner` (Takt 40 Hz). Apps: `LightingModel`, `LightingView` (Mac-Fenster Licht, iPad ueber Werkzeuge). Getrennt vom `ConsoleAdapter`: die Engine sendet nie OSC an das Pult. Details und Grenzen: docs/DASLIGHT.md.
