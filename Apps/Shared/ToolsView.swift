@@ -5,7 +5,6 @@ import GrandOSCCore
 /// Ohne eigene DMX-Ausgabe. Gesendet wird nur, wo der Adapter einen Pfad kennt, sonst bleibt das Werkzeug eine Anzeige.
 struct ToolsView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     @State private var taps: [Date] = []
     @State private var color = Color(red: 0.2, green: 0.5, blue: 1)
     @State private var pad = CGPoint(x: 0.5, y: 0.5)
@@ -18,27 +17,24 @@ struct ToolsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if !model.anyToolSupported {
-                        Text("Dieses Pult hat keinen Befehl fuer diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.")
-                            .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
-                    }
-                    tapTempo
-                    panTilt
-                    features
-                    colorPicker
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if !model.anyToolSupported {
+                    Text("Dieses Pult hat keinen Befehl fuer diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
-                .padding(16)
+                tapTempo
+                panTilt
+                features
+                colorPicker
             }
-            .navigationTitle("Werkzeuge")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
-            .background(Theme.background)
+            .padding(16)
         }
+        .navigationTitle("Werkzeuge")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .background(Theme.background)
     }
 
     private var tapTempo: some View {

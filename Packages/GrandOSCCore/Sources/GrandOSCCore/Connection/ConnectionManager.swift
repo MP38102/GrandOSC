@@ -18,6 +18,8 @@ public actor ConnectionManager {
     private var pingTask: Task<Void, Never>?
     private var keepAliveTask: Task<Void, Never>?
     private let keepAlive: KeepAlive?
+    private let noReplyAfter: TimeInterval
+    private let awaitsReply: Bool
     private let stateContinuation: AsyncStream<ConnectionState>.Continuation
     private let messageContinuation: AsyncStream<OSCMessage>.Continuation
 
@@ -35,8 +37,13 @@ public actor ConnectionManager {
                 liveness: LivenessPolicy = .none,
                 handshake: [OSCMessage] = [],
                 keepAlive: KeepAlive? = nil,
+                noReplyAfter: TimeInterval = 4,
                 makeTransport: @escaping @Sendable () -> any OSCTransport) {
-        machine = ConnectionStateMachine(backoff: backoff)
+        var awaits = false
+        if case .ping = liveness { awaits = true }
+        awaitsReply = awaits
+        self.noReplyAfter = noReplyAfter
+        machine = ConnectionStateMachine(backoff: backoff, awaitsReply: awaits)
         self.makeTransport = makeTransport
         self.liveness = liveness
         self.handshake = handshake
@@ -50,11 +57,11 @@ public actor ConnectionManager {
     }
 
     /// Adapter-getriebene Verbindung: Liveness und Handshake kommen vom Adapter.
-    public init(adapter: any ConsoleAdapter, backoff: Backoff = .default,
+    public init(adapter: any ConsoleAdapter, backoff: Backoff = .default, noReplyAfter: TimeInterval = 4,
                 makeTransport: @escaping @Sendable () -> any OSCTransport) {
         self.init(backoff: backoff, liveness: adapter.liveness,
                   handshake: adapter.handshakeMessages(), keepAlive: adapter.keepAlive,
-                  makeTransport: makeTransport)
+                  noReplyAfter: noReplyAfter, makeTransport: makeTransport)
     }
 
     public func connect() { apply(.connectRequested) }
@@ -92,10 +99,15 @@ public actor ConnectionManager {
             teardown()
         case .connecting:
             beginAttempt()
-        case .connected:
+        case .searching:
             lastReceivedAt = nil
-            armLiveness()
             startPing()
+            startKeepAlive()
+        case .noReply:
+            break
+        case .connected:
+            if !awaitsReply { lastReceivedAt = nil }
+            armLiveness()
             startKeepAlive()
         case .lost(let delay, _):
             teardown()
@@ -148,10 +160,10 @@ public actor ConnectionManager {
         case .failed:
             handleTransportFailure(generation: gen)
         case .received(let data):
+            guard let msg = try? OSCCodec.decode(data) else { return }
             lastReceivedAt = Date()
-            if let msg = try? OSCCodec.decode(data) {
-                messageContinuation.yield(msg)
-            }
+            messageContinuation.yield(msg)
+            if awaitsReply, state == .searching || state == .noReply { apply(.peerReplied) }
             armLiveness()
         }
     }
@@ -197,9 +209,10 @@ public actor ConnectionManager {
         }
     }
 
-    /// Aktiver Ping: alle `interval` senden, nach `timeout` ohne Empfang gilt die Verbindung als verloren.
+    /// Aktiver Ping ab `searching`: sendet sofort und dann alle `interval` Sekunden. Nach `noReplyAfter` ohne Antwort
+    /// wird `noReply` gemeldet (es wird weiter gepingt), nach `timeout` ohne Empfang im Zustand `connected` `lost`.
     private func startPing() {
-        guard case .ping(let message, let interval, let timeout) = liveness, state == .connected else { return }
+        guard case .ping(let message, let interval, let timeout) = liveness, state == .searching else { return }
         let started = Date()
         let data = OSCCodec.encode(message)
         pingTask?.cancel()
@@ -209,12 +222,27 @@ public actor ConnectionManager {
                 try? await t.send(data)
                 try? await Task.sleep(for: .seconds(interval))
                 if Task.isCancelled { return }
-                let last = await lastReceivedAt ?? started
-                if Date().timeIntervalSince(last) > timeout {
-                    await livenessExpired()
-                    return
-                }
+                guard await pingTick(started: started, lostAfter: timeout) else { return }
             }
+        }
+    }
+
+    private func pingTick(started: Date, lostAfter: TimeInterval) -> Bool {
+        let now = Date()
+        switch state {
+        case .searching:
+            if now.timeIntervalSince(started) > noReplyAfter { apply(.replyTimeout) }
+            return true
+        case .noReply:
+            return true
+        case .connected:
+            if now.timeIntervalSince(lastReceivedAt ?? started) > lostAfter {
+                apply(.livenessTimeout)
+                return false
+            }
+            return true
+        default:
+            return false
         }
     }
 }

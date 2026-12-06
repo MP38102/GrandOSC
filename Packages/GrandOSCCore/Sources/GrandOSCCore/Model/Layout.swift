@@ -151,12 +151,15 @@ public struct PanelWidget: Codable, Equatable, Identifiable, Sendable {
     public var showsStatus: Bool
     /// Optionale MIDI-Belegung (Eingang und Rueckmeldung).
     public var midi: MIDIBinding?
+    /// Nur Tasten: Ziel bei langem Druecken (zum Beispiel Pause neben Go). Mit Ziel loest ein kurzer Druck erst beim Loslassen aus.
+    public var altTarget: WidgetTarget?
 
     public init(id: UUID = UUID(), kind: WidgetKind, title: String, rect: GridRect,
                 target: WidgetTarget = .none, offCommand: String? = nil, showsStatus: Bool = false,
-                midi: MIDIBinding? = nil) {
+                midi: MIDIBinding? = nil, altTarget: WidgetTarget? = nil) {
         self.id = id; self.kind = kind; self.title = title; self.rect = rect
         self.target = target; self.offCommand = offCommand; self.showsStatus = showsStatus; self.midi = midi
+        self.altTarget = altTarget
     }
 }
 
@@ -364,8 +367,14 @@ public struct LayoutStore: Sendable {
     }
 
     public static func defaultDirectory() -> URL {
+        #if os(iOS)
+        // Dateien-App: Documents der App erscheint als ein Ordner "GrandOSC"; Layouts und Sicherungen liegen in "Layouts".
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return docs.appendingPathComponent("Layouts", isDirectory: true)
+        #else
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("GrandOSC", isDirectory: true)
+        #endif
     }
 
     public func url(adapterID: String, compact: Bool) -> URL {

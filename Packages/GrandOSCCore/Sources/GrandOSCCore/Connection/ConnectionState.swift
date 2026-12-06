@@ -1,10 +1,15 @@
 import Foundation
 
-/// Verbindungszustand. UDP ist verbindungslos: `connected` heisst nur "Transport bereit",
-/// ausser eine Liveness-Zeit ist konfiguriert und es kommen Pakete vom Pult.
+/// Verbindungszustand. UDP ist verbindungslos: Bei Adaptern mit Ping (`LivenessPolicy.ping`) heisst
+/// `connected` erst, wenn das Pult wirklich geantwortet hat. Davor `searching`, nach Timeout `noReply`.
+/// Ohne Ping (grandMA3) heisst `connected` nur "Transport bereit".
 public enum ConnectionState: Equatable, Sendable {
     case disconnected
     case connecting(attempt: Int)
+    /// Transport steht, es wird gepingt, noch keine Antwort vom Pult.
+    case searching
+    /// Nach dem Timeout ohne Antwort. Es wird weiter gepingt, eine Antwort fuehrt zu `connected`.
+    case noReply
     case connected
     case lost(retryIn: TimeInterval, attempt: Int)
 }
@@ -14,6 +19,10 @@ public enum ConnectionEvent: Equatable, Sendable {
     case transportReady
     case transportFailed
     case livenessTimeout
+    /// Vom Pult kam eine Nachricht (nur bei `awaitsReply`).
+    case peerReplied
+    /// Zeit fuer die erste Antwort ist abgelaufen (nur bei `awaitsReply`).
+    case replyTimeout
     case retryTimerFired
     case disconnectRequested
 }
@@ -42,9 +51,12 @@ public struct Backoff: Equatable, Sendable {
 public struct ConnectionStateMachine: Sendable {
     public private(set) var state: ConnectionState = .disconnected
     public var backoff: Backoff
+    /// true: `transportReady` fuehrt zu `searching`, erst `peerReplied` zu `connected`.
+    public var awaitsReply: Bool
 
-    public init(backoff: Backoff = .default) {
+    public init(backoff: Backoff = .default, awaitsReply: Bool = false) {
         self.backoff = backoff
+        self.awaitsReply = awaitsReply
     }
 
     @discardableResult
@@ -55,7 +67,13 @@ public struct ConnectionStateMachine: Sendable {
         case (.disconnected, .connectRequested):
             state = .connecting(attempt: 1)
         case (.connecting, .transportReady):
+            state = awaitsReply ? .searching : .connected
+        case (.searching, .peerReplied), (.noReply, .peerReplied):
             state = .connected
+        case (.searching, .replyTimeout):
+            state = .noReply
+        case (.searching, .transportFailed), (.noReply, .transportFailed):
+            state = .lost(retryIn: backoff.delay(afterAttempt: 1), attempt: 1)
         case (.connecting(let n), .transportFailed):
             state = .lost(retryIn: backoff.delay(afterAttempt: n), attempt: n)
         case (.connected, .transportFailed), (.connected, .livenessTimeout):

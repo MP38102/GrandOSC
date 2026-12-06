@@ -1,7 +1,7 @@
 # TESTING
 
 Kategorien: automatisiert (laeuft per `swift test` oder xcodebuild), Hardware (an echtem Pult), nur simuliert (gegen Mock-Pult oder Fake), nicht getestet.
-Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 84 automatisierte Tests, alle gruen. Alle drei App-Ziele (macOS, iPad, iPhone) bauen.
+Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 84 automatisierte Tests, alle gruen. Beide App-Ziele (GrandOSC-macOS, GrandOSC-iOS fuer iPad und iPhone) bauen.
 
 | Bereich | Status | Wie |
 |---|---|---|

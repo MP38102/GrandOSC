@@ -57,3 +57,27 @@ import Foundation
     #expect(m.handle(.disconnectRequested) == .disconnected)
     #expect(m.handle(.retryTimerFired) == .disconnected)
 }
+
+@Test func machineAwaitsReplyBeforeConnected() {
+    var m = ConnectionStateMachine(awaitsReply: true)
+    m.handle(.connectRequested)
+    #expect(m.handle(.transportReady) == .searching)
+    #expect(m.handle(.replyTimeout) == .noReply)
+    #expect(m.handle(.replyTimeout) == .noReply)
+    #expect(m.handle(.peerReplied) == .connected)
+    #expect(m.handle(.livenessTimeout) == .lost(retryIn: 0.5, attempt: 1))
+}
+
+@Test func machineWithoutPingConnectsImmediately() {
+    var m = ConnectionStateMachine()
+    m.handle(.connectRequested)
+    #expect(m.handle(.transportReady) == .connected)
+    #expect(m.handle(.replyTimeout) == .connected)
+}
+
+@Test func machineSearchingRepliesDirectlyConnected() {
+    var m = ConnectionStateMachine(awaitsReply: true)
+    m.handle(.connectRequested); m.handle(.transportReady)
+    #expect(m.handle(.peerReplied) == .connected)
+    #expect(m.handle(.peerReplied) == .connected)
+}
