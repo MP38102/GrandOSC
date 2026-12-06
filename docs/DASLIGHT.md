@@ -81,10 +81,10 @@ Runde 3: 3D-Visualizer, Audio-Beat-Erkennung, GDTF/OFL-Import, Link.
 Gebaut: Trigger-Belegung (MIDI, Tastatur, Art-Net-Eingang als DMX-In, Lernen, gespeichert), Engine-Aktionen (Szene, Flash, Pegel, Tempo, Master, Gruppen, Blackout, Tap, Super Scene), 2D-Ansicht (Position ziehen, Flash), 3D-Visualizer (SceneKit, Kegel mit Farbe und Pegel, Mover mit Pan und Tilt), Patch-Editor, Profil-Editor, OFL-JSON-Import, Mikrofon-Beat-Erkennung, Softwaresperre mit Code.
 
 Nicht gebaut, mit Grund:
-- **GDTF-Import:** ZIP mit XML, kein ZIP-Leser im Kern. Offen.
+- **GDTF-Import:** gebaut (eigener ZIP-Leser mit Deflate, description.xml mit Modi, Kanaelen, Offsets, Feinkanaelen). Nur gegen selbst gebaute Beispiele getestet, nicht gegen echte GDTF-Dateien. Geometrie, Wheels und Funktionsbereiche werden nicht gelesen.
 - **Ableton Link:** Fremd-SDK mit Lizenz, nicht eingebunden.
 - **Overlay-Mapping in 2D (FX per Flaeche):** nicht gebaut.
-- **Szenen-Editor:** gebaut (Steps mit Farbe, Pegel, Fade, Halten, Richtung, Wiederholung, Beat-Sync, Springe-zu, Effekte) und Super-Scene-Editor (Clips, Automation). Nur gebaut, nicht bedient. Szenen und Patch werden noch nicht als Show-Datei gespeichert (nur Trigger-Belegung): wichtige Luecke.
+- **Szenen-Editor:** gebaut (Steps mit Farbe, Pegel, Fade, Halten, Richtung, Wiederholung, Beat-Sync, Springe-zu, Effekte) und Super-Scene-Editor (Clips, Automation). Nur gebaut, nicht bedient. Shows werden automatisch in Application Support gespeichert und beim Start geladen, dazu Speichern unter und Oeffnen (JSON, Version, .bak).
 - **Blind-Bearbeitung, Farbpaletten, Segmente innerhalb einer Szene:** Modell vorbereitet, keine Oberflaeche.
 - **Widgets der Pult-Oberflaeche als Ziel der Engine:** die Belegung laeuft ueber die eigene Trigger-Liste im Licht-Fenster, nicht ueber die Chimp-Widgets.
 - Alle Teile nur gebaut, nicht bedient. Screenshots fehlen (keine Bildschirmaufnahme-Berechtigung in der Sitzung).

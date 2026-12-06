@@ -12,6 +12,9 @@ struct LightingView: View {
     @State private var light = LightingModel()
     @State private var tab: LightTab = .scenes
     @State private var showOutput = false
+    @State private var exporting = false
+    @State private var opening = false
+    @State private var exportDoc = ShowDocument(data: Data())
     @State private var editing: LightScene?
     @State private var editingSuper: SuperScene?
     @State private var lockCode = ""
@@ -45,6 +48,8 @@ struct LightingView: View {
             light.handleKey(press.characters, down: press.phase == .down) ? .handled : .ignored
         }
         .onAppear { focused = true }
+        .fileExporter(isPresented: $exporting, document: exportDoc, contentType: .json, defaultFilename: light.showName) { _ in }
+        .fileImporter(isPresented: $opening, allowedContentTypes: [.json]) { r in if case .success(let u) = r { light.openShow(u) } }
         .sheet(isPresented: $showOutput) { outputSheet }
         .sheet(item: $editing) { s in SceneEditor(light: light, scene: s) { editing = nil } }
         .sheet(item: $editingSuper) { s in SuperEditor(light: light, sup: s) { editingSuper = nil } }
@@ -57,6 +62,10 @@ struct LightingView: View {
             Text(light.outputEnabled ? "Ausgabe: \(light.proto.rawValue) an \(light.host)" : "Ausgabe aus")
                 .font(.system(size: 11)).foregroundStyle(light.outputEnabled ? Theme.ok : Theme.textMuted)
             Spacer()
+            Menu("Show") {
+                Button("Speichern unter ...") { Task { exportDoc = ShowDocument(data: await light.currentShowData() ?? Data()); exporting = true } }
+                Button("Oeffnen ...") { opening = true }
+            }
             Button("Ausgabe") { showOutput = true }
             Button("Alle aus") { light.stopAll() }
             Button { light.lock(lockCode.isEmpty ? "1234" : lockCode) } label: { Image(systemName: "lock") }
@@ -203,6 +212,7 @@ private struct PatchTab: View {
     @State private var newName = ""
     @State private var newChannels: [ChannelFunction] = []
     @State private var importing = false
+    @State private var importingGDTF = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -233,10 +243,14 @@ private struct PatchTab: View {
             }
             Text(newChannels.isEmpty ? "Noch keine Kanaele" : newChannels.enumerated().map { "\($0.offset + 1): \($0.element.rawValue)" }.joined(separator: ", "))
                 .font(.system(size: 11)).foregroundStyle(Theme.textMuted)
-            Button("Open-Fixture-Library-Datei importieren (JSON)") { importing = true }
-            Text("Hinweis: GDTF-Import ist nicht umgesetzt. Die eingebaute Bibliothek ist klein, siehe docs/DASLIGHT.md.").font(.system(size: 10)).foregroundStyle(Theme.textMuted)
+            HStack {
+                Button("Open-Fixture-Library-Datei importieren (JSON)") { importing = true }
+                Button("GDTF-Datei importieren") { importingGDTF = true }
+            }
+            Text("Die eingebaute Bibliothek ist klein, siehe docs/DASLIGHT.md. GDTF und OFL nur mit selbst gebauten Beispielen getestet.").font(.system(size: 10)).foregroundStyle(Theme.textMuted)
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { r in if case .success(let u) = r { light.importOFL(u) } }
+        .fileImporter(isPresented: $importingGDTF, allowedContentTypes: [.data]) { r in if case .success(let u) = r { light.importGDTF(u) } }
     }
 }
 

@@ -1,5 +1,6 @@
 import SwiftUI
 import AVFoundation
+import UniformTypeIdentifiers
 import GrandOSCCore
 
 /// Haelt die eigene Lichtengine (Daslight-Funktionen). Getrennt vom Pult-Adapter: sendet nie an den Chimp.
@@ -43,7 +44,22 @@ final class LightingModel {
     @ObservationIgnored private var detector = BeatDetector()
     @ObservationIgnored private let defaults = UserDefaults.standard
 
-    init(engine: LightingEngine = LightingDemo.makeEngine()) {
+    static var autosaveURL: URL {
+        let dir = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)) ?? FileManager.default.temporaryDirectory
+        let d = dir.appendingPathComponent("GrandOSC", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d.appendingPathComponent("licht-show.json")
+    }
+    var showName = "Demo-Show"
+    @ObservationIgnored private var lastSaved: Data?
+    @ObservationIgnored private var ticks = 0
+
+    init(engine initial: LightingEngine = LightingDemo.makeEngine()) {
+        var engine = initial
+        if let show = try? ShowFile.load(from: Self.autosaveURL) {
+            engine.load(show, at: 0)
+            showName = show.name
+        }
         runner = LightingRunner(engine: engine)
         scenes = engine.scenes.values.sorted { ($0.bank, $0.name) < ($1.bank, $1.name) }
         supers = Array(engine.supers.values)
@@ -79,6 +95,41 @@ final class LightingModel {
         groups = e.patch.groups
         scenes = e.scenes.values.sorted { ($0.bank, $0.name) < ($1.bank, $1.name) }
         supers = e.supers.values.sorted { $0.name < $1.name }
+        ticks += 1
+        if ticks % 40 == 0 { autosave(e) }
+    }
+
+    /// Schreibt die Show nur, wenn sie sich geaendert hat. Fehler landen in der Meldungszeile.
+    private func autosave(_ e: LightingEngine) {
+        guard let data = try? ShowFile.encode(e.makeShow(name: showName)), data != lastSaved else { return }
+        do { try ShowFile.save(e.makeShow(name: showName), to: Self.autosaveURL); lastSaved = data } catch { message = "Speichern fehlgeschlagen: \(error)" }
+    }
+
+    func currentShowData() async -> Data? {
+        let e = await runner.engine
+        return try? ShowFile.encode(e.makeShow(name: showName))
+    }
+
+    func openShow(_ url: URL) {
+        let ok = url.startAccessingSecurityScopedResource()
+        defer { if ok { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let show = try ShowFile.load(from: url)
+            showName = show.name
+            let r = runner
+            Task { await r.mutate { e, now in e.load(show, at: now) } }
+            message = "Show geladen: \(show.name)"
+        } catch { message = "Show nicht lesbar: \(error)" }
+    }
+
+    func importGDTF(_ url: URL) {
+        let ok = url.startAccessingSecurityScopedResource()
+        defer { if ok { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let ps = try GDTFImport.profiles(fromGDTF: Data(contentsOf: url))
+            push { e in e.patch.profiles.append(contentsOf: ps) }
+            message = "GDTF importiert: \(ps.count) Modi"
+        } catch { message = "GDTF-Import fehlgeschlagen: \(error)" }
     }
 
     func saveScene(_ s: LightScene) { push { $0.add(s) } }
@@ -285,4 +336,13 @@ private final class DetectorBox: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         return d.feed(energy: energy, at: t) ? d.bpm : nil
     }
+}
+
+
+struct ShowDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
