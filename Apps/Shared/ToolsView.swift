@@ -5,7 +5,6 @@ import GrandOSCCore
 /// Ohne eigene DMX-Ausgabe. Gesendet wird nur, wo der Adapter einen dokumentierten Pfad hat (derzeit Chimp).
 struct ToolsView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     @State private var taps: [Date] = []
     @State private var color = Color(red: 0.2, green: 0.5, blue: 1)
     @State private var pad = CGPoint(x: 0.5, y: 0.5)
@@ -19,27 +18,24 @@ struct ToolsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if !model.toolsSupported {
-                        Text("Dieses Pult hat keinen geprüften Befehl für diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.")
-                            .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
-                    }
-                    tapTempo
-                    panTilt
-                    features
-                    colorPicker
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if !model.toolsSupported {
+                    Text("Dieses Pult hat keinen geprüften Befehl für diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
-                .padding(16)
+                tapTempo
+                panTilt
+                features
+                colorPicker
             }
-            .navigationTitle("Werkzeuge")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
-            .background(Theme.background)
+            .padding(16)
         }
+        .navigationTitle("Werkzeuge")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .background(Theme.background)
     }
 
     private var tapTempo: some View {
@@ -55,7 +51,7 @@ struct ToolsView: View {
                         .frame(width: 96, height: 64)
                         .background(LinearGradient(colors: [Theme.keyTop, Theme.keyBottom], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 4))
                 }.buttonStyle(.plain)
-                Text(bpm.map { String(format: "%.0f BPM", $0) } ?? String(localized: "Tippe mindestens zweimal"))
+                Text(bpm.map { String(format: "%.0f BPM", $0) } ?? "Tippe mindestens zweimal")
                     .font(.system(size: 22, weight: .semibold)).monospacedDigit()
                     .contentTransition(.numericText()).animation(.easeOut(duration: 0.2), value: bpm)
                 Spacer()

@@ -6,7 +6,7 @@ struct GrandOSCApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ConsoleView()
+            RootView()
                 .environment(model)
                 .preferredColorScheme(.dark)
         }
@@ -19,14 +19,48 @@ struct GrandOSCApp: App {
                 .environment(model)
                 .preferredColorScheme(.dark)
         }
-        Window("Werkzeuge", id: "tools") {
-            ToolsView().frame(minWidth: 460, minHeight: 600)
-                .environment(model)
-                .preferredColorScheme(.dark)
-        }
         .commands { WindowCommands(model: model) }
         #endif
     }
+}
+
+/// Wurzel: Startanimation nur beim kalten Start, danach das Pult.
+struct RootView: View {
+    @State private var showStartup = StartupGate.pending
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ZStack {
+            ConsoleView()
+            if showStartup {
+                StartupView { showStartup = false; StartupGate.pending = false }
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
+        }
+        #if DEBUG && os(macOS)
+        .task {
+            // Nur fuer Doku-Screenshots: `-snapshot <pfad>` rendert die Ansicht in eine PNG-Datei und beendet die App (kein Bildschirmaufnahme-Recht noetig).
+            let args = ProcessInfo.processInfo.arguments
+            guard let i = args.firstIndex(of: "-snapshot"), i + 1 < args.count else { return }
+            try? await Task.sleep(nanoseconds: 7_000_000_000)
+            let renderer = ImageRenderer(content: ConsoleView().environment(model).preferredColorScheme(.dark)
+                .frame(width: 1420, height: 900).background(Theme.background))
+            renderer.scale = 2
+            if let img = renderer.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+               let png = rep.representation(using: .png, properties: [:]) {
+                let out = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(URL(fileURLWithPath: args[i + 1]).lastPathComponent)
+                try? png.write(to: out); NSLog("snapshot: %@", out.path)
+            }
+            NSApp.terminate(nil)
+        }
+        #endif
+    }
+}
+
+enum StartupGate {
+    /// Gilt je Prozess einmal: neue Fenster oder Seitenwechsel zeigen die Animation nicht erneut.
+    @MainActor static var pending = true
 }
 
 #if os(macOS)
@@ -55,8 +89,6 @@ struct WindowCommands: Commands {
                 .keyboardShortcut("1", modifiers: [.command, .option])
             Button("Programmer als eigenes Fenster") { openWindow(id: "panel", value: "Programmer") }
                 .keyboardShortcut("2", modifiers: [.command, .option])
-            Button("Werkzeuge") { openWindow(id: "tools") }
-                .keyboardShortcut("t", modifiers: [.command, .option])
             Divider()
             Button(LocalizedStringKey(model.showAllPanels ? "Ansicht: Getrennt" : "Ansicht: Gesamtpult")) { model.showAllPanels.toggle() }
                 .keyboardShortcut("g", modifiers: [.command, .option])

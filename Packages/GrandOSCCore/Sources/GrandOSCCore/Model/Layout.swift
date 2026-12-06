@@ -357,8 +357,14 @@ public struct LayoutStore: Sendable {
     }
 
     public static func defaultDirectory() -> URL {
+        #if os(iOS)
+        // Dateien-App: Documents der App erscheint als ein Ordner "GrandOSC"; Layouts und Sicherungen liegen in "Layouts".
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        return docs.appendingPathComponent("Layouts", isDirectory: true)
+        #else
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base.appendingPathComponent("GrandOSC", isDirectory: true)
+        #endif
     }
 
     public func url(adapterID: String, compact: Bool) -> URL {

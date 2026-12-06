@@ -17,7 +17,7 @@ final class AppModel {
     var host: String { didSet { defaults.set(host, forKey: "host") } }
     var portText: String
     var listenPortText: String
-    var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demo") } }
+    var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demoMode2") } }
 
     // MARK: Layout
     private(set) var layout: ConsoleLayout
@@ -34,7 +34,7 @@ final class AppModel {
     private(set) var compact = false
     /// Alle Panels in einer Pultansicht (nur Regular-Breite, nur feste Oberflaeche).
     var showAllPanels = true
-    /// Mac: komplettes Pult in einem Fenster, Executors links und Programmer rechts (Ansicht "Getrennt" schaltet es aus).
+    /// Mac: komplettes Pult in einem Fenster, Executors links und Programmer rechts (Ansicht String(localized: "Getrennt") schaltet es aus).
     var showsFullConsole: Bool {
         #if os(macOS)
         showAllPanels && !compact && !layoutEditorEnabled && activeSection == nil && (layout.pages.map(\.name) == ["Executors", "Programmer"] || layout.pages.map(\.name) == ["Pult"])
@@ -71,7 +71,7 @@ final class AppModel {
     private(set) var midiBindings: [UUID: MIDIKey] = [:]
     private(set) var keyBindings: [UUID: String] = [:]
     private(set) var midiRunning = false
-    private(set) var midiInfo = String(localized: "MIDI aus")
+    private(set) var midiInfo = String(localized: String(localized: "MIDI aus"))
     private var midi: MIDIManager?
     private var midiTask: Task<Void, Never>?
 
@@ -93,7 +93,7 @@ final class AppModel {
     func startMIDI() {
         guard midi == nil else { return }
         let m = MIDIManager(name: "GrandOSC")
-        do { try m.start() } catch { midiInfo = String(localized: "MIDI nicht verfügbar: \(String(describing: error))"); return }
+        do { try m.start() } catch { midiInfo = String(localized: "MIDI nicht verfügbar: \(error)"); return }
         midi = m; midiRunning = true
         let n = m.sourceNames.count
         midiInfo = n == 0 ? String(localized: "MIDI aktiv, kein Eingang gefunden") : String(localized: "MIDI aktiv, \(n) Eingang/Eingänge")
@@ -102,7 +102,7 @@ final class AppModel {
 
     func stopMIDI() {
         midiTask?.cancel(); midiTask = nil; midi?.stop(); midi = nil
-        midiRunning = false; midiInfo = String(localized: "MIDI aus")
+        midiRunning = false; midiInfo = String(localized: String(localized: "MIDI aus"))
     }
 
     private func handleMIDI(_ msg: MIDIMessage) {
@@ -199,7 +199,7 @@ final class AppModel {
         host = d.string(forKey: "host") ?? "192.168.0.10"
         portText = String(c.defaultPort)
         listenPortText = c.defaultListenPort.map(String.init) ?? ""
-        demoMode = d.object(forKey: "demo") as? Bool ?? true
+        demoMode = d.object(forKey: "demoMode2") as? Bool ?? AppDefaults.demoMode
         layoutEditorEnabled = d.bool(forKey: "layoutEditor")
         section = (d.string(forKey: "section")).flatMap(PultSection.init(rawValue:))
         let l = ConsoleLayout.surface(adapterID: c.rawValue, compact: false)
@@ -207,6 +207,9 @@ final class AppModel {
         selectedPageID = l.pages[0].id
         loadMapping()
         reloadLayout()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-showcase") { Task { await self.showcase() } }
+        #endif
     }
 
     // MARK: Sicherungen und Diagnose
@@ -232,6 +235,10 @@ final class AppModel {
         switch connection {
         case .disconnected: r.append((nil, String(localized: "Nicht verbunden")))
         case .connecting(let n): r.append((nil, String(localized: "Verbinde, Versuch \(n). Gleiches Netzwerk? Firewall am Pult oder Rechner?")))
+        case .searching: r.append((nil, String(localized: "Suche Pult: Ping gesendet, noch keine Antwort")))
+        case .noReply:
+            r.append((false, String(localized: "Keine Antwort vom Pult")))
+            r.append((nil, Self.noReplyHint(for: choice)))
         case .lost: r.append((false, String(localized: "Verbindung verloren. Am Pult prüfen: OSC-Eingang aktiv, Port gleich, Gerät im selben WLAN")))
         case .connected:
             r.append((true, String(localized: "Transport steht")))
@@ -346,12 +353,32 @@ final class AppModel {
     // MARK: Verbindung
 
     var isActive: Bool { connection != .disconnected }
+    /// Erst wahr, wenn das Pult wirklich geantwortet hat (bei Adaptern mit Ping), sonst sobald der Transport steht.
     var isConnected: Bool { connection == .connected }
+    /// Zustand fuer die UI: Pult wird gesucht (Ping gesendet, noch keine Antwort).
+    var isSearching: Bool { connection == .searching }
+    /// Zustand fuer die UI: Timeout ohne Antwort, es wird weiter gepingt.
+    var hasNoReply: Bool { connection == .noReply }
+    /// Hilfreicher Hinweistext, nur bei Keine Antwort vom Pult, sonst nil.
+    var statusHint: String? { hasNoReply ? Self.noReplyHint(for: choice) : nil }
+
+    static func noReplyHint(for choice: AdapterChoice) -> String {
+        switch choice {
+        case .chimp:
+            String(localized: "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.")
+        case .eos:
+            String(localized: "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.")
+        case .grandma3:
+            String(localized: "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.")
+        }
+    }
 
     var statusText: String {
         switch connection {
         case .disconnected: return String(localized: "Getrennt")
         case .connecting(let n): return n > 1 ? String(localized: "Verbinde (Versuch \(n))") : String(localized: "Verbinde")
+        case .searching: return String(localized: "Suche Pult ...")
+        case .noReply: return String(localized: "Keine Antwort vom Pult")
         case .lost(let s, _): return String(localized: "Verbindung verloren, neuer Versuch in \(Int(s.rounded())) s")
         case .connected:
             let base = demoMode ? String(localized: "Mock-Pult verbunden") : String(localized: "\(choice.title) verbunden")
@@ -371,8 +398,8 @@ final class AppModel {
     var statusColor: Color {
         switch connection {
         case .disconnected: Theme.textMuted
-        case .connecting: Theme.warning
-        case .lost: Theme.error
+        case .connecting, .searching: Theme.warning
+        case .noReply, .lost: Theme.error
         case .connected: peerActivity == .stale ? Theme.warning : Theme.ok
         }
     }
@@ -387,7 +414,7 @@ final class AppModel {
         if demoMode {
             let server = choice.makeMock()
             do { targetPort = try await server.start() } catch {
-                lastError = String(localized: "Mock-Pult startet nicht: \(String(describing: error))")
+                lastError = String(localized: "Mock-Pult startet nicht: \(error)")
                 return
             }
             targetHost = "127.0.0.1"
@@ -406,7 +433,7 @@ final class AppModel {
         tasks.append(Task { [weak self] in
             for await state in m.stateUpdates {
                 self?.connection = state
-                self?.append(String(localized: "Status: \(String(describing: state))"))
+                self?.append(String(localized: "Status: \(state)"))
             }
         })
         tasks.append(Task { [weak self] in
@@ -431,6 +458,22 @@ final class AppModel {
         peerActivity = .never
         confirmedValues = [:]; pressedStates = [:]; labels = [:]
     }
+
+    #if DEBUG
+    /// Nur fuer Screenshots: Start mit `-showcase` verbindet die Demo und setzt einige Fader und aktive Tasten.
+    func showcase() async {
+        demoMode = true
+        await connect()
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        let faders = allWidgets.filter { $0.kind == .fader }
+        let levels = [0.82, 0.35, 0.6, 0.1, 0.95, 0.5, 0.72, 0.25, 0.0, 0.45]
+        for (i, w) in faders.enumerated() { faderValues[w.id] = levels[i % levels.count] }
+        for w in allWidgets where w.kind == .button && ["Go", "Blind", "Clear", "3", "Rec"].contains(w.title) && w.target != .none {
+            if w.title == "Go" && w.rect.col > 12 { continue }
+            pressedStates[w.id] = true
+        }
+    }
+    #endif
 
     // MARK: Bedienen (nur im Live Mode)
 
@@ -481,7 +524,7 @@ final class AppModel {
         lastError = nil
         Task { [weak self] in
             do { try await session.perform(action) } catch {
-                self?.lastError = String(localized: "Senden fehlgeschlagen: \(String(describing: error))")
+                self?.lastError = String(localized: "Senden fehlgeschlagen: \(error)")
             }
         }
     }
@@ -499,7 +542,7 @@ final class AppModel {
                 }
             }
         }
-        if !handled, fb != .heartbeat { append(String(localized: "Rückmeldung: \(String(describing: fb))")) }
+        if !handled, fb != .heartbeat { append(String(localized: "Rückmeldung: \(fb)")) }
     }
 
     private func append(_ line: String) {

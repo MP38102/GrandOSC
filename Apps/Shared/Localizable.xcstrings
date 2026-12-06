@@ -482,6 +482,22 @@
         }
       }
     },
+    "Einrichtung am Pult": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einrichtung am Pult"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Console setup"
+          }
+        }
+      }
+    },
     "Empfangsport (optional)": {
       "localizations": {
         "de": {
@@ -878,6 +894,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Height %lld"
+          }
+        }
+      }
+    },
+    "In grandMA3 unter In & Out > OSC eine Zeile anlegen: Enable Input auf Yes, derselbe Port wie oben, Receive Command auf Yes. Als Pult-IP die Adresse des Rechners eintragen, auf dem onPC läuft (nicht 127.0.0.1). Für Rückmeldungen dort zusätzlich Enable Output, Send auf Yes und die IP dieses Geräts als Destination, dazu oben denselben Port als Empfangsport. Am Rechner den UDP-Port in der Firewall freigeben. Auf dem iPad muss unter Einstellungen > Datenschutz > Lokales Netzwerk GrandOSC aktiviert sein.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In grandMA3 unter In & Out > OSC eine Zeile anlegen: Enable Input auf Yes, derselbe Port wie oben, Receive Command auf Yes. Als Pult-IP die Adresse des Rechners eintragen, auf dem onPC läuft (nicht 127.0.0.1). Für Rückmeldungen dort zusätzlich Enable Output, Send auf Yes und die IP dieses Geräts als Destination, dazu oben denselben Port als Empfangsport. Am Rechner den UDP-Port in der Firewall freigeben. Auf dem iPad muss unter Einstellungen > Datenschutz > Lokales Netzwerk GrandOSC aktiviert sein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In grandMA3, create a line under In & Out > OSC: set Enable Input to Yes, use the same port as above, and set Receive Command to Yes. Enter the address of the computer running onPC as the console IP (not 127.0.0.1). For feedback, also set Enable Output and Send to Yes, use the IP of this device as Destination, and enter the same port above as the receive port. Allow the UDP port in the computer firewall. On the iPad, GrandOSC must be enabled under Settings > Privacy > Local Network."
           }
         }
       }
@@ -2594,34 +2626,354 @@
         }
       }
     },
-    "Einrichtung am Pult": {
+    "Suche Pult: Ping gesendet, noch keine Antwort": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einrichtung am Pult"
+            "value": "Suche Pult: Ping gesendet, noch keine Antwort"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Console setup"
+            "value": "Looking for the console: ping sent, no reply yet"
           }
         }
       }
     },
-    "In grandMA3 unter In & Out > OSC eine Zeile anlegen: Enable Input auf Yes, derselbe Port wie oben, Receive Command auf Yes. Als Pult-IP die Adresse des Rechners eintragen, auf dem onPC läuft (nicht 127.0.0.1). Für Rückmeldungen dort zusätzlich Enable Output, Send auf Yes und die IP dieses Geräts als Destination, dazu oben denselben Port als Empfangsport. Am Rechner den UDP-Port in der Firewall freigeben. Auf dem iPad muss unter Einstellungen > Datenschutz > Lokales Netzwerk GrandOSC aktiviert sein.": {
+    "Keine Antwort vom Pult": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In grandMA3 unter In & Out > OSC eine Zeile anlegen: Enable Input auf Yes, derselbe Port wie oben, Receive Command auf Yes. Als Pult-IP die Adresse des Rechners eintragen, auf dem onPC läuft (nicht 127.0.0.1). Für Rückmeldungen dort zusätzlich Enable Output, Send auf Yes und die IP dieses Geräts als Destination, dazu oben denselben Port als Empfangsport. Am Rechner den UDP-Port in der Firewall freigeben. Auf dem iPad muss unter Einstellungen > Datenschutz > Lokales Netzwerk GrandOSC aktiviert sein."
+            "value": "Keine Antwort vom Pult"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In grandMA3, create a line under In & Out > OSC: set Enable Input to Yes, use the same port as above, and set Receive Command to Yes. Enter the address of the computer running onPC as the console IP (not 127.0.0.1). For feedback, also set Enable Output and Send to Yes, use the IP of this device as Destination, and enter the same port above as the receive port. Allow the UDP port in the computer firewall. On the iPad, GrandOSC must be enabled under Settings > Privacy > Local Network."
+            "value": "No reply from the console"
+          }
+        }
+      }
+    },
+    "Suche Pult ...": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche Pult ..."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for the console ..."
+          }
+        }
+      }
+    },
+    "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check IP address and port (Chimp default: 8000), console on the same network, enable OSC input on the Chimp, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
+          }
+        }
+      }
+    },
+    "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check IP address and port (Eos: 3032), console on the same network, enable OSC input (TCP) on the console, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
+          }
+        }
+      }
+    },
+    "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check IP address and port. For grandMA3 onPC this is the IP of the computer (not 127.0.0.1). In In & Out > OSC, create a line with Enable Input and Receive Command set to Yes and the same port. Allow the UDP port in the computer firewall. On iPad and iPhone, allow Local Network access in Settings."
+          }
+        }
+      }
+    },
+    "DEMO": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEMO"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEMO"
+          }
+        }
+      }
+    },
+    "DEMO: sendet nichts ans Pult": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEMO: sendet nichts ans Pult"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEMO: sends nothing to the console"
+          }
+        }
+      }
+    },
+    "Einstellungen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Demo-Modus an: Es wird nichts an ein Pult gesendet. Schalte ihn unten aus, um Dein Pult zu verbinden.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo-Modus an: Es wird nichts an ein Pult gesendet. Schalte ihn unten aus, um Dein Pult zu verbinden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo mode is on: nothing is sent to a console. Turn it off below to connect your console."
+          }
+        }
+      }
+    },
+    "IP-Adresse": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP address"
+          }
+        }
+      }
+    },
+    "Sendeport": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendeport"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send port"
+          }
+        }
+      }
+    },
+    "Empfangsport": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfangsport"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receive port"
+          }
+        }
+      }
+    },
+    "optional": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "optional"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "optional"
+          }
+        }
+      }
+    },
+    "Demo starten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start demo"
+          }
+        }
+      }
+    },
+    "Protokoll: TCP": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protokoll: TCP"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protocol: TCP"
+          }
+        }
+      }
+    },
+    "Protokoll: UDP": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protokoll: UDP"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protocol: UDP"
+          }
+        }
+      }
+    },
+    "Demo-Modus (Mock-Pult, sendet nichts)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo-Modus (Mock-Pult, sendet nichts)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo mode (mock console, sends nothing)"
+          }
+        }
+      }
+    },
+    "Mapping starten (MIDI Learn)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapping starten (MIDI Learn)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start mapping (MIDI Learn)"
+          }
+        }
+      }
+    },
+    "Nach dem Start: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Start: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After starting: tap an element, then press a key or send MIDI. A long press clears the assignment."
+          }
+        }
+      }
+    },
+    "Tap-Tempo, Pan und Tilt, Merkmale, Farbe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap-Tempo, Pan und Tilt, Merkmale, Farbe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap tempo, pan and tilt, features, color"
+          }
+        }
+      }
+    },
+    "Die Sektion gilt nur bei aktiver Kopplung, sonst zeigt dieses Gerät das ganze Pult. Drei Geräte im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sektion gilt nur bei aktiver Kopplung, sonst zeigt dieses Gerät das ganze Pult. Drei Geräte im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The section only applies while paired; otherwise this device shows the whole console. Three devices on the same Wi-Fi together form a grandMA3 full-size. The shared page is synchronized; you still switch the executor page on the console itself."
           }
         }
       }

@@ -51,7 +51,7 @@ xcodegen generate            # creates GrandOSC.xcodeproj from project.yml
 cd Packages/GrandOSCCore && swift test
 ```
 
-Then open `GrandOSC.xcodeproj`, choose the `GrandOSC-iPad`, `GrandOSC-iPhone` or `GrandOSC-macOS` scheme and set your own signing team.
+Then open `GrandOSC.xcodeproj`, choose the `GrandOSC-iOS` (iPad and iPhone) or `GrandOSC-macOS` scheme and set your own signing team.
 
 The shared core is a Swift package (`Packages/GrandOSCCore`): OSC codec, UDP and TCP transport, connection state machine, console adapters and mock consoles. All manufacturer logic lives in the adapters, never in the UI. More in [ARCHITECTURE.md](ARCHITECTURE.md).
 

@@ -26,6 +26,5 @@ Noch zu tun (nur am Mac mit Apple-Konto möglich):
 - [ ] `xcodegen generate`, Signing-Team setzen, auf echtem iPad testen (Local-Network-Dialog).
 - [ ] Katalog in Xcode öffnen: ungenutzte oder neue Schlüssel prüfen, Warnungen zur Quellsprache (Katalog `de`, Projekt `en`) bewerten.
 - [ ] Screenshots für den App Store neu aufnehmen (nach dem Look-Umbau), je Sprache.
-- [ ] Entscheidung: ein universelles iOS-Ziel statt GrandOSC-iPad und GrandOSC-iPhone (sonst zwei App-Store-Einträge mit zwei Bundle-IDs).
 - [ ] Echte Bundle-IDs, App-Store-Connect-Eintrag, Altersfreigabe, Archivieren und TestFlight.
 - [ ] Hardwaretest grandMA3 onPC und Eos, danach Hinweis "frühe Version" im Text anpassen.

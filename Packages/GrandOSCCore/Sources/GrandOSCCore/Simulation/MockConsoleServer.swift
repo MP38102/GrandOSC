@@ -36,6 +36,7 @@ public enum MockResponders {
     public static func chimp() -> MockResponder {
         { message in
             let a = message.address
+            if a == "/ping" { return [OSCMessage("/ping")] }   // SIMULATION: Annahme, das Pult antwortet auf Ping
             let pressed: Bool = {
                 switch message.arguments.first {
                 case .float(let f)?: return f != 0
