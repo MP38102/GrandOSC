@@ -1,0 +1,552 @@
+import SwiftUI
+import GrandOSCCore
+
+@MainActor
+@Observable
+final class AppModel {
+    // MARK: Einstellungen (werden gespeichert)
+    var choice: AdapterChoice {
+        didSet {
+            guard choice != oldValue else { return }
+            defaults.set(choice.rawValue, forKey: "choice")
+            portText = String(choice.defaultPort)
+            listenPortText = choice.defaultListenPort.map(String.init) ?? ""
+            reloadLayout()
+        }
+    }
+    var host: String { didSet { defaults.set(host, forKey: "host") } }
+    var portText: String
+    var listenPortText: String
+    var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demoMode2") } }
+
+    // MARK: Layout
+    private(set) var layout: ConsoleLayout
+    var selectedPageID: UUID
+    var selectedWidgetID: UUID? {
+        didSet { if selectedWidgetID == nil { inspectorOpen = false } }
+    }
+    /// Nur Compact: der Inspektor ist ein Sheet und wird getrennt von der Auswahl geoeffnet,
+    /// damit der Groessen-Griff am gewaehlten Widget erreichbar bleibt.
+    var inspectorOpen = false
+    var editMode = false {
+        didSet { if !editMode { selectedWidgetID = nil } }
+    }
+    private(set) var compact = false
+    /// Alle Panels in einer Pultansicht (nur Regular-Breite, nur feste Oberflaeche).
+    var showAllPanels = true
+    /// Mac: komplettes Pult in einem Fenster, Executors links und Programmer rechts (Ansicht "Getrennt" schaltet es aus).
+    var showsFullConsole: Bool {
+        #if os(macOS)
+        showAllPanels && !compact && !layoutEditorEnabled && activeSection == nil && (layout.pages.map(\.name) == ["Executors", "Programmer"] || layout.pages.map(\.name) == ["Pult"])
+        #else
+        false
+        #endif
+    }
+    var showsCombined: Bool { showAllPanels && !compact && !layoutEditorEnabled && layout.pages.count == 3 }
+    /// Layout-Editor ist ausgeblendet, solange dieser Schalter aus ist. Dann gilt die feste Pult-Oberflaeche.
+    var layoutEditorEnabled: Bool {
+        didSet {
+            defaults.set(layoutEditorEnabled, forKey: "layoutEditor")
+            if !layoutEditorEnabled { editMode = false }
+            reloadLayout()
+        }
+    }
+
+    // MARK: Pult ueber mehrere Geraete
+    let link = PultLink()
+    /// Sektion dieses Geraets beim grandMA3 full-size. Ohne Auswahl zeigt das Geraet das ganze Pult.
+    var section: PultSection? {
+        didSet { defaults.set(section?.rawValue, forKey: "section") }
+    }
+    /// Sektionen gibt es nur fuer die zweiseitige MA3-Oberflaeche (Executors, Programmer).
+    var activeSection: PultSection? {
+        guard let section, layout.pages.map(\.name) == ["Executors", "Programmer"] else { return nil }
+        return section
+    }
+
+    // MARK: Mapping (MIDI und Tastatur, MIDI Learn)
+    /// Mapping-Modus: Tippen waehlt ein Element zum Belegen, die naechste MIDI-Nachricht oder Taste wird zugewiesen.
+    var mappingMode = false { didSet { if !mappingMode { learnTarget = nil } } }
+    private(set) var learnTarget: UUID?
+    private(set) var midiBindings: [UUID: MIDIKey] = [:]
+    private(set) var keyBindings: [UUID: String] = [:]
+    private(set) var midiRunning = false
+    private(set) var midiInfo = "MIDI aus"
+    private var midi: MIDIManager?
+    private var midiTask: Task<Void, Never>?
+
+    var allWidgets: [PanelWidget] { layout.pages.flatMap(\.widgets) }
+
+    func selectLearn(_ w: PanelWidget) {
+        guard mappingMode, w.target != .none, w.kind != .label else { return }
+        learnTarget = learnTarget == w.id ? nil : w.id
+    }
+
+    func clearBinding(_ id: UUID) { midiBindings[id] = nil; keyBindings[id] = nil; saveMapping() }
+
+    func bindingText(_ id: UUID) -> String? {
+        if let k = midiBindings[id] { return k.displayText }
+        if let c = keyBindings[id] { return "Taste " + c.uppercased() }
+        return nil
+    }
+
+    func startMIDI() {
+        guard midi == nil else { return }
+        let m = MIDIManager(name: "GrandOSC")
+        do { try m.start() } catch { midiInfo = "MIDI nicht verfuegbar: \(error)"; return }
+        midi = m; midiRunning = true
+        let n = m.sourceNames.count
+        midiInfo = n == 0 ? "MIDI aktiv, kein Eingang gefunden" : "MIDI aktiv, \(n) Eingang/Eingaenge"
+        midiTask = Task { [weak self] in for await msg in m.incoming { self?.handleMIDI(msg) } }
+    }
+
+    func stopMIDI() {
+        midiTask?.cancel(); midiTask = nil; midi?.stop(); midi = nil
+        midiRunning = false; midiInfo = "MIDI aus"
+    }
+
+    private func handleMIDI(_ msg: MIDIMessage) {
+        if let id = learnTarget {
+            midiBindings[id] = msg.key; keyBindings[id] = nil; learnTarget = nil; saveMapping()
+            return
+        }
+        guard !mappingMode else { return }
+        for w in allWidgets {
+            let binding = midiBindings[w.id].map(MIDIBinding.init(key:)) ?? w.midi
+            guard let ev = binding?.event(for: msg, kind: w.kind, target: w.target) else { continue }
+            switch ev {
+            case .setValue(let v): setValue(w, v)
+            case .press(let d): press(w, down: d)
+            case .toggle: tapToggle(w)
+            case .turn(let d): turn(w, delta: d)
+            }
+        }
+    }
+
+    /// Tastatur: im Lernmodus zuweisen, sonst Tasten und Schalter bedienen. Gibt true zurueck, wenn verbraucht.
+    func handleKey(_ chars: String, down: Bool) -> Bool {
+        guard let c = chars.lowercased().first.map(String.init), c.unicodeScalars.allSatisfy({ !$0.properties.isWhitespace || $0 == " " }) else { return false }
+        if let id = learnTarget {
+            guard down else { return true }
+            keyBindings[id] = c; midiBindings[id] = nil; learnTarget = nil; saveMapping()
+            return true
+        }
+        guard !mappingMode, !editMode, let w = allWidgets.first(where: { keyBindings[$0.id] == c }) else { return false }
+        switch w.kind {
+        case .button: press(w, down: down)
+        case .toggle: if down { tapToggle(w) }
+        default: return false
+        }
+        return true
+    }
+
+    private func saveMapping() {
+        let m = Dictionary(uniqueKeysWithValues: midiBindings.map { ($0.key.uuidString, $0.value) })
+        let k = Dictionary(uniqueKeysWithValues: keyBindings.map { ($0.key.uuidString, $0.value) })
+        if let d = try? JSONEncoder().encode(m) { defaults.set(d, forKey: "midiMap") }
+        defaults.set(k, forKey: "keyMap")
+    }
+
+    private func loadMapping() {
+        if let d = defaults.data(forKey: "midiMap"), let m = try? JSONDecoder().decode([String: MIDIKey].self, from: d) {
+            midiBindings = Dictionary(uniqueKeysWithValues: m.compactMap { k, v in UUID(uuidString: k).map { ($0, v) } })
+        }
+        if let k = defaults.dictionary(forKey: "keyMap") as? [String: String] {
+            keyBindings = Dictionary(uniqueKeysWithValues: k.compactMap { k, v in UUID(uuidString: k).map { ($0, v) } })
+        }
+    }
+
+    // MARK: Werkzeuge (Programmer-Hilfen, nur wo das Pult sie per dokumentiertem Pfad annimmt)
+    /// Chimp nimmt Encoder-Drehungen und Tasten des Programmers per OSC an, MA3 und Eos haben dafuer keine geprueften Befehle.
+    var toolsSupported: Bool { choice == .chimp }
+
+    func toolTurn(encoder: Int, delta: Int) {
+        guard toolsSupported, delta != 0, let a = WidgetTarget.encoderTurn(index: encoder).action(turn: delta) else { return }
+        send(a)
+    }
+
+    func toolKey(_ path: String) {
+        guard toolsSupported else { return }
+        let t = WidgetTarget.namedKey(path)
+        if let d = t.action(pressed: true), let u = t.action(pressed: false) { send(d); send(u) }
+    }
+
+    // MARK: Live-Zustand
+    private(set) var faderValues: [UUID: Double] = [:]
+    private(set) var confirmedValues: [UUID: Double] = [:]
+    private(set) var pressedStates: [UUID: Bool] = [:]
+    private(set) var toggleStates: [UUID: Bool] = [:]
+    private(set) var labels: [UUID: String] = [:]
+    private(set) var lastTurn: [UUID: Int] = [:]
+
+    private(set) var connection: ConnectionState = .disconnected
+    private(set) var peerActivity: PeerActivity = .never
+    private(set) var lastError: String?
+    private(set) var log: [String] = []
+
+    private let defaults = UserDefaults.standard
+    private let store = LayoutStore(directory: LayoutStore.defaultDirectory())
+    private var session: ConsoleSession?
+    private var manager: ConnectionManager?
+    private var mock: MockConsoleServer?
+    private var tasks: [Task<Void, Never>] = []
+    private var lastSent: [UUID: Int] = [:]
+
+    init() {
+        let d = UserDefaults.standard
+        let c = AdapterChoice(rawValue: d.string(forKey: "choice") ?? "") ?? .grandma3
+        choice = c
+        host = d.string(forKey: "host") ?? "192.168.0.10"
+        portText = String(c.defaultPort)
+        listenPortText = c.defaultListenPort.map(String.init) ?? ""
+        demoMode = d.object(forKey: "demoMode2") as? Bool ?? AppDefaults.demoMode
+        layoutEditorEnabled = d.bool(forKey: "layoutEditor")
+        section = (d.string(forKey: "section")).flatMap(PultSection.init(rawValue:))
+        let l = ConsoleLayout.surface(adapterID: c.rawValue, compact: false)
+        layout = l
+        selectedPageID = l.pages[0].id
+        loadMapping()
+        reloadLayout()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-showcase") { Task { await self.showcase() } }
+        #endif
+    }
+
+    // MARK: Sicherungen und Diagnose
+    var backups: [LayoutStore.Backup] { store.backups(adapterID: choice.rawValue, compact: compact) }
+
+    /// Spielt eine Sicherung zurueck. Gilt nur mit aktivem Layout-Editor, die feste Oberflaeche hat nichts zu sichern.
+    func restore(_ b: LayoutStore.Backup) {
+        guard layoutEditorEnabled, let l = store.loadBackup(b) else { lastError = "Sicherung nicht lesbar"; return }
+        layout = l
+        if !l.pages.contains(where: { $0.id == selectedPageID }) { selectedPageID = l.pages[0].id }
+        selectedWidgetID = nil
+        commit()
+    }
+
+    /// Pruefliste fuer die Verbindung: nennt, was vorliegt, und was als Naechstes zu pruefen ist. Keine Annahme ueber das Pult.
+    var diagnosis: [(ok: Bool?, text: String)] {
+        var r: [(Bool?, String)] = []
+        if demoMode { return [(nil, "Simulation: es laeuft ein Mock-Pult in der App, kein echtes Geraet")] }
+        let h = host.trimmingCharacters(in: .whitespaces)
+        r.append((!h.isEmpty, h.isEmpty ? "Host fehlt" : "Host: \(h)"))
+        let port = UInt16(portText)
+        r.append((port != nil && port != 0, port == nil || port == 0 ? "Port fehlt oder ist ungueltig" : "Port: \(portText)"))
+        switch connection {
+        case .disconnected: r.append((nil, "Nicht verbunden"))
+        case .connecting(let n): r.append((nil, "Verbinde, Versuch \(n). Gleiches Netz? Firewall am Pult oder Rechner?"))
+        case .searching: r.append((nil, "Suche Pult: Ping gesendet, noch keine Antwort"))
+        case .noReply:
+            r.append((false, "Keine Antwort vom Pult"))
+            r.append((nil, Self.noReplyHint(for: choice)))
+        case .lost: r.append((false, "Verbindung verloren. Am Pult pruefen: OSC-Eingang aktiv, Port gleich, Geraet im selben WLAN"))
+        case .connected:
+            r.append((true, "Transport steht"))
+            switch peerActivity {
+            case .never: r.append((nil, "Noch keine Antwort vom Pult. UDP meldet keinen Fehler, wenn nichts ankommt. Einen Fader bewegen und am Pult nachsehen"))
+            case .recent: r.append((true, "Pult sendet"))
+            case .stale: r.append((false, "Lange nichts vom Pult empfangen"))
+            }
+        }
+        if let e = lastError { r.append((false, e)) }
+        return r
+    }
+
+    // MARK: Layout laden und speichern
+
+    func setCompact(_ value: Bool) {
+        guard value != compact else { return }
+        compact = value
+        reloadLayout()
+    }
+
+    private func reloadLayout() {
+        let l = (layoutEditorEnabled ? store.load(adapterID: choice.rawValue, compact: compact) : nil)
+            ?? (layoutEditorEnabled ? .starter(adapterID: choice.rawValue, compact: compact)
+                                    : .surface(adapterID: choice.rawValue, compact: compact))
+        layout = l
+        if !l.pages.contains(where: { $0.id == selectedPageID }) { selectedPageID = l.pages[0].id }
+        selectedWidgetID = nil
+        resetLiveState()
+    }
+
+    private func commit() {
+        guard layoutEditorEnabled else { return }
+        do { try store.save(layout, compact: compact) } catch { lastError = "Layout nicht gespeichert: \(error.localizedDescription)" }
+    }
+
+    var currentPage: LayoutPage {
+        layout.pages.first { $0.id == selectedPageID } ?? layout.pages[0]
+    }
+
+    var selectedWidget: PanelWidget? { selectedWidgetID.flatMap { layout.widget($0) } }
+
+    func resetLayoutToStarter() {
+        guard editMode else { return }
+        layout = .starter(adapterID: choice.rawValue, compact: compact)
+        selectedPageID = layout.pages[0].id
+        selectedWidgetID = nil
+        resetLiveState()
+        commit()
+    }
+
+    private func resetLiveState() {
+        faderValues = [:]; confirmedValues = [:]; pressedStates = [:]
+        toggleStates = [:]; labels = [:]; lastTurn = [:]; lastSent = [:]
+    }
+
+    // MARK: Layout bearbeiten (nur im Edit Mode)
+
+    func addWidget(_ kind: WidgetKind) {
+        guard editMode else { return }
+        if let w = layout.addWidget(kind: kind, toPage: selectedPageID) {
+            selectedWidgetID = w.id
+            commit()
+        } else {
+            lastError = "Kein Platz mehr auf dieser Seite"
+        }
+    }
+
+    func moveWidget(_ id: UUID, col: Int, row: Int) {
+        guard editMode, layout.move(id, toCol: col, row: row) else { return }
+        commit()
+    }
+
+    func resizeWidget(_ id: UUID, cols: Int, rows: Int) {
+        guard editMode, layout.resize(id, cols: cols, rows: rows) else { return }
+        commit()
+    }
+
+    func updateWidget(_ id: UUID, _ change: (inout PanelWidget) -> Void) {
+        guard editMode else { return }
+        layout.update(id, change)
+        commit()
+    }
+
+    func removeWidget(_ id: UUID) {
+        guard editMode else { return }
+        layout.removeWidget(id)
+        if selectedWidgetID == id { selectedWidgetID = nil }
+        commit()
+    }
+
+    func addPage() {
+        guard editMode else { return }
+        let p = layout.addPage(named: "Seite \(layout.pages.count + 1)")
+        selectedPageID = p.id
+        commit()
+    }
+
+    func renamePage(_ id: UUID, to name: String) {
+        guard editMode, !name.isEmpty else { return }
+        layout.renamePage(id, to: name)
+        commit()
+    }
+
+    func removePage(_ id: UUID) {
+        guard editMode, layout.removePage(id) else { return }
+        if selectedPageID == id { selectedPageID = layout.pages[0].id }
+        selectedWidgetID = nil
+        commit()
+    }
+
+    // MARK: Verbindung
+
+    var isActive: Bool { connection != .disconnected }
+    /// Erst wahr, wenn das Pult wirklich geantwortet hat (bei Adaptern mit Ping), sonst sobald der Transport steht.
+    var isConnected: Bool { connection == .connected }
+    /// Zustand fuer die UI: Pult wird gesucht (Ping gesendet, noch keine Antwort).
+    var isSearching: Bool { connection == .searching }
+    /// Zustand fuer die UI: Timeout ohne Antwort, es wird weiter gepingt.
+    var hasNoReply: Bool { connection == .noReply }
+    /// Hilfreicher Hinweistext, nur bei "Keine Antwort vom Pult", sonst nil.
+    var statusHint: String? { hasNoReply ? Self.noReplyHint(for: choice) : nil }
+
+    static func noReplyHint(for choice: AdapterChoice) -> String {
+        switch choice {
+        case .chimp:
+            "IP-Adresse und Port pruefen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall pruefen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+        case .eos:
+            "IP-Adresse und Port pruefen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall pruefen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+        case .grandma3:
+            "IP-Adresse und Port pruefen, Pult im selben Netz, OSC-Eingang am Pult aktivieren, Firewall pruefen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+        }
+    }
+
+    var statusText: String {
+        switch connection {
+        case .disconnected: return "Getrennt"
+        case .connecting(let n): return n > 1 ? "Verbinde (Versuch \(n))" : "Verbinde"
+        case .searching: return "Suche Pult ..."
+        case .noReply: return "Keine Antwort vom Pult"
+        case .lost(let s, _): return "Verbindung verloren, neuer Versuch in \(String(format: "%.0f", s)) s"
+        case .connected:
+            let base = demoMode ? "Mock-Pult verbunden" : "\(choice.title) verbunden"
+            switch choice.makeAdapter(demo: demoMode).liveness {
+            case .lastReceived:
+                switch peerActivity {
+                case .never: return base + ", noch nichts empfangen"
+                case .recent: return base + ", Pult sendet"
+                case .stale: return base + ", lange nichts empfangen"
+                }
+            case .ping: return base + ", Ping ok"
+            default: return base
+            }
+        }
+    }
+
+    var statusColor: Color {
+        switch connection {
+        case .disconnected: Theme.textMuted
+        case .connecting, .searching: Theme.warning
+        case .noReply, .lost: Theme.error
+        case .connected: peerActivity == .stale ? Theme.warning : Theme.ok
+        }
+    }
+
+    func connect() async {
+        guard session == nil else { return }
+        lastError = nil
+        let adapter = choice.makeAdapter(demo: demoMode)
+        var targetHost = host
+        var targetPort = UInt16(portText) ?? 0
+        var spec = adapter.defaultTransport
+        if demoMode {
+            let server = choice.makeMock()
+            do { targetPort = try await server.start() } catch {
+                lastError = "Mock-Pult startet nicht: \(error)"
+                return
+            }
+            targetHost = "127.0.0.1"
+            mock = server
+            if case .udp = spec { spec = .udp(listenPort: nil) }   // Mock antwortet an den Absenderport
+        } else {
+            guard targetPort != 0, !targetHost.isEmpty else { lastError = "Host und Port angeben"; return }
+            if case .udp = spec { spec = .udp(listenPort: UInt16(listenPortText)) }
+        }
+        let h = targetHost, p = targetPort, sp = spec
+        let m = ConnectionManager(adapter: adapter) { sp.makeTransport(host: h, port: p) }
+        let s = ConsoleSession(adapter: adapter, connection: m)
+        manager = m
+        session = s
+
+        tasks.append(Task { [weak self] in
+            for await state in m.stateUpdates {
+                self?.connection = state
+                self?.append("Status: \(state)")
+            }
+        })
+        tasks.append(Task { [weak self] in
+            for await fb in s.feedback { self?.apply(fb) }
+        })
+        tasks.append(Task { [weak self] in
+            while !Task.isCancelled {
+                if let a = await self?.manager?.peerActivity() { self?.peerActivity = a }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        })
+        await s.start()
+    }
+
+    func disconnect() async {
+        await session?.stop()
+        await mock?.stop()
+        tasks.forEach { $0.cancel() }
+        tasks.removeAll()
+        session = nil; manager = nil; mock = nil
+        connection = .disconnected
+        peerActivity = .never
+        confirmedValues = [:]; pressedStates = [:]; labels = [:]
+    }
+
+    #if DEBUG
+    /// Nur fuer Screenshots: Start mit `-showcase` verbindet die Demo und setzt einige Fader und aktive Tasten.
+    func showcase() async {
+        demoMode = true
+        await connect()
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        let faders = allWidgets.filter { $0.kind == .fader }
+        let levels = [0.82, 0.35, 0.6, 0.1, 0.95, 0.5, 0.72, 0.25, 0.0, 0.45]
+        for (i, w) in faders.enumerated() { faderValues[w.id] = levels[i % levels.count] }
+        for w in allWidgets where w.kind == .button && ["Go", "Blind", "Clear", "3", "Rec"].contains(w.title) && w.target != .none {
+            if w.title == "Go" && w.rect.col > 12 { continue }
+            pressedStates[w.id] = true
+        }
+    }
+    #endif
+
+    // MARK: Bedienen (nur im Live Mode)
+
+    func setValue(_ w: PanelWidget, _ value: Double) {
+        guard !editMode else { return }
+        let v = min(max(value, 0), 1)
+        faderValues[w.id] = v
+        let step = Int((v * 1000).rounded())
+        guard step != lastSent[w.id] else { return }
+        lastSent[w.id] = step
+        if let a = w.target.action(forValue: v) { send(a) }
+    }
+
+    func press(_ w: PanelWidget, down: Bool) {
+        guard !editMode else { return }
+        if let a = w.target.action(pressed: down) { send(a) }
+        else if down, let a = w.target.action(command: true) { send(a) }
+    }
+
+    /// Langer Druck: Alternativziel (etwa Pause neben Go) kurz druecken und loslassen.
+    func pressAlt(_ w: PanelWidget) {
+        guard !editMode, let t = w.altTarget, let d = t.action(pressed: true), let u = t.action(pressed: false) else { return }
+        send(d); send(u)
+    }
+
+    func tapToggle(_ w: PanelWidget) {
+        guard !editMode else { return }
+        let on = !(toggleStates[w.id] ?? false)
+        toggleStates[w.id] = on
+        if case .command(let on_) = w.target {
+            send(.command(on ? on_ : (w.offCommand ?? on_)))
+        } else if let down = w.target.action(pressed: true), let up = w.target.action(pressed: false) {
+            send(down); send(up)
+        }
+    }
+
+    func turn(_ w: PanelWidget, delta: Int) {
+        guard !editMode, delta != 0 else { return }
+        lastTurn[w.id] = delta
+        if let a = w.target.action(turn: delta) { send(a) }
+    }
+
+    private func send(_ action: ConsoleAction) {
+        guard let session, isConnected else {
+            lastError = "Nicht verbunden"
+            return
+        }
+        lastError = nil
+        Task { [weak self] in
+            do { try await session.perform(action) } catch {
+                self?.lastError = "Senden fehlgeschlagen: \(error)"
+            }
+        }
+    }
+
+    private func apply(_ fb: ConsoleFeedback) {
+        var handled = false
+        for page in layout.pages {
+            for w in page.widgets {
+                guard let u = w.target.update(for: fb) else { continue }
+                handled = true
+                switch u {
+                case .value(let v): confirmedValues[w.id] = v
+                case .pressed(let p): pressedStates[w.id] = p
+                case .label(let t): labels[w.id] = t
+                }
+            }
+        }
+        if !handled, fb != .heartbeat { append("Rueckmeldung: \(fb)") }
+    }
+
+    private func append(_ line: String) {
+        log.append(line)
+        if log.count > 80 { log.removeFirst(log.count - 80) }
+    }
+}

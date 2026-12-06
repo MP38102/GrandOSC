@@ -1,0 +1,145 @@
+import Foundation
+
+/// Bindung eines Playback-Objekts (Feedback-Adresse) an ein Element der Oberflaeche.
+public enum MA3Binding: Codable, Equatable, Sendable {
+    case fader(page: Int, number: Int)
+    case key(page: Int, number: Int)
+}
+
+/// Alles Pult- und Versionsabhaengige. Nichts davon ist fest im Adapter kodiert.
+/// Defaults stammen aus docs/PROTOCOLS.md (Herstellerdoku), nicht gegen ein Pult geprueft.
+public struct GrandMA3Profile: Codable, Equatable, Sendable {
+    /// OSC-Prefix aus der Pult-Zeile, ohne Schraegstriche (z. B. "gma3"). Leer = keiner.
+    public var prefix: String
+    public var pageName: String
+    public var faderName: String
+    public var keyName: String
+    /// FaderRange der OSCData-Zeile, Standard 100 (0 bis 100).
+    public var faderRange: Int
+    /// Anfaenge der Playback-Objektadressen fuer Feedback. Versionsabhaengig.
+    public var feedbackObjectBases: [String]
+    /// Feedback-Adresse -> Element der Oberflaeche.
+    public var bindings: [String: MA3Binding]
+
+    public init(prefix: String = "",
+                pageName: String = "Page",
+                faderName: String = "Fader",
+                keyName: String = "Key",
+                faderRange: Int = 100,
+                feedbackObjectBases: [String] = ["/13.13.1.6", "/13.12"],
+                bindings: [String: MA3Binding] = [:]) {
+        self.prefix = prefix.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        self.pageName = pageName
+        self.faderName = faderName
+        self.keyName = keyName
+        self.faderRange = max(faderRange, 1)
+        self.feedbackObjectBases = feedbackObjectBases
+        self.bindings = bindings
+    }
+
+    public static let `default` = GrandMA3Profile()
+
+    /// SIMULATION: Bindungen, die das Mock-Pult fuer die Demo nutzt. Kein Hinweis auf ein echtes Pult.
+    public static let simulationDemo = GrandMA3Profile(bindings: [
+        "/13.13.1.6.1": .fader(page: 1, number: 201),
+        "/13.13.1.6.2": .key(page: 1, number: 101),
+    ])
+}
+
+/// grandMA3 ueber OSC (docs/PROTOCOLS.md, Herstellerdoku, nicht gegen ein Pult geprueft).
+///
+/// Eingang: `/cmd` String, `/Page{p}/Fader{n}` Int 0...FaderRange, `/Page{p}/Key{n}` Int 0 oder groesser 0.
+/// Feedback: `/13.13.1.6.X` mit Typen `sis`, `sif`, `sii` (Playback-Objekte). Es gibt kein Echo der Eingangsadressen.
+/// Es werden keine Bundles gesendet. Keine Ping-Funktion, daher nur "Zuletzt empfangen" als Heuristik.
+public struct GrandMA3Adapter: ConsoleAdapter {
+    public let id = "grandma3"
+    public let displayName = "grandMA3 (OSC)"
+    public let capabilities: ConsoleCapabilities = [.commandLine, .faders, .keys, .feedback]
+    public let defaultTransport: TransportSpec = .udp(listenPort: nil)
+    public let liveness: LivenessPolicy = .lastReceived(staleAfter: 10)
+    public var profile: GrandMA3Profile
+
+    public init(profile: GrandMA3Profile = .default) {
+        self.profile = profile
+    }
+
+    private var root: String { profile.prefix.isEmpty ? "" : "/" + profile.prefix }
+
+    public func messages(for action: ConsoleAction) throws -> [OSCMessage] {
+        try checkSupport(action)
+        switch action {
+        case .command(let text):
+            guard !text.isEmpty else { throw AdapterError.invalidArgument("Leerer Befehl") }
+            return [OSCMessage(root + "/cmd", [.string(text)])]
+        case .fader(let page, let number, let value):
+            try validate(page: page, number: number)
+            let v = Int32((min(max(value, 0), 1) * Double(profile.faderRange)).rounded())
+            return [OSCMessage("\(root)/\(profile.pageName)\(page)/\(profile.faderName)\(number)", [.int(v)])]
+        case .key(let page, let number, let pressed):
+            try validate(page: page, number: number)
+            return [OSCMessage("\(root)/\(profile.pageName)\(page)/\(profile.keyName)\(number)", [.int(pressed ? 1 : 0)])]
+        case .namedKey, .namedFader, .encoder:
+            throw AdapterError.unsupported
+        }
+    }
+
+    /// Umkehrung von `messages(for:)`. Wird vom Mock-Pult genutzt, um Eingaenge zu verstehen.
+    func parseInput(_ message: OSCMessage) -> ConsoleAction? {
+        var address = message.address
+        if !root.isEmpty, address.hasPrefix(root + "/") { address.removeFirst(root.count) }
+        if address == "/cmd", case .string(let s)? = message.arguments.first { return .command(s) }
+        let parts = address.split(separator: "/").map(String.init)
+        guard parts.count == 2, parts[0].hasPrefix(profile.pageName),
+              let page = Int(parts[0].dropFirst(profile.pageName.count)),
+              case .int(let v)? = message.arguments.first else { return nil }
+        if parts[1].hasPrefix(profile.faderName), let n = Int(parts[1].dropFirst(profile.faderName.count)) {
+            return .fader(page: page, number: n, value: min(max(Double(v) / Double(profile.faderRange), 0), 1))
+        }
+        if parts[1].hasPrefix(profile.keyName), let n = Int(parts[1].dropFirst(profile.keyName.count)) {
+            return .key(page: page, number: n, pressed: v != 0)
+        }
+        return nil
+    }
+
+    public func feedback(from message: OSCMessage) -> ConsoleFeedback {
+        var address = message.address
+        if !root.isEmpty, address.hasPrefix(root + "/") { address.removeFirst(root.count) }
+        guard profile.feedbackObjectBases.contains(where: { address.hasPrefix($0 + ".") }) else {
+            return .unrecognized(message)
+        }
+        let args = message.arguments
+        guard case .string(let function)? = args.first, args.count >= 2, case .int(let second) = args[1] else {
+            return .unrecognized(message)
+        }
+        let binding = profile.bindings[address]
+        switch args.count {
+        case 2:
+            return state(address, function, second != 0, "", binding)
+        case 3:
+            switch args[2] {
+            case .string(let label):
+                return state(address, function, second != 0, label, binding)
+            case .float(let f):
+                let v = min(max(Double(f) / 100, 0), 1)
+                if case .fader(let p, let n)? = binding { return .fader(page: p, number: n, value: v) }
+                return .playbackFader(object: address, function: function, handle: Int(second), value: v)
+            case .int(let delta):
+                return .encoderDelta(object: address, function: function, handle: Int(second), delta: Int(delta))
+            default:
+                return .unrecognized(message)
+            }
+        default:
+            return .unrecognized(message)
+        }
+    }
+
+    private func state(_ object: String, _ function: String, _ active: Bool, _ label: String,
+                       _ binding: MA3Binding?) -> ConsoleFeedback {
+        if case .key(let p, let n)? = binding { return .key(page: p, number: n, pressed: active) }
+        return .playbackState(object: object, function: function, active: active, label: label)
+    }
+
+    private func validate(page: Int, number: Int) throws {
+        guard page >= 1, number >= 1 else { throw AdapterError.invalidArgument("Seite und Nummer muessen >= 1 sein") }
+    }
+}

@@ -16,3 +16,22 @@ import Foundation
 @Test func rejectsGarbage() {
     #expect(throws: OSCError.self) { try OSCCodec.decode(Data([1,2,3])) }
 }
+
+@Test func rejectsTruncatedPackets() {
+    // Adresse ohne Terminator, abgeschnittene Argumente, Typ-Tag ohne Daten
+    let bad: [[UInt8]] = [
+        [0x2f, 0x61, 0x61, 0x61],
+        [0x2f, 0x61, 0, 0, 0x2c, 0x69, 0, 0],
+        [0x2f, 0x61, 0, 0, 0x2c, 0x69, 0, 0, 0, 0],
+        [0x2f, 0x61, 0, 0, 0x2c, 0x78, 0, 0],
+        [],
+    ]
+    for b in bad {
+        #expect(throws: OSCError.self) { try OSCCodec.decode(Data(b)) }
+    }
+}
+
+@Test func addressOnlyMessageDecodes() throws {
+    let m = try OSCCodec.decode(Data([0x2f, 0x61, 0, 0]))
+    #expect(m == OSCMessage("/a"))
+}

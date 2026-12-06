@@ -82,7 +82,7 @@ public enum OSCCodec {
     }
 
     private static func readString(_ b: [UInt8], _ i: inout Int) throws -> String {
-        guard let end = b[i...].firstIndex(of: 0) else { throw OSCError.malformed }
+        guard i < b.count, let end = b[i...].firstIndex(of: 0) else { throw OSCError.malformed }
         guard let s = String(bytes: b[i..<end], encoding: .utf8) else { throw OSCError.malformed }
         i = (end + 4) & ~3
         guard i <= b.count else { throw OSCError.malformed }
