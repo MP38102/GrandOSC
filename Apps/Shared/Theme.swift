@@ -33,13 +33,13 @@ enum Theme {
         Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
     /// Tastenkappe: Verlauf von oben nach unten.
-    static let keyFaceTop = hex(0x3C3E43)
-    static let keyFaceBottom = hex(0x2B2C30)
+    static let keyFaceTop = hex(0x303135)
+    static let keyFaceBottom = hex(0x242528)
     static let keyEdgeLight = Color.white.opacity(0.22)
     static let keyEdgeDark = Color.black.opacity(0.6)
     /// Leuchtende Unterkante aktiver Tasten (lila/pink).
-    static let keyGlow = hex(0xC25BFF)
-    static let keyGlowPink = hex(0xFF4FA8)
+    static let keyGlow = hex(0x8A6CF0)
+    static let keyGlowPink = hex(0xA68BFF)
     /// Grosse Encoder: rot, blau, lila, tuerkis.
     static let encoderColors: [Color] = [hex(0xFF3B4E), hex(0x3B7BFF), hex(0xA45CFF), hex(0x2FD3C8)]
     /// Fader-Streifen je Executor: gelb, gruen, orange, blau, rot, lila.

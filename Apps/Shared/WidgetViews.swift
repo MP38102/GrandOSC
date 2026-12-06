@@ -124,10 +124,6 @@ struct FaderWidget: View {
                         .position(x: cx, y: (travel + cap) / 2)
                     // Leuchtlinie im Schlitz: durchgehend bei belegtem Executor, kraeftiger unterhalb der Kappe
                     if lit {
-                        Capsule().fill(color.opacity(0.55))
-                            .frame(width: 4, height: max(0, travel + cap - 10))
-                            .shadow(color: color.opacity(0.6), radius: 5)
-                            .position(x: cx, y: (travel + cap) / 2)
                         if live {
                             Capsule().fill(color)
                                 .frame(width: 4, height: max(0, CGFloat(value) * travel + cap / 2 - 4))
@@ -190,22 +186,22 @@ struct ButtonWidget: View {
                     // Aktiv: leuchtende lila/pinke Unterkante mit Schein nach unten
                     Capsule()
                         .fill(LinearGradient(colors: [Theme.keyGlowPink, Theme.keyGlow], startPoint: .leading, endPoint: .trailing))
-                        .frame(height: 3).padding(.horizontal, 6).padding(.bottom, 1)
+                        .frame(height: 2.5).padding(.horizontal, 3).padding(.bottom, 1)
                         .shadow(color: Theme.keyGlow.opacity(0.9), radius: 5, y: 2)
                         .opacity(lit ? 1 : 0)
                 }
                 .overlay(shape.fill(Color.white.opacity(down ? 0.08 : 0)))
-                .shadow(color: .black.opacity(0.7), radius: 2, y: down ? 0.5 : 2.5)
+                .shadow(color: .black.opacity(0.55), radius: 2, y: down ? 0.5 : 2)
             Text(widget.title)
-                .font(.system(size: 11, weight: lit ? .heavy : .bold))
-                .foregroundStyle(.white)
+                .font(.system(size: 12, weight: lit ? .bold : .semibold))
+                .foregroundStyle(.white.opacity(lit ? 1 : 0.9))
                 .multilineTextAlignment(.center)
                 .lineLimit(widget.title.contains(" ") ? 2 : 1)
                 .minimumScaleFactor(widget.title.contains(" ") ? 0.6 : 0.5)
                 .allowsTightening(true)
                 .padding(.horizontal, 2).padding(.bottom, lit ? 2 : 0)
         }
-        .padding(2)
+        .padding(1)
         .scaleEffect(down && !reduceMotion ? 0.97 : 1)
         .transaction { $0.animation = nil }
         .contentShape(Rectangle())
@@ -314,7 +310,7 @@ struct EncoderWidget: View {
                     Circle().stroke(Color.black.opacity(0.7), lineWidth: ringWidth + 2)
                         .padding(d * 0.03)
                     // Ruhe: gedaempfter Farbring wie am Pult. Beruehrt: Ring leuchtet voll mit hellem Rand.
-                    Circle().stroke(ring.opacity(active ? 1 : (lit ? 0.5 : 0.25)), lineWidth: ringWidth)
+                    Circle().stroke(active ? ring : Color(white: big ? 0.15 : 0.22), lineWidth: active ? ringWidth : (big ? ringWidth * 0.7 : 1.5))
                         .shadow(color: ring.opacity(active ? 0.95 : 0.12), radius: big ? d * 0.14 : d * 0.1)
                         .overlay(Circle().stroke(Color.white.opacity(active ? 0.5 : 0), lineWidth: max(1.5, ringWidth * 0.25)).padding(ringWidth * 0.35))
                         .padding(d * 0.03 + 1)
@@ -493,7 +489,7 @@ struct LevelWheel: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
             }
             .overlay(RoundedRectangle(cornerRadius: 8)
-                .stroke(LinearGradient(colors: [Theme.keyGlowPink.opacity(active ? 0.9 : 0.25), Theme.keyGlow.opacity(active ? 0.9 : 0.25)], startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
+                .stroke(LinearGradient(colors: [active ? Theme.keyGlowPink : Color.white.opacity(0.1), active ? Theme.keyGlow : Color.white.opacity(0.1)], startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
             .shadow(color: Theme.keyGlow.opacity(active ? 0.6 : 0), radius: 8)
             .contentShape(Rectangle())
             .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -641,7 +637,7 @@ struct CommandLineView: View {
                 .buttonStyle(.plain).foregroundStyle(Theme.silk).accessibilityLabel("Letztes Zeichen loeschen")
                 Button { model.commandEnter() } label: {
                     Text("Please").font(.system(size: 12, weight: .bold)).padding(.horizontal, 10).frame(height: 28)
-                        .background(Theme.encoderColors[0].opacity(0.85), in: RoundedRectangle(cornerRadius: 6))
+                        .background(Color(red: 0.54, green: 0.16, blue: 0.19), in: RoundedRectangle(cornerRadius: 6))
                 }
                 .buttonStyle(.plain).foregroundStyle(.white).accessibilityLabel("Befehl senden")
             }
@@ -649,6 +645,6 @@ struct CommandLineView: View {
         .padding(.horizontal, 10).padding(.vertical, 5)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Color.black, in: RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.encoderColors[0].opacity(focused ? 0.9 : 0.35), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(focused ? Theme.encoderColors[0].opacity(0.8) : Color.white.opacity(0.1), lineWidth: 1))
     }
 }
