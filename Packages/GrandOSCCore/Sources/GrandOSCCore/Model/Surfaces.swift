@@ -137,41 +137,41 @@ private struct SurfaceBuilder {
     /// 4 Encoder, Funktionstasten und Ziffernblock, rechts Tastenblock und 4 kurze Master, unten eine durchgehende Tastenreihe.
     /// Pfade laut docs/PROTOCOLS.md. Pause je Fader und die Merkmal-/Auswahltasten sind auf dieser Flaeche nicht abgebildet.
     mutating func chimpDesk() {
-        newPage("Pult", cols: 132, rows: 96)
-        add(.label, "Display", .none, 8, 1, 116, 46)
-        add(.label, "Chimp 300.G2", .none, 8, 49, 24, 4)
+        newPage("Pult", cols: 132, rows: 84)
+        add(.label, "Display", .none, 8, 1, 116, 34)
+        add(.label, "Chimp 300.G2", .none, 8, 36, 24, 2)
         let k = { (n: String) in WidgetTarget.namedKey("programmer/keypad/\(n)") }
         // Links: Go-Reihe (lang gedrueckt: Pause), kurze Fader mit Skala, Flash-Reihe in der durchgehenden unteren Reihe
         for i in 0..<10 {
             let n = i + 1, x = 15 + i * 4
-            add(.button, "Go", .namedKey("fader/\(n)/go"), x, 55, 4, 4, alt: .namedKey("fader/\(n)/pause"))
-            add(.fader, "~\(n)" + (i % 5 == 0 ? "*" : ""), .namedFader("fader/\(n)"), x, 62, 4, 13)
-            add(.button, "\(n)", .namedKey("fader/\(n)/flash"), x, 83, 4, 3)
+            add(.button, "Go", .namedKey("fader/\(n)/go"), x, 43, 4, 4, alt: .namedKey("fader/\(n)/pause"))
+            add(.fader, "~\(n)" + (i == 0 ? "*" : ""), .namedFader("fader/\(n)"), x, 50, 4, 19)
+            add(.button, "\(n)", .namedKey("fader/\(n)/flash"), x, 71, 4, 3)
         }
         // Mitte: vier grosse Encoder ohne Textfeld, Funktionsblock 3 x 5, Ziffernblock 4 x 5, dicht gepackt
-        for i in 0..<4 { add(.encoder, "~Enc \(i + 1)", .encoderTurn(index: i + 1), 60 + i * 9, 50, 9, 11) }
+        for i in 0..<4 { add(.encoder, "~Enc \(i + 1)", .encoderTurn(index: i + 1), 60 + i * 9, 38, 9, 11) }
         let fn: [[(String, String)]] = [[("Rec", "record"), ("Edit", "edit"), ("Delete", "delete")],
             [("Copy", "copy"), ("Move", "move"), ("Name", "name")], [("Fixt.", "fixture"), ("Group", "group"), ("Preset", "preset")],
             [("Cue", "cue"), ("Cue L.", "cuelist"), ("Effect", "effect")], [("Link", "link"), ("Load", "load"), ("Open", "open")]]
-        for (r, line) in fn.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 58, y: 62 + r * 4, step: 5, w: 5, h: 4) }
+        for (r, line) in fn.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 58, y: 50 + r * 4, step: 5, w: 5, h: 4) }
         let num: [[(String, String)]] = [[("7", "7"), ("8", "8"), ("9", "9"), ("Thru", "thru")], [("4", "4"), ("5", "5"), ("6", "6"), ("+", "plus")],
             [("1", "1"), ("2", "2"), ("3", "3"), ("-", "minus")], [("0", "0"), (".", "dot"), ("At", "at"), ("Enter", "enter")],
             [("Full", "full"), ("Back", "backspace"), ("/", "fw_slash"), ("Skip", "skip")]]
-        for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 75, y: 62 + r * 4, step: 5, w: 5, h: 4) }
+        for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 73, y: 50 + r * 4, step: 5, w: 5, h: 4) }
         // Rechts: Tastenblock 3 x 2 und vier kurze Master mit Skala auf gleicher Hoehe wie die Playback-Fader
         keyRow([("Blind", .namedKey("programmer/blind/btn")), ("Hlt", .namedKey("programmer/highlight/btn")), ("Fan", .namedKey("programmer/fan/btn"))],
-               x: 100, y: 51, step: 4, w: 4, h: 4)
-        keyRow([("Off", k("off")), ("Clear", .namedKey("programmer/clear/btn")), ("Home", k("home"))], x: 100, y: 56, step: 4, w: 4, h: 4)
+               x: 100, y: 38, step: 4, w: 4, h: 4)
+        keyRow([("Off", k("off")), ("Clear", .namedKey("programmer/clear/btn")), ("Home", k("home"))], x: 100, y: 43, step: 4, w: 4, h: 4)
         for i in 0..<4 {
-            add(.fader, "~M\(i + 1)" + (i == 0 ? "*" : ""), .namedFader("master/\(i + 1)"), 100 + i * 4, 62, 4, 13)
-            add(.button, "\(i + 11)", .namedKey("master/\(i + 1)/flash"), 100 + i * 4, 83, 4, 3)
+            add(.fader, "~M\(i + 1)" + (i == 0 ? "*" : ""), .namedFader("master/\(i + 1)"), 100 + i * 4, 50, 4, 19)
+            add(.button, "\(i + 11)", .namedKey("master/\(i + 1)/flash"), 100 + i * 4, 71, 4, 3)
         }
         // Durchgehende untere Reihe unter dem Mittelblock
         keyRow([("Shift", k("shift")), ("Set", k("set")), ("Goto", k("goto")), ("Time", k("time")), ("Select", k("select")),
-                ("Pg -", .namedKey("fader/page/previous")), ("Pg +", .namedKey("fader/page/next")), ("Templ.", .namedKey("fader/page/template"))],
-               x: 58, y: 83, step: 5, w: 5, h: 3)
-        add(.label, "Power", .none, 110, 48, 14, 2)
-        add(.label, "Handrest", .none, 8, 90, 116, 6)
+                ("Pg -", .namedKey("fader/page/previous")), ("Pg +", .namedKey("fader/page/next"))],
+               x: 58, y: 71, step: 5, w: 5, h: 3)
+        add(.label, "Power", .none, 110, 35, 14, 2)
+        add(.label, "Handrest", .none, 8, 77, 116, 6)
     }
 
     /// ETC Eos: Tastennamen nach der OSC-Doku, nicht am Pult geprueft. Encoder hat Eos nicht per OSC, deshalb nicht gezeigt.

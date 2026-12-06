@@ -32,3 +32,11 @@ Leitidee: Die Elemente erinnern an Pulthardware, damit sie im dunklen Saal auf e
 - Bewegung: 150 bis 300 ms, Federn bei Tasten und Fadern, gleitender Panelwechsel, Statuspuls, Haptik auf iOS. Reduce Motion wird beachtet.
 - Mapping-Modus: gedaempfte Flaeche, violetter Rahmen beim Lernziel, Belegung als Badge, lange druecken loescht.
 - iPhone: Statusleiste zeigt nur Punkt und "SIM", Panelnamen einzeilig. Quer und hoch geprueft im Simulator.
+
+## Chimp-Oberflaeche (Stand 2026-12-06)
+- Eine Seite "Pult", Raster 132 x 84. Oben das Info-Display (rund 40 Prozent der Hoehe, Verbindungsstatus, Executor-Streifen), darunter von links nach rechts: 10 Executor-Spalten (Go, kurzer Fader, Flash-Taste), vier grosse Encoder ueber dem Funktionsblock 3 x 5 und dem Ziffernblock 4 x 5, rechts Blind/Hlt/Fan, Off/Clear/Home und vier Master mit Tasten 11 bis 14.
+- Eine durchgehende untere Tastenreihe (Shift bis Pg +) liegt auf dem Spaltenraster des Mittelblocks (Schritt 5). Flash-Reihen liegen auf derselben Linie. Darunter eine dunkle Handauflage.
+- Go-Taste: kurzer Druck Go, langer Druck (450 ms) Pause (`altTarget`). Fader-Skala nur am ersten Fader der Gruppe, damit Skalen nicht kollidieren.
+- Sonderwidgets ueber den Titel: "Display" (Info-Display), "Power" (POWER und USB), "Handrest" (dunkle Leiste).
+- MA3 folgt dem Gesamtbild der FaderBay (3 x 5 Spalten, je zwei Reihen Knopf und Taste, Fader, zwei Tastenreihen); dort wurde in dieser Runde nichts geaendert.
+- Screenshots: docs/screenshots/20261206-0830-chimp-review2/ (vor Review 2) und 20261206-0900-chimp-review2-nachher/.
