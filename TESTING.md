@@ -79,3 +79,10 @@ Ursache "Ziffern gehen nicht": Die MA3-Ziffern und Schluesselwoerter (7, At, Thr
 - Gegen echtes grandMA3 onPC 2.5.1.1 (Mac, 192.168.178.80:8000, iPad-Simulator als Sender): Pro "Please" und pro Encoder-Raste legt onPC einen Undo-Schritt an (Dateien in `onpc/temp/undo`), also kommt jeder `/cmd` an. Nicht belegt: ob der Befehlstext syntaktisch akzeptiert wird und was er in der 3D-Ansicht bewirkt, weil von onPC kein Fenster-Screenshot zu bekommen war (kein Fenster fuer die Automatisierung sichtbar). Auch ein bewusst unsinniger Befehl erzeugte einen Undo-Schritt, der Undo-Zaehler allein beweist also nur den Empfang.
 - Nur Simulator: Touch-Down-Aufleuchten, Encoder-Drehgeste (Kreisbahn), Haptik. Nicht auf echtem iPad gemessen.
 - Performance: nicht mit Instruments profiliert. Behoben wurden konkrete Ursachen im Code: ein Beobachtungs-Slot pro Widget statt eines Dictionaries, das bei jeder Bewegung alle Fader und Tasten neu zeichnete; Feder-Animation an der Faderkappe und Tasten-Animationen entfernt; Saturations-Filter und Compositing-Gruppe pro Widget entfernt; Haptik-Generatoren vorbereitet; Dauer-Puls im Statuspunkt nur noch beim Suchen.
+
+## Nachtrag 2026-12-06: MA3 Neubau Drehregler und Level-Rad
+
+Drehregler (Encoder, kleine Knoepfe) und Level-Rad haben eine eigene UIKit-Touch-Flaeche (`TouchSurface`, `touchesBegan/Moved/Ended`, keine Gestenerkennung, keine Wartezeit). Winkel um den Mittelpunkt mit Sprungkorrektur, nahe der Mitte senkrechtes Ziehen, Zeiger dreht ohne Animation mit, Haptik pro Raste. Optik neu nach Zielbild (Rahmen, Knopf mit Strichen, Leuchtring nur aktiv, Metallrolle mit waagerechten Rillen).
+
+- Automatisiert: Winkel-Sprungkorrektur und Rastenzaehlung (`KnobMathTests`), 134 Tests gruen.
+- Simulator: Kreisgeste auf Encoder 3 dreht den Zeiger mit, Wischen am Rad laeuft. Nicht geprueft: Haptik, Mehrfinger-Betrieb, Gefuehl auf echtem iPad.

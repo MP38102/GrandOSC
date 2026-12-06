@@ -229,7 +229,7 @@ private struct SurfaceBuilder {
         func key(_ t: String, _ c: String?, _ cx: Double, _ cy: Double, _ w: Int = 6, _ h: Int = 6) {
             put(.button, t, keyTarget(t, c), cx, cy, w, h)
         }
-        func knob(_ n: String, _ cx: Double, _ cy: Double, _ t: WidgetTarget = .none, _ d: Int = 6) {
+        func knob(_ n: String, _ cx: Double, _ cy: Double, _ t: WidgetTarget = .none, _ d: Int = 5) {
             put(.encoder, "~Knob \(n)", t, cx, cy, d, d)
         }
         // Kommandozeile oben
@@ -258,8 +258,8 @@ private struct SurfaceBuilder {
         // Encoder oben rechts
         let ec: [Double] = [1271, 1497, 1722, 1948, 2173]
         for (i, cx) in ec.enumerated() {
-            put(.encoder, "~Enc \(i + 1)", encoderTarget(i + 1), cx, 262, 16, 16)
-            put(.encoder, "~Knob E\(i + 1)", ma3Attribute(i + 1, step: 1), cx - 105, 378, 6, 6)
+            put(.encoder, "~Enc \(i + 1)", encoderTarget(i + 1), cx, 262, 19, 19)
+            put(.encoder, "~Dot E\(i + 1)", .none, cx - 114, 356, 3, 3)
         }
         // Programmer: linke Spalte und Zweierblock
         for (i, t) in ["Hightl", "Solo", "Freeze", "Prvw", "Blind"].enumerated() {
