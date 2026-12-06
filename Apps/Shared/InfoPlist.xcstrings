@@ -1,0 +1,22 @@
+{
+  "sourceLanguage": "de",
+  "version": "1.0",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geräte im lokalen Netzwerk."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GrandOSC sends OSC commands to your lighting console and pairs devices on your local network."
+          }
+        }
+      }
+    }
+  }
+}

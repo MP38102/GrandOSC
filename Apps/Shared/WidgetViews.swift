@@ -256,7 +256,7 @@ struct ButtonWidget: View {
             })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(widget.title)
-        .accessibilityValue(active ? "aktiv" : "")
+        .accessibilityValue(active ? String(localized: "aktiv") : "")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { model.press(widget, down: true); model.press(widget, down: false) }
     }
@@ -465,8 +465,8 @@ struct MappingBadge: View {
         .onTapGesture { withAnimation(.easeOut(duration: 0.18)) { model.selectLearn(widget) } }
         .onLongPressGesture { model.clearBinding(widget.id) }
         .animation(.easeOut(duration: 0.18), value: learning)
-        .accessibilityLabel("Belegung fuer \(widget.title)")
-        .accessibilityHint("Tippen zum Belegen, lange druecken zum Loeschen")
+        .accessibilityLabel("Belegung für \(widget.title)")
+        .accessibilityHint("Tippen zum Belegen, lange drücken zum Löschen")
     }
 }
 
@@ -500,10 +500,10 @@ struct InfoDisplay: View {
             .padding(.horizontal, 14).padding(.vertical, 10)
             Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1)
             VStack(spacing: 6) {
-                Text(model.isConnected ? "Verbunden" : "Nicht verbunden").font(.system(size: 26, weight: .semibold))
+                Text(LocalizedStringKey(model.isConnected ? "Verbunden" : "Nicht verbunden")).font(.system(size: 26, weight: .semibold))
                     .foregroundStyle(model.isConnected ? Theme.text : Theme.textMuted)
-                Text(model.isConnected ? (model.demoMode ? "Simulation, kein echtes Pult" : "Pult sendet Namen und Werte, sobald es sie meldet")
-                                       : "Oben rechts auf das Kabelsymbol tippen, um zu verbinden")
+                Text(LocalizedStringKey(model.isConnected ? (model.demoMode ? "Simulation, kein echtes Pult" : "Das Pult sendet Namen und Werte, sobald es sie meldet")
+                                       : "Tippe oben rechts auf das Kabelsymbol, um zu verbinden"))
                     .font(.system(size: 13)).foregroundStyle(Theme.textMuted)
                 if let e = model.lastError { Text(e).font(.system(size: 12)).foregroundStyle(Theme.error) }
             }

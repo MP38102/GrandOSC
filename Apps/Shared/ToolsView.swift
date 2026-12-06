@@ -23,7 +23,7 @@ struct ToolsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     if !model.toolsSupported {
-                        Text("Dieses Pult hat keinen geprueften Befehl fuer diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.")
+                        Text("Dieses Pult hat keinen geprüften Befehl für diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.")
                             .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                     }
                     tapTempo
@@ -55,7 +55,7 @@ struct ToolsView: View {
                         .frame(width: 96, height: 64)
                         .background(LinearGradient(colors: [Theme.keyTop, Theme.keyBottom], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 4))
                 }.buttonStyle(.plain)
-                Text(bpm.map { String(format: "%.0f BPM", $0) } ?? "Mindestens zweimal tippen")
+                Text(bpm.map { String(format: "%.0f BPM", $0) } ?? String(localized: "Tippe mindestens zweimal"))
                     .font(.system(size: 22, weight: .semibold)).monospacedDigit()
                     .contentTransition(.numericText()).animation(.easeOut(duration: 0.2), value: bpm)
                 Spacer()
@@ -91,7 +91,7 @@ struct ToolsView: View {
             }
             .frame(height: 220)
             .opacity(model.toolsSupported ? 1 : 0.6)
-            Text("Zieht relative Drehungen an Encoder 1 und 2, nicht absolute Werte.").font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+            Text("Sendet relative Drehungen an Encoder 1 und 2, keine absoluten Werte.").font(.system(size: 11)).foregroundStyle(Theme.textMuted)
         }
     }
 
@@ -114,7 +114,7 @@ struct ToolsView: View {
         VStack(alignment: .leading, spacing: 8) {
             header("Farbe")
             ColorPicker("Farbwahl", selection: $color, supportsOpacity: false)
-            Text("Nur Vorschau: kein geprueftes Farbkommando, die Farbe wird nicht gesendet.").font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+            Text("Nur Vorschau: kein geprüfter Farbbefehl, die Farbe wird nicht gesendet.").font(.system(size: 11)).foregroundStyle(Theme.textMuted)
         }
     }
 

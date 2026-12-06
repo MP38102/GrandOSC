@@ -82,12 +82,12 @@ struct ConsoleView: View {
 
 struct SimulationBanner: View {
     var body: some View {
-        Text("SIMULATION: Mock-Pult, kein echtes Geraet")
+        Text("SIMULATION: Mock-Pult, kein echtes Gerät")
             .font(.system(size: 12, weight: .bold))
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity, minHeight: 28)
             .background(Theme.warning, ignoresSafeAreaEdges: [])
-            .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
+            .accessibilityLabel("Simulation, Mock-Pult, kein echtes Gerät")
     }
 }
 
@@ -105,31 +105,31 @@ private struct TopBar: View {
             if model.demoMode {
                 Text(sizeClass == .compact ? "SIM" : "SIMULATION").font(.system(size: 9, weight: .bold, design: .default)).foregroundStyle(.black)
                     .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.warning, in: RoundedRectangle(cornerRadius: 3))
-                    .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
+                    .accessibilityLabel("Simulation, Mock-Pult, kein echtes Gerät")
             }
             Spacer(minLength: 6)
             if let sec = model.activeSection {
-                Text(sec.title).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textMuted)
+                Text(LocalizedStringKey(sec.title)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textMuted)
             } else if !model.layoutEditorEnabled && !model.showsFullConsole { PanelSwitch() }
             if model.editMode {
                 if model.selectedWidget != nil {
                     Button { model.inspectorOpen = true } label: { Image(systemName: "slider.horizontal.3") }
-                        .buttonStyle(.borderless).accessibilityLabel("Eigenschaften des gewaehlten Widgets")
+                        .buttonStyle(.borderless).accessibilityLabel("Eigenschaften des gewählten Widgets")
                 }
                 Menu {
                     ForEach(WidgetKind.allCases, id: \.self) { k in
-                        Button("\(k.displayName) hinzufuegen") { model.addWidget(k) }
+                        Button("\(k.displayName) hinzufügen") { model.addWidget(k) }
                     }
                     Divider()
                     Button("Starterlayout wiederherstellen", role: .destructive) { model.resetLayoutToStarter() }
                 } label: { Image(systemName: "plus.square") }
                     .menuStyle(.borderlessButton).fixedSize()
-                    .accessibilityLabel("Widget hinzufuegen oder Layout zuruecksetzen")
+                    .accessibilityLabel("Widget hinzufügen oder Layout zurücksetzen")
             }
             Button { model.mappingMode.toggle() } label: {
                 Image(systemName: "keyboard").foregroundStyle(model.mappingMode ? Theme.executor[2] : Theme.text)
             }
-            .buttonStyle(.borderless).accessibilityLabel(model.mappingMode ? "Mapping beenden" : "Mapping: Tasten und MIDI belegen")
+            .buttonStyle(.borderless).accessibilityLabel(LocalizedStringKey(model.mappingMode ? "Mapping beenden" : "Mapping: Tasten und MIDI belegen"))
             Button { showTools = true } label: { Image(systemName: "dial.medium") }
                 .buttonStyle(.borderless).accessibilityLabel("Werkzeuge: Tap-Tempo, Farbe, Pan und Tilt")
             Button { showLog = true } label: { Image(systemName: "list.bullet.rectangle") }
@@ -145,7 +145,7 @@ private struct TopBar: View {
                     .foregroundStyle(model.editMode ? .black : Theme.text)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(model.editMode ? "Edit Mode, zu Live wechseln" : "Live Mode, zu Edit wechseln")
+            .accessibilityLabel(LocalizedStringKey(model.editMode ? "Edit-Modus, zu Live wechseln" : "Live-Modus, zu Edit wechseln"))
             }
         }
         .font(.system(size: 17))
@@ -164,7 +164,7 @@ private struct PageTabs: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(model.layout.pages) { p in
-                        Button(p.name) { model.selectedPageID = p.id }
+                        Button(LocalizedStringKey(p.name)) { model.selectedPageID = p.id }
                             .buttonStyle(.plain)
                             .font(.system(size: 13, weight: .semibold))
                             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -177,9 +177,9 @@ private struct PageTabs: View {
                 Button { pageName = model.currentPage.name; renamingPage = true } label: { Image(systemName: "pencil") }
                     .buttonStyle(.borderless).accessibilityLabel("Seite umbenennen")
                 Button { model.removePage(model.selectedPageID) } label: { Image(systemName: "trash") }
-                    .buttonStyle(.borderless).disabled(model.layout.pages.count < 2).accessibilityLabel("Seite loeschen")
+                    .buttonStyle(.borderless).disabled(model.layout.pages.count < 2).accessibilityLabel("Seite löschen")
                 Button { model.addPage() } label: { Image(systemName: "plus") }
-                    .buttonStyle(.borderless).accessibilityLabel("Seite hinzufuegen")
+                    .buttonStyle(.borderless).accessibilityLabel("Seite hinzufügen")
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
@@ -223,13 +223,13 @@ struct ConnectionSheet: View {
                 Section("Tasten und MIDI") {
                     Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))
                     Text(model.midiInfo).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
-                    Text("Mapping ueber das Tastatur-Symbol oben: Element antippen, dann Taste druecken oder MIDI senden. Lange druecken loescht die Belegung.")
+                    Text("Mapping über das Tastatur-Symbol oben: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
-                Section("Pult ueber mehrere Geraete") {
-                    Picker("Sektion dieses Geraets", selection: $model.section) {
+                Section("Pult über mehrere Geräte") {
+                    Picker("Sektion dieses Geräts", selection: $model.section) {
                         Text("Ganzes Pult").tag(PultSection?.none)
-                        ForEach(PultSection.allCases, id: \.self) { Text($0.title).tag(PultSection?.some($0)) }
+                        ForEach(PultSection.allCases, id: \.self) { Text(LocalizedStringKey($0.title)).tag(PultSection?.some($0)) }
                     }
                     if model.link.isActive {
                         Text(model.link.summary + (model.link.note.isEmpty ? "" : ": " + model.link.note))
@@ -241,15 +241,15 @@ struct ConnectionSheet: View {
                         Button("Als Host starten") { model.link.start(as: .host, section: model.section ?? .left) }
                         Button("Host suchen und beitreten") { model.link.start(as: .client, section: model.section ?? .middle) }
                     }
-                    Text("Drei Geraete im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.")
+                    Text("Drei Geräte im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 Section("Erweitert") {
                     Toggle("Layout-Editor (Entwickler)", isOn: $model.layoutEditorEnabled).disabled(model.isActive)
-                    Text("Aus: feste Pult-Oberflaeche. An: frei anordenbares Layout.").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    Text("Aus: feste Pult-Oberfläche. An: frei anordenbares Layout.").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 if !model.demoMode {
-                    Section("Netzwerk (\(model.choice.usesTCP ? "TCP" : "UDP"))") {
+                    Section(model.choice.usesTCP ? "Netzwerk (TCP)" : "Netzwerk (UDP)") {
                         TextField("Pult-IP", text: $model.host)
                         TextField("Port", text: $model.portText)
                         if !model.choice.usesTCP { TextField("Empfangsport (optional)", text: $model.listenPortText) }
@@ -259,9 +259,15 @@ struct ConnectionSheet: View {
                     .keyboardType(.numbersAndPunctuation)
                     .autocorrectionDisabled()
                     #endif
+                    if model.choice == .grandma3 {
+                        Section("Einrichtung am Pult") {
+                            Text("In grandMA3 unter In & Out > OSC eine Zeile anlegen: Enable Input auf Yes, derselbe Port wie oben, Receive Command auf Yes. Als Pult-IP die Adresse des Rechners eintragen, auf dem onPC läuft (nicht 127.0.0.1). Für Rückmeldungen dort zusätzlich Enable Output, Send auf Yes und die IP dieses Geräts als Destination, dazu oben denselben Port als Empfangsport. Am Rechner den UDP-Port in der Firewall freigeben. Auf dem iPad muss unter Einstellungen > Datenschutz > Lokales Netzwerk GrandOSC aktiviert sein.")
+                                .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                        }
+                    }
                 }
                 Section {
-                    Button(model.isActive ? "Trennen" : "Verbinden") {
+                    Button(LocalizedStringKey(model.isActive ? "Trennen" : "Verbinden")) {
                         Task { model.isActive ? await model.disconnect() : await model.connect() }
                     }
                     Text(model.statusText).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
@@ -340,7 +346,7 @@ private struct PanelSwitch: View {
             Haptics.tap()
             if reduceMotion { action() } else { withAnimation(.spring(response: 0.28, dampingFraction: 0.85), action) }
         } label: {
-            Text(title).font(.system(size: sizeClass == .compact ? 11 : 12, weight: .semibold)).tracking(sizeClass == .compact ? 0 : 0.2)
+            Text(LocalizedStringKey(title)).font(.system(size: sizeClass == .compact ? 11 : 12, weight: .semibold)).tracking(sizeClass == .compact ? 0 : 0.2)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(on ? Color.white : Theme.textMuted)
                 .padding(.horizontal, sizeClass == .compact ? 3 : 14).frame(minWidth: sizeClass == .compact ? 0 : 64, minHeight: 28)

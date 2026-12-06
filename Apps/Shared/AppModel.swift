@@ -71,7 +71,7 @@ final class AppModel {
     private(set) var midiBindings: [UUID: MIDIKey] = [:]
     private(set) var keyBindings: [UUID: String] = [:]
     private(set) var midiRunning = false
-    private(set) var midiInfo = "MIDI aus"
+    private(set) var midiInfo = String(localized: "MIDI aus")
     private var midi: MIDIManager?
     private var midiTask: Task<Void, Never>?
 
@@ -86,23 +86,23 @@ final class AppModel {
 
     func bindingText(_ id: UUID) -> String? {
         if let k = midiBindings[id] { return k.displayText }
-        if let c = keyBindings[id] { return "Taste " + c.uppercased() }
+        if let c = keyBindings[id] { return String(localized: "Taste \(c.uppercased())") }
         return nil
     }
 
     func startMIDI() {
         guard midi == nil else { return }
         let m = MIDIManager(name: "GrandOSC")
-        do { try m.start() } catch { midiInfo = "MIDI nicht verfuegbar: \(error)"; return }
+        do { try m.start() } catch { midiInfo = String(localized: "MIDI nicht verfügbar: \(String(describing: error))"); return }
         midi = m; midiRunning = true
         let n = m.sourceNames.count
-        midiInfo = n == 0 ? "MIDI aktiv, kein Eingang gefunden" : "MIDI aktiv, \(n) Eingang/Eingaenge"
+        midiInfo = n == 0 ? String(localized: "MIDI aktiv, kein Eingang gefunden") : String(localized: "MIDI aktiv, \(n) Eingang/Eingänge")
         midiTask = Task { [weak self] in for await msg in m.incoming { self?.handleMIDI(msg) } }
     }
 
     func stopMIDI() {
         midiTask?.cancel(); midiTask = nil; midi?.stop(); midi = nil
-        midiRunning = false; midiInfo = "MIDI aus"
+        midiRunning = false; midiInfo = String(localized: "MIDI aus")
     }
 
     private func handleMIDI(_ msg: MIDIMessage) {
@@ -214,7 +214,7 @@ final class AppModel {
 
     /// Spielt eine Sicherung zurueck. Gilt nur mit aktivem Layout-Editor, die feste Oberflaeche hat nichts zu sichern.
     func restore(_ b: LayoutStore.Backup) {
-        guard layoutEditorEnabled, let l = store.loadBackup(b) else { lastError = "Sicherung nicht lesbar"; return }
+        guard layoutEditorEnabled, let l = store.loadBackup(b) else { lastError = String(localized: "Sicherung nicht lesbar"); return }
         layout = l
         if !l.pages.contains(where: { $0.id == selectedPageID }) { selectedPageID = l.pages[0].id }
         selectedWidgetID = nil
@@ -224,21 +224,21 @@ final class AppModel {
     /// Pruefliste fuer die Verbindung: nennt, was vorliegt, und was als Naechstes zu pruefen ist. Keine Annahme ueber das Pult.
     var diagnosis: [(ok: Bool?, text: String)] {
         var r: [(Bool?, String)] = []
-        if demoMode { return [(nil, "Simulation: es laeuft ein Mock-Pult in der App, kein echtes Geraet")] }
+        if demoMode { return [(nil, String(localized: "Simulation: Es läuft ein Mock-Pult in der App, kein echtes Gerät"))] }
         let h = host.trimmingCharacters(in: .whitespaces)
-        r.append((!h.isEmpty, h.isEmpty ? "Host fehlt" : "Host: \(h)"))
+        r.append((!h.isEmpty, h.isEmpty ? String(localized: "Host fehlt") : String(localized: "Host: \(h)")))
         let port = UInt16(portText)
-        r.append((port != nil && port != 0, port == nil || port == 0 ? "Port fehlt oder ist ungueltig" : "Port: \(portText)"))
+        r.append((port != nil && port != 0, port == nil || port == 0 ? String(localized: "Port fehlt oder ist ungültig") : String(localized: "Port: \(portText)")))
         switch connection {
-        case .disconnected: r.append((nil, "Nicht verbunden"))
-        case .connecting(let n): r.append((nil, "Verbinde, Versuch \(n). Gleiches Netz? Firewall am Pult oder Rechner?"))
-        case .lost: r.append((false, "Verbindung verloren. Am Pult pruefen: OSC-Eingang aktiv, Port gleich, Geraet im selben WLAN"))
+        case .disconnected: r.append((nil, String(localized: "Nicht verbunden")))
+        case .connecting(let n): r.append((nil, String(localized: "Verbinde, Versuch \(n). Gleiches Netzwerk? Firewall am Pult oder Rechner?")))
+        case .lost: r.append((false, String(localized: "Verbindung verloren. Am Pult prüfen: OSC-Eingang aktiv, Port gleich, Gerät im selben WLAN")))
         case .connected:
-            r.append((true, "Transport steht"))
+            r.append((true, String(localized: "Transport steht")))
             switch peerActivity {
-            case .never: r.append((nil, "Noch keine Antwort vom Pult. UDP meldet keinen Fehler, wenn nichts ankommt. Einen Fader bewegen und am Pult nachsehen"))
-            case .recent: r.append((true, "Pult sendet"))
-            case .stale: r.append((false, "Lange nichts vom Pult empfangen"))
+            case .never: r.append((nil, String(localized: "Noch keine Antwort vom Pult. UDP meldet keinen Fehler, wenn nichts ankommt. Bewege einen Fader und sieh am Pult nach.")))
+            case .recent: r.append((true, String(localized: "Pult sendet")))
+            case .stale: r.append((false, String(localized: "Lange nichts vom Pult empfangen")))
             }
         }
         if let e = lastError { r.append((false, e)) }
@@ -265,7 +265,7 @@ final class AppModel {
 
     private func commit() {
         guard layoutEditorEnabled else { return }
-        do { try store.save(layout, compact: compact) } catch { lastError = "Layout nicht gespeichert: \(error.localizedDescription)" }
+        do { try store.save(layout, compact: compact) } catch { lastError = String(localized: "Layout nicht gespeichert: \(error.localizedDescription)") }
     }
 
     var currentPage: LayoutPage {
@@ -296,7 +296,7 @@ final class AppModel {
             selectedWidgetID = w.id
             commit()
         } else {
-            lastError = "Kein Platz mehr auf dieser Seite"
+            lastError = String(localized: "Kein Platz mehr auf dieser Seite")
         }
     }
 
@@ -325,7 +325,7 @@ final class AppModel {
 
     func addPage() {
         guard editMode else { return }
-        let p = layout.addPage(named: "Seite \(layout.pages.count + 1)")
+        let p = layout.addPage(named: String(localized: "Seite \(layout.pages.count + 1)"))
         selectedPageID = p.id
         commit()
     }
@@ -350,19 +350,19 @@ final class AppModel {
 
     var statusText: String {
         switch connection {
-        case .disconnected: return "Getrennt"
-        case .connecting(let n): return n > 1 ? "Verbinde (Versuch \(n))" : "Verbinde"
-        case .lost(let s, _): return "Verbindung verloren, neuer Versuch in \(String(format: "%.0f", s)) s"
+        case .disconnected: return String(localized: "Getrennt")
+        case .connecting(let n): return n > 1 ? String(localized: "Verbinde (Versuch \(n))") : String(localized: "Verbinde")
+        case .lost(let s, _): return String(localized: "Verbindung verloren, neuer Versuch in \(Int(s.rounded())) s")
         case .connected:
-            let base = demoMode ? "Mock-Pult verbunden" : "\(choice.title) verbunden"
+            let base = demoMode ? String(localized: "Mock-Pult verbunden") : String(localized: "\(choice.title) verbunden")
             switch choice.makeAdapter(demo: demoMode).liveness {
             case .lastReceived:
                 switch peerActivity {
-                case .never: return base + ", noch nichts empfangen"
-                case .recent: return base + ", Pult sendet"
-                case .stale: return base + ", lange nichts empfangen"
+                case .never: return base + String(localized: ", noch nichts empfangen")
+                case .recent: return base + String(localized: ", Pult sendet")
+                case .stale: return base + String(localized: ", lange nichts empfangen")
                 }
-            case .ping: return base + ", Ping ok"
+            case .ping: return base + String(localized: ", Ping ok")
             default: return base
             }
         }
@@ -381,20 +381,20 @@ final class AppModel {
         guard session == nil else { return }
         lastError = nil
         let adapter = choice.makeAdapter(demo: demoMode)
-        var targetHost = host
+        var targetHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
         var targetPort = UInt16(portText) ?? 0
         var spec = adapter.defaultTransport
         if demoMode {
             let server = choice.makeMock()
             do { targetPort = try await server.start() } catch {
-                lastError = "Mock-Pult startet nicht: \(error)"
+                lastError = String(localized: "Mock-Pult startet nicht: \(String(describing: error))")
                 return
             }
             targetHost = "127.0.0.1"
             mock = server
             if case .udp = spec { spec = .udp(listenPort: nil) }   // Mock antwortet an den Absenderport
         } else {
-            guard targetPort != 0, !targetHost.isEmpty else { lastError = "Host und Port angeben"; return }
+            guard targetPort != 0, !targetHost.isEmpty else { lastError = String(localized: "Host und Port angeben"); return }
             if case .udp = spec { spec = .udp(listenPort: UInt16(listenPortText)) }
         }
         let h = targetHost, p = targetPort, sp = spec
@@ -406,7 +406,7 @@ final class AppModel {
         tasks.append(Task { [weak self] in
             for await state in m.stateUpdates {
                 self?.connection = state
-                self?.append("Status: \(state)")
+                self?.append(String(localized: "Status: \(String(describing: state))"))
             }
         })
         tasks.append(Task { [weak self] in
@@ -475,13 +475,13 @@ final class AppModel {
 
     private func send(_ action: ConsoleAction) {
         guard let session, isConnected else {
-            lastError = "Nicht verbunden"
+            lastError = String(localized: "Nicht verbunden")
             return
         }
         lastError = nil
         Task { [weak self] in
             do { try await session.perform(action) } catch {
-                self?.lastError = "Senden fehlgeschlagen: \(error)"
+                self?.lastError = String(localized: "Senden fehlgeschlagen: \(String(describing: error))")
             }
         }
     }
@@ -499,7 +499,7 @@ final class AppModel {
                 }
             }
         }
-        if !handled, fb != .heartbeat { append("Rueckmeldung: \(fb)") }
+        if !handled, fb != .heartbeat { append(String(localized: "Rückmeldung: \(String(describing: fb))")) }
     }
 
     private func append(_ line: String) {

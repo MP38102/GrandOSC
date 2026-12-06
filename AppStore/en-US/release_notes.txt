@@ -1,0 +1,1 @@
+First release. Remote surfaces for grandMA3, ETC Eos and Infinity Chimp, three-device pairing, MIDI mapping on Mac, demo mode, English and German.

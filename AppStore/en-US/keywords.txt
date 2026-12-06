@@ -1,0 +1,1 @@
+lighting,console,OSC,grandMA3,Eos,Chimp,fader,remote,DMX,MIDI,stage
