@@ -21,7 +21,7 @@ struct ToolsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 NavigationLink("Licht: eigene DMX-Engine (Szenen, Chaser, Effekte)") { LightingView() }
                 if !model.anyToolSupported {
-                    Text("Dieses Pult hat keinen Befehl fuer diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.")
+                    Text("Dieses Pult hat keinen Befehl für diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 tapTempo
@@ -52,11 +52,11 @@ struct ToolsView: View {
                         .frame(width: 96, height: 64)
                         .background(LinearGradient(colors: [Theme.keyTop, Theme.keyBottom], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 4))
                 }.buttonStyle(.plain)
-                Text(bpm.map { String(format: "%.0f BPM", $0) } ?? "Mindestens zweimal tippen")
+                Text(bpm.map { String(format: "%.0f BPM", $0) } ?? "Tippe mindestens zweimal")
                     .font(.system(size: 22, weight: .semibold)).monospacedDigit()
                     .contentTransition(.numericText()).animation(.easeOut(duration: 0.2), value: bpm)
                 Spacer()
-                Text(model.toolSupported(.tapTempo) ? "Sendet das Tempo ans Pult." : "Nur Anzeige: dieses Pult hat keinen OSC-Pfad fuer Tempo.").font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+                Text(LocalizedStringKey(model.toolSupported(.tapTempo) ? "Sendet das Tempo ans Pult." : "Nur Anzeige: dieses Pult hat keinen OSC-Pfad für Tempo.")).font(.system(size: 11)).foregroundStyle(Theme.textMuted)
             }
         }
     }
@@ -86,7 +86,7 @@ struct ToolsView: View {
             }
             .frame(height: 220)
             .opacity(model.toolSupported(.panTilt) ? 1 : 0.6)
-            Text(model.toolSupported(.panTilt) ? "Sendet absolute Pan- und Tilt-Werte (0 bis 1)." : "Nur Anzeige: dieses Pult hat keinen Pfad fuer Pan/Tilt.").font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+            Text(LocalizedStringKey(model.toolSupported(.panTilt) ? "Sendet absolute Pan- und Tilt-Werte (0 bis 1)." : "Nur Anzeige: dieses Pult hat keinen Pfad für Pan/Tilt.")).font(.system(size: 11)).foregroundStyle(Theme.textMuted)
         }
     }
 
@@ -113,7 +113,7 @@ struct ToolsView: View {
                     let (r, g, b) = c.rgb
                     model.tool(.color(red: r, green: g, blue: b))
                 }
-            Text(model.toolSupported(.color) ? "Sendet RGB als Attribute oder Hue/Saturation, je nach Pult." : "Nur Vorschau: dieses Pult hat keinen Pfad fuer Farbe.").font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+            Text(LocalizedStringKey(model.toolSupported(.color) ? "Sendet RGB als Attribute oder Hue/Saturation, je nach Pult." : "Nur Vorschau: dieses Pult hat keinen Pfad für Farbe.")).font(.system(size: 11)).foregroundStyle(Theme.textMuted)
         }
     }
 

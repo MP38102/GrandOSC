@@ -31,9 +31,9 @@ final class PultLink: NSObject {
     var isActive: Bool { role != .off }
     var summary: String {
         switch role {
-        case .off: return "Nicht gekoppelt"
-        case .host: return "Host, \(peerNames.count) Geraet(e) verbunden"
-        case .client: return peerNames.isEmpty ? "Suche Host" : "Mit Host verbunden"
+        case .off: return String(localized: String(localized: String(localized: "Nicht gekoppelt")))
+        case .host: return String(localized: "Host, \(peerNames.count) Gerät(e) verbunden")
+        case .client: return peerNames.isEmpty ? String(localized: String(localized: String(localized: "Suche Host"))) : String(localized: String(localized: String(localized: "Mit Host verbunden")))
         }
     }
 
@@ -49,12 +49,12 @@ final class PultLink: NSObject {
             node = PultSyncNode(deviceID: myID, section: section, asHost: true)
             let a = MCNearbyServiceAdvertiser(peer: peerID, discoveryInfo: nil, serviceType: serviceType)
             a.delegate = self; a.startAdvertisingPeer(); advertiser = a
-            note = "Warte auf Geraete"
+            note = String(localized: "Warte auf Geräte")
         } else {
             node = PultSyncNode(deviceID: myID, section: section, hostID: "")
             let b = MCNearbyServiceBrowser(peer: peerID, serviceType: serviceType)
             b.delegate = self; b.startBrowsingForPeers(); browser = b
-            note = "Suche Host"
+            note = String(localized: String(localized: String(localized: "Suche Host")))
         }
     }
 
@@ -92,7 +92,7 @@ final class PultLink: NSObject {
         peerNames = names
         if connected, role == .client {
             send([.join(deviceID: myID, section: section)])
-            note = "Beigetreten"
+            note = String(localized: String(localized: String(localized: "Beigetreten")))
         }
     }
 }

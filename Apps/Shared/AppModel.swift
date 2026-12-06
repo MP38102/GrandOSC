@@ -34,7 +34,7 @@ final class AppModel {
     private(set) var compact = false
     /// Alle Panels in einer Pultansicht (nur Regular-Breite, nur feste Oberflaeche).
     var showAllPanels = true
-    /// Mac: komplettes Pult in einem Fenster, Executors links und Programmer rechts (Ansicht "Getrennt" schaltet es aus).
+    /// Mac: komplettes Pult in einem Fenster, Executors links und Programmer rechts (Ansicht String(localized: String(localized: "Getrennt")) schaltet es aus).
     var showsFullConsole: Bool {
         #if os(macOS)
         showAllPanels && !compact && !layoutEditorEnabled && activeSection == nil && (layout.pages.map(\.name) == ["Executors", "Programmer"] || layout.pages.map(\.name) == ["Pult"])
@@ -71,7 +71,7 @@ final class AppModel {
     private(set) var midiBindings: [UUID: MIDIKey] = [:]
     private(set) var keyBindings: [UUID: String] = [:]
     private(set) var midiRunning = false
-    private(set) var midiInfo = "MIDI aus"
+    private(set) var midiInfo = String(localized: String(localized: String(localized: "MIDI aus")))
     private var midi: MIDIManager?
     private var midiTask: Task<Void, Never>?
 
@@ -86,23 +86,23 @@ final class AppModel {
 
     func bindingText(_ id: UUID) -> String? {
         if let k = midiBindings[id] { return k.displayText }
-        if let c = keyBindings[id] { return "Taste " + c.uppercased() }
+        if let c = keyBindings[id] { return String(localized: "Taste \(c.uppercased())") }
         return nil
     }
 
     func startMIDI() {
         guard midi == nil else { return }
         let m = MIDIManager(name: "GrandOSC")
-        do { try m.start() } catch { midiInfo = "MIDI nicht verfuegbar: \(error)"; return }
+        do { try m.start() } catch { midiInfo = String(localized: "MIDI nicht verfügbar: \(error)"); return }
         midi = m; midiRunning = true
         let n = m.sourceNames.count
-        midiInfo = n == 0 ? "MIDI aktiv, kein Eingang gefunden" : "MIDI aktiv, \(n) Eingang/Eingaenge"
+        midiInfo = n == 0 ? String(localized: String(localized: "MIDI aktiv, kein Eingang gefunden")) : String(localized: "MIDI aktiv, \(n) Eingang/Eingänge")
         midiTask = Task { [weak self] in for await msg in m.incoming { self?.handleMIDI(msg) } }
     }
 
     func stopMIDI() {
         midiTask?.cancel(); midiTask = nil; midi?.stop(); midi = nil
-        midiRunning = false; midiInfo = "MIDI aus"
+        midiRunning = false; midiInfo = String(localized: String(localized: String(localized: "MIDI aus")))
     }
 
     private func handleMIDI(_ msg: MIDIMessage) {
@@ -219,7 +219,7 @@ final class AppModel {
 
     /// Spielt eine Sicherung zurueck. Gilt nur mit aktivem Layout-Editor, die feste Oberflaeche hat nichts zu sichern.
     func restore(_ b: LayoutStore.Backup) {
-        guard layoutEditorEnabled, let l = store.loadBackup(b) else { lastError = "Sicherung nicht lesbar"; return }
+        guard layoutEditorEnabled, let l = store.loadBackup(b) else { lastError = String(localized: String(localized: "Sicherung nicht lesbar")); return }
         layout = l
         if !l.pages.contains(where: { $0.id == selectedPageID }) { selectedPageID = l.pages[0].id }
         selectedWidgetID = nil
@@ -229,29 +229,29 @@ final class AppModel {
     /// Pruefliste fuer die Verbindung: nennt, was vorliegt, und was als Naechstes zu pruefen ist. Keine Annahme ueber das Pult.
     var diagnosis: [(ok: Bool?, text: String)] {
         var r: [(Bool?, String)] = []
-        if demoMode { return [(nil, "Simulation: es laeuft ein Mock-Pult in der App, kein echtes Geraet")] }
+        if demoMode { return [(nil, String(localized: "Simulation: Es läuft ein Mock-Pult in der App, kein echtes Gerät"))] }
         let h = host.trimmingCharacters(in: .whitespaces)
-        r.append((!h.isEmpty, h.isEmpty ? "Host fehlt" : "Host: \(h)"))
+        r.append((!h.isEmpty, h.isEmpty ? String(localized: String(localized: "Host fehlt")) : String(localized: String(localized: "Host: \(h)"))))
         let port = UInt16(portText)
-        r.append((port != nil && port != 0, port == nil || port == 0 ? "Port fehlt oder ist ungueltig" : "Port: \(portText)"))
+        r.append((port != nil && port != 0, port == nil || port == 0 ? String(localized: "Port fehlt oder ist ungültig") : String(localized: String(localized: "Port: \(portText)"))))
         switch connection {
-        case .disconnected: r.append((nil, "Nicht verbunden"))
-        case .connecting(let n): r.append((nil, "Verbinde, Versuch \(n). Gleiches Netz? Firewall am Pult oder Rechner?"))
-        case .searching: r.append((nil, "Suche Pult: Ping gesendet, noch keine Antwort"))
+        case .disconnected: r.append((nil, String(localized: String(localized: "Nicht verbunden"))))
+        case .connecting(let n): r.append((nil, String(localized: "Verbinde, Versuch \(n). Gleiches Netzwerk? Firewall am Pult oder Rechner?")))
+        case .searching: r.append((nil, String(localized: "Suche Pult: Ping gesendet, noch keine Antwort")))
         case .noReply:
-            r.append((false, "Keine Antwort vom Pult"))
+            r.append((false, String(localized: "Keine Antwort vom Pult")))
             r.append((nil, Self.noReplyHint(for: choice)))
-        case .lost: r.append((false, "Verbindung verloren. Am Pult pruefen: OSC-Eingang aktiv, Port gleich, Geraet im selben WLAN"))
+        case .lost: r.append((false, String(localized: "Verbindung verloren. Am Pult prüfen: OSC-Eingang aktiv, Port gleich, Gerät im selben WLAN")))
         case .connected:
-            r.append((true, "Transport steht"))
+            r.append((true, String(localized: String(localized: "Transport steht"))))
             switch peerActivity {
-            case .never: r.append((nil, "Noch keine Antwort vom Pult. UDP meldet keinen Fehler, wenn nichts ankommt. Einen Fader bewegen und am Pult nachsehen"))
-            case .recent: r.append((true, "Pult sendet"))
-            case .stale: r.append((false, "Lange nichts vom Pult empfangen"))
+            case .never: r.append((nil, String(localized: "Noch keine Antwort vom Pult. UDP meldet keinen Fehler, wenn nichts ankommt. Bewege einen Fader und sieh am Pult nach.")))
+            case .recent: r.append((true, String(localized: String(localized: "Pult sendet"))))
+            case .stale: r.append((false, String(localized: String(localized: "Lange nichts vom Pult empfangen"))))
             }
         }
         if isConnected {
-            r.append((nil, "Gesendet: \(sentCount), empfangen: \(receivedCount)" + (unmatchedCount > 0 ? ", davon keinem Element zugeordnet: \(unmatchedCount)" : "")))
+            r.append((nil, String(localized: "Gesendet: \(sentCount), empfangen: \(receivedCount)") + (unmatchedCount > 0 ? String(localized: ", davon keinem Element zugeordnet: \(unmatchedCount)") : "")))
         }
         r.append(contentsOf: portHints.map { (Bool?.none, $0) })
         if let e = lastError { r.append((false, e)) }
@@ -263,14 +263,14 @@ final class AppModel {
         switch choice {
         case .chimp:
             let l = listenPortText.isEmpty ? "9000" : listenPortText
-            return ["Chimp: Senden an UDP \(portText). Rueckmeldungen kommen auf UDP \(l) herein, dort muss die Firewall dieses Geraets eingehend offen sein.",
-                    "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Bei Clients Connected sollte dieses Geraet erscheinen."]
+            return [String(localized: "Chimp: Senden an UDP \(portText). Rückmeldungen kommen auf UDP \(l) herein, dort muss die Firewall dieses Geräts eingehend offen sein."),
+                    String(localized: "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Bei Clients Connected sollte dieses Gerät erscheinen.")]
         case .eos:
-            return ["Eos: TCP \(portText) (Standard 3032). Pult und Geraet im selben Netz, Firewall am Rechner mit Eos-Software pruefen.",
-                    "Am Pult: Show Control, OSC, TCP aktivieren. Der Ping alle paar Sekunden zeigt, ob das Pult antwortet."]
+            return [String(localized: "Eos: TCP \(portText) (Standard 3032). Pult und Gerät im selben Netz, Firewall am Rechner mit Eos-Software prüfen."),
+                    String(localized: "Am Pult: Show Control, OSC, TCP aktivieren. Der Ping alle paar Sekunden zeigt, ob das Pult antwortet.")]
         case .grandma3:
-            return ["grandMA3: UDP \(portText) muss mit der OSC-Zeile am Pult uebereinstimmen. Enable Input und Receive Command aktivieren.",
-                    "Rueckmeldungen nur mit Enable Output und Send auf der Zeile, Zielport = Port dieses Geraets. Die Firewall muss ihn eingehend erlauben."]
+            return [String(localized: "grandMA3: UDP \(portText) muss mit der OSC-Zeile am Pult übereinstimmen. Enable Input und Receive Command aktivieren."),
+                    String(localized: "Rückmeldungen nur mit Enable Output und Send auf der Zeile, Zielport = Port dieses Geräts. Die Firewall muss ihn eingehend erlauben.")]
         }
     }
 
@@ -286,7 +286,7 @@ final class AppModel {
     func restoreSettings(from data: Data) {
         do {
             let b = try SettingsBackup.decode(data, knownAdapters: AdapterChoice.allCases.map(\.rawValue))
-            guard !isActive else { lastError = "Zum Wiederherstellen erst trennen"; return }
+            guard !isActive else { lastError = String(localized: "Zum Wiederherstellen erst trennen"); return }
             if let c = AdapterChoice(rawValue: b.adapterID) { choice = c }
             host = b.host; portText = b.port; listenPortText = b.listenPort
             section = b.section.flatMap(PultSection.init(rawValue:))
@@ -295,10 +295,10 @@ final class AppModel {
             saveMapping()
             lastError = nil
         } catch SettingsBackup.BackupError.newerVersion(let v) {
-            lastError = "Sicherung stammt aus einer neueren App-Version (\(v))"
+            lastError = String(localized: "Sicherung stammt aus einer neueren App-Version (\(v))")
         } catch SettingsBackup.BackupError.unknownAdapter(let a) {
-            lastError = "Unbekanntes Pult in der Sicherung: \(a)"
-        } catch { lastError = "Sicherung nicht lesbar" }
+            lastError = String(localized: "Unbekanntes Pult in der Sicherung: \(a)")
+        } catch { lastError = String(localized: "Sicherung nicht lesbar") }
     }
 
     // MARK: Layout laden und speichern
@@ -321,7 +321,7 @@ final class AppModel {
 
     private func commit() {
         guard layoutEditorEnabled else { return }
-        do { try store.save(layout, compact: compact) } catch { lastError = "Layout nicht gespeichert: \(error.localizedDescription)" }
+        do { try store.save(layout, compact: compact) } catch { lastError = String(localized: String(localized: "Layout nicht gespeichert: \(error.localizedDescription)")) }
     }
 
     var currentPage: LayoutPage {
@@ -352,7 +352,7 @@ final class AppModel {
             selectedWidgetID = w.id
             commit()
         } else {
-            lastError = "Kein Platz mehr auf dieser Seite"
+            lastError = String(localized: String(localized: "Kein Platz mehr auf dieser Seite"))
         }
     }
 
@@ -381,7 +381,7 @@ final class AppModel {
 
     func addPage() {
         guard editMode else { return }
-        let p = layout.addPage(named: "Seite \(layout.pages.count + 1)")
+        let p = layout.addPage(named: String(localized: String(localized: "Seite \(layout.pages.count + 1)")))
         selectedPageID = p.id
         commit()
     }
@@ -408,37 +408,37 @@ final class AppModel {
     var isSearching: Bool { connection == .searching }
     /// Zustand fuer die UI: Timeout ohne Antwort, es wird weiter gepingt.
     var hasNoReply: Bool { connection == .noReply }
-    /// Hilfreicher Hinweistext, nur bei "Keine Antwort vom Pult", sonst nil.
+    /// Hilfreicher Hinweistext, nur bei Keine Antwort vom Pult, sonst nil.
     var statusHint: String? { hasNoReply ? Self.noReplyHint(for: choice) : nil }
 
     static func noReplyHint(for choice: AdapterChoice) -> String {
         switch choice {
         case .chimp:
-            "IP-Adresse und Port pruefen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall pruefen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+            String(localized: "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.")
         case .eos:
-            "IP-Adresse und Port pruefen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall pruefen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+            String(localized: "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.")
         case .grandma3:
-            "IP-Adresse und Port pruefen, Pult im selben Netz, OSC-Eingang am Pult aktivieren, Firewall pruefen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+            String(localized: "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.")
         }
     }
 
     var statusText: String {
         switch connection {
-        case .disconnected: return "Getrennt"
-        case .connecting(let n): return n > 1 ? "Verbinde (Versuch \(n))" : "Verbinde"
-        case .searching: return "Suche Pult ..."
-        case .noReply: return "Keine Antwort vom Pult"
-        case .lost(let s, _): return "Verbindung verloren, neuer Versuch in \(String(format: "%.0f", s)) s"
+        case .disconnected: return String(localized: String(localized: "Getrennt"))
+        case .connecting(let n): return n > 1 ? String(localized: String(localized: "Verbinde (Versuch \(n))")) : String(localized: String(localized: "Verbinde"))
+        case .searching: return String(localized: "Suche Pult ...")
+        case .noReply: return String(localized: "Keine Antwort vom Pult")
+        case .lost(let s, _): return String(localized: "Verbindung verloren, neuer Versuch in \(Int(s.rounded())) s")
         case .connected:
-            let base = demoMode ? "Mock-Pult verbunden" : "\(choice.title) verbunden"
+            let base = demoMode ? String(localized: String(localized: "Mock-Pult verbunden")) : String(localized: String(localized: "\(choice.title) verbunden"))
             switch choice.makeAdapter(demo: demoMode).liveness {
             case .lastReceived:
                 switch peerActivity {
-                case .never: return base + ", noch nichts empfangen"
-                case .recent: return base + ", Pult sendet"
-                case .stale: return base + ", lange nichts empfangen"
+                case .never: return base + String(localized: String(localized: ", noch nichts empfangen"))
+                case .recent: return base + String(localized: String(localized: ", Pult sendet"))
+                case .stale: return base + String(localized: String(localized: ", lange nichts empfangen"))
                 }
-            case .ping: return base + ", Ping ok"
+            case .ping: return base + String(localized: String(localized: ", Ping ok"))
             default: return base
             }
         }
@@ -457,20 +457,20 @@ final class AppModel {
         guard session == nil else { return }
         lastError = nil
         let adapter = choice.makeAdapter(demo: demoMode)
-        var targetHost = host
+        var targetHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
         var targetPort = UInt16(portText) ?? 0
         var spec = adapter.defaultTransport
         if demoMode {
             let server = choice.makeMock()
             do { targetPort = try await server.start() } catch {
-                lastError = "Mock-Pult startet nicht: \(error)"
+                lastError = String(localized: String(localized: "Mock-Pult startet nicht: \(error)"))
                 return
             }
             targetHost = "127.0.0.1"
             mock = server
             if case .udp = spec { spec = .udp(listenPort: nil) }   // Mock antwortet an den Absenderport
         } else {
-            guard targetPort != 0, !targetHost.isEmpty else { lastError = "Host und Port angeben"; return }
+            guard targetPort != 0, !targetHost.isEmpty else { lastError = String(localized: String(localized: "Host und Port angeben")); return }
             if case .udp = spec { spec = .udp(listenPort: UInt16(listenPortText)) }
         }
         let h = targetHost, p = targetPort, sp = spec
@@ -482,7 +482,7 @@ final class AppModel {
         tasks.append(Task { [weak self] in
             for await state in m.stateUpdates {
                 self?.connection = state
-                self?.append("Status: \(state)")
+                self?.append(String(localized: String(localized: "Status: \(state)")))
             }
         })
         tasks.append(Task { [weak self] in
@@ -573,14 +573,14 @@ final class AppModel {
 
     private func send(_ action: ConsoleAction) {
         guard let session, isConnected else {
-            lastError = "Nicht verbunden"
+            lastError = String(localized: String(localized: "Nicht verbunden"))
             return
         }
         lastError = nil
         sentCount += 1
         Task { [weak self] in
             do { try await session.perform(action) } catch {
-                self?.lastError = "Senden fehlgeschlagen: \(error)"
+                self?.lastError = String(localized: String(localized: "Senden fehlgeschlagen: \(error)"))
             }
         }
     }
@@ -600,7 +600,7 @@ final class AppModel {
             }
         }
         if !handled, fb != .heartbeat { unmatchedCount += 1 }
-        if !handled, fb != .heartbeat { append("Rueckmeldung: \(fb)") }
+        if !handled, fb != .heartbeat { append(String(localized: "Rückmeldung: \(fb)")) }
     }
 
     private func append(_ line: String) {

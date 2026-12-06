@@ -68,3 +68,5 @@ grandMA3 onPC oder Pult: in In & Out -> OSC eine Zeile mit UDP, Port und Receive
 Erststart am Pult: 1. grandMA3 onPC oder Pult: OSC-Eintrag in In & Out anlegen (UDP, Port wie in der App), Receive Command = Yes, in der App Verbinden, zuerst Fader 201 und eine Taste pruefen und Abweichungen notieren. 2. Eos: TCP-Port und OSC-Receive aktivieren, Taste Blind pruefen. 3. Chimp: UDP-Port laut Handbuch, einen Fader und einen Encoder pruefen. Ergebnisse in diese Tabelle eintragen.
 
 Chimp-Nachbau (2026-12-06): eine Flaeche "Pult" mit Info-Display oben (zeigt nur echte App-Daten: Verbindung, Faderstaende, Fehler), kurze Fader, Encoder und Tastenfeld mittig, Master und Ziffernblock rechts. Proportionen nach Thomann-Produktfoto (schraege Draufsicht, nur ungefaehr), Handbuch-Abbildung lag nicht vor. Status: nur simuliert, Vergleich mit echtem Pult steht aus.
+| Englisch/Deutsch (String-Katalog, Info.plist-Text) | nicht getestet | Katalog von Hand geschrieben, in der Cloud-Umgebung nicht gebaut (kein Xcode). Auf dem Mac bauen und beide Sprachen im Simulator ansehen. |
+| App-Icon, Privacy-Manifest, Versionsvariablen | nicht getestet | nicht gebaut |
