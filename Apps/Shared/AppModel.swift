@@ -158,17 +158,15 @@ final class AppModel {
 
     // MARK: Werkzeuge (Programmer-Hilfen, nur wo das Pult sie per dokumentiertem Pfad annimmt)
     /// Chimp nimmt Encoder-Drehungen und Tasten des Programmers per OSC an, MA3 und Eos haben dafuer keine geprueften Befehle.
-    var toolsSupported: Bool { choice == .chimp }
-
-    func toolTurn(encoder: Int, delta: Int) {
-        guard toolsSupported, delta != 0, let a = WidgetTarget.encoderTurn(index: encoder).action(turn: delta) else { return }
-        send(a)
+    /// Kennt der aktuelle Pult-Adapter einen belegten Pfad fuer dieses Werkzeug?
+    func toolSupported(_ kind: ToolAction.Kind) -> Bool {
+        choice.makeAdapter(demo: demoMode).supports(tool: kind)
     }
+    var anyToolSupported: Bool { ToolAction.Kind.allCases.contains(where: toolSupported) }
 
-    func toolKey(_ path: String) {
-        guard toolsSupported else { return }
-        let t = WidgetTarget.namedKey(path)
-        if let d = t.action(pressed: true), let u = t.action(pressed: false) { send(d); send(u) }
+    func tool(_ action: ToolAction) {
+        guard toolSupported(action.kind) else { return }
+        send(.tool(action))
     }
 
     // MARK: Live-Zustand
@@ -181,6 +179,10 @@ final class AppModel {
 
     private(set) var connection: ConnectionState = .disconnected
     private(set) var peerActivity: PeerActivity = .never
+    /// Zaehler seit dem Verbinden: gesendete Aktionen, empfangene Rueckmeldungen (ohne Heartbeat), davon nicht zugeordnete.
+    private(set) var sentCount = 0
+    private(set) var receivedCount = 0
+    private(set) var unmatchedCount = 0
     private(set) var lastError: String?
     private(set) var log: [String] = []
 
@@ -248,8 +250,55 @@ final class AppModel {
             case .stale: r.append((false, "Lange nichts vom Pult empfangen"))
             }
         }
+        if isConnected {
+            r.append((nil, "Gesendet: \(sentCount), empfangen: \(receivedCount)" + (unmatchedCount > 0 ? ", davon keinem Element zugeordnet: \(unmatchedCount)" : "")))
+        }
+        r.append(contentsOf: portHints.map { (Bool?.none, $0) })
         if let e = lastError { r.append((false, e)) }
         return r
+    }
+
+    /// Ports und Firewall-Hinweise je Pult. Nur Hinweise aus docs/PROTOCOLS.md, nichts davon ist am Pult geprueft.
+    var portHints: [String] {
+        switch choice {
+        case .chimp:
+            let l = listenPortText.isEmpty ? "9000" : listenPortText
+            return ["Chimp: Senden an UDP \(portText). Rueckmeldungen kommen auf UDP \(l) herein, dort muss die Firewall dieses Geraets eingehend offen sein.",
+                    "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Bei Clients Connected sollte dieses Geraet erscheinen."]
+        case .eos:
+            return ["Eos: TCP \(portText) (Standard 3032). Pult und Geraet im selben Netz, Firewall am Rechner mit Eos-Software pruefen.",
+                    "Am Pult: Show Control, OSC, TCP aktivieren. Der Ping alle paar Sekunden zeigt, ob das Pult antwortet."]
+        case .grandma3:
+            return ["grandMA3: UDP \(portText) muss mit der OSC-Zeile am Pult uebereinstimmen. Enable Input und Receive Command aktivieren.",
+                    "Rueckmeldungen nur mit Enable Output und Send auf der Zeile, Zielport = Port dieses Geraets. Die Firewall muss ihn eingehend erlauben."]
+        }
+    }
+
+    // MARK: Sicherung der Einstellungen und Belegungen
+    func settingsBackupData() -> Data? {
+        let m = Dictionary(uniqueKeysWithValues: midiBindings.map { ($0.key.uuidString, $0.value) })
+        let k = Dictionary(uniqueKeysWithValues: keyBindings.map { ($0.key.uuidString, $0.value) })
+        return try? SettingsBackup(adapterID: choice.rawValue, host: host, port: portText, listenPort: listenPortText,
+                                   section: section?.rawValue, midiMap: m, keyMap: k).encoded()
+    }
+
+    /// Spielt Einstellungen und Mapping zurueck. Das Pult wird dabei auf das der Sicherung gestellt.
+    func restoreSettings(from data: Data) {
+        do {
+            let b = try SettingsBackup.decode(data, knownAdapters: AdapterChoice.allCases.map(\.rawValue))
+            guard !isActive else { lastError = "Zum Wiederherstellen erst trennen"; return }
+            if let c = AdapterChoice(rawValue: b.adapterID) { choice = c }
+            host = b.host; portText = b.port; listenPortText = b.listenPort
+            section = b.section.flatMap(PultSection.init(rawValue:))
+            midiBindings = Dictionary(uniqueKeysWithValues: b.midiMap.compactMap { k, v in UUID(uuidString: k).map { ($0, v) } })
+            keyBindings = Dictionary(uniqueKeysWithValues: b.keyMap.compactMap { k, v in UUID(uuidString: k).map { ($0, v) } })
+            saveMapping()
+            lastError = nil
+        } catch SettingsBackup.BackupError.newerVersion(let v) {
+            lastError = "Sicherung stammt aus einer neueren App-Version (\(v))"
+        } catch SettingsBackup.BackupError.unknownAdapter(let a) {
+            lastError = "Unbekanntes Pult in der Sicherung: \(a)"
+        } catch { lastError = "Sicherung nicht lesbar" }
     }
 
     // MARK: Layout laden und speichern
@@ -456,6 +505,7 @@ final class AppModel {
         session = nil; manager = nil; mock = nil
         connection = .disconnected
         peerActivity = .never
+        sentCount = 0; receivedCount = 0; unmatchedCount = 0
         confirmedValues = [:]; pressedStates = [:]; labels = [:]
     }
 
@@ -477,6 +527,11 @@ final class AppModel {
 
     // MARK: Bedienen (nur im Live Mode)
 
+    /// Ziel des Widgets, bei aktiver Kopplung auf der gemeinsamen Pultseite.
+    private func target(of w: PanelWidget) -> WidgetTarget {
+        w.target.onSharedPage(link.isActive ? link.sharedPage : nil)
+    }
+
     func setValue(_ w: PanelWidget, _ value: Double) {
         guard !editMode else { return }
         let v = min(max(value, 0), 1)
@@ -484,13 +539,13 @@ final class AppModel {
         let step = Int((v * 1000).rounded())
         guard step != lastSent[w.id] else { return }
         lastSent[w.id] = step
-        if let a = w.target.action(forValue: v) { send(a) }
+        if let a = target(of: w).action(forValue: v) { send(a) }
     }
 
     func press(_ w: PanelWidget, down: Bool) {
         guard !editMode else { return }
-        if let a = w.target.action(pressed: down) { send(a) }
-        else if down, let a = w.target.action(command: true) { send(a) }
+        if let a = target(of: w).action(pressed: down) { send(a) }
+        else if down, let a = target(of: w).action(command: true) { send(a) }
     }
 
     /// Langer Druck: Alternativziel (etwa Pause neben Go) kurz druecken und loslassen.
@@ -505,7 +560,7 @@ final class AppModel {
         toggleStates[w.id] = on
         if case .command(let on_) = w.target {
             send(.command(on ? on_ : (w.offCommand ?? on_)))
-        } else if let down = w.target.action(pressed: true), let up = w.target.action(pressed: false) {
+        } else if let down = target(of: w).action(pressed: true), let up = target(of: w).action(pressed: false) {
             send(down); send(up)
         }
     }
@@ -522,6 +577,7 @@ final class AppModel {
             return
         }
         lastError = nil
+        sentCount += 1
         Task { [weak self] in
             do { try await session.perform(action) } catch {
                 self?.lastError = "Senden fehlgeschlagen: \(error)"
@@ -530,10 +586,11 @@ final class AppModel {
     }
 
     private func apply(_ fb: ConsoleFeedback) {
+        if fb != .heartbeat { receivedCount += 1 }
         var handled = false
         for page in layout.pages {
             for w in page.widgets {
-                guard let u = w.target.update(for: fb) else { continue }
+                guard let u = target(of: w).update(for: fb) else { continue }
                 handled = true
                 switch u {
                 case .value(let v): confirmedValues[w.id] = v
@@ -542,6 +599,7 @@ final class AppModel {
                 }
             }
         }
+        if !handled, fb != .heartbeat { unmatchedCount += 1 }
         if !handled, fb != .heartbeat { append("Rueckmeldung: \(fb)") }
     }
 

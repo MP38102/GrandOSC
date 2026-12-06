@@ -1,5 +1,6 @@
 import SwiftUI
 import GrandOSCCore
+import UniformTypeIdentifiers
 
 struct ConsoleView: View {
     @Environment(AppModel.self) private var model
@@ -187,10 +188,20 @@ private struct PageTabs: View {
     }
 }
 
+struct SettingsFile: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}
+
 /// Alle Einstellungen an einem Ort: Pult, Verbindung, Tasten und MIDI, Werkzeuge, Sicherungen, Diagnose, Mehrgeraete-Pult.
 struct SettingsSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var exporting = false
+    @State private var importing = false
 
     var body: some View {
         @Bindable var model = model
@@ -252,6 +263,12 @@ struct SettingsSheet: View {
                         }
                     }
                 }
+                Section("Sicherung der Einstellungen") {
+                    Button("Einstellungen und Belegungen sichern") { exporting = true }
+                    Button("Sicherung wiederherstellen") { importing = true }.disabled(model.isActive)
+                    Text("Enthaelt Pult, Adresse, Ports, Sektion sowie MIDI- und Tastatur-Belegungen als JSON-Datei. Wiederherstellen geht nur im getrennten Zustand.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                }
                 Section("Diagnose") {
                     ForEach(Array(model.diagnosis.enumerated()), id: \.offset) { _, d in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -291,6 +308,14 @@ struct SettingsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+        }
+        .fileExporter(isPresented: $exporting, document: SettingsFile(data: model.settingsBackupData() ?? Data()),
+                      contentType: .json, defaultFilename: "GrandOSC-Einstellungen") { _ in }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            guard case .success(let url) = result else { return }
+            let ok = url.startAccessingSecurityScopedResource()
+            defer { if ok { url.stopAccessingSecurityScopedResource() } }
+            if let d = try? Data(contentsOf: url) { model.restoreSettings(from: d) }
         }
         .frame(minWidth: 460, minHeight: 560)
         .presentationDetents([.large])

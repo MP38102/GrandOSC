@@ -78,6 +78,20 @@ public struct GrandMA3Adapter: ConsoleAdapter {
         case .key(let page, let number, let pressed):
             try validate(page: page, number: number)
             return [OSCMessage("\(root)/\(profile.pageName)\(page)/\(profile.keyName)\(number)", [.int(pressed ? 1 : 0)])]
+        case .tool(let t):
+            // Ueber `/cmd`. Attributnamen (ColorRGB_R/G/B, Pan, Tilt) haengen vom Fixture-Typ ab: Annahme, nicht am Pult geprueft.
+            func pct(_ v: Double) -> Int { Int((min(max(v, 0), 1) * 100).rounded()) }
+            switch t {
+            case .color(let r, let g, let b):
+                return try ["R": r, "G": g, "B": b].sorted { $0.key > $1.key }.flatMap {
+                    try messages(for: .command("Attribute \"ColorRGB_\($0.key)\" At \(pct($0.value))"))
+                }
+            case .panTilt(let pan, let tilt):
+                return try messages(for: .command("Attribute \"Pan\" At \(pct(pan))"))
+                    + messages(for: .command("Attribute \"Tilt\" At \(pct(tilt))"))
+            case .tapTempo, .feature:
+                throw AdapterError.unsupported
+            }
         case .namedKey, .namedFader, .encoder:
             throw AdapterError.unsupported
         }

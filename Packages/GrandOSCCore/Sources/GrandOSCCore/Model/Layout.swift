@@ -72,6 +72,16 @@ public enum WidgetTarget: Codable, Equatable, Sendable {
         }
     }
 
+    /// Legt die gemeinsame Pultseite auf das Ziel. Seite 0 (Master) und benannte Ziele bleiben unveraendert.
+    public func onSharedPage(_ page: Int?) -> WidgetTarget {
+        guard let page, page >= 1 else { return self }
+        switch self {
+        case .fader(let p, let n) where p >= 1: return .fader(page: page, number: n)
+        case .key(let p, let n) where p >= 1: return .key(page: page, number: n)
+        default: return self
+        }
+    }
+
     // MARK: Aktionen
 
     public func action(forValue v: Double) -> ConsoleAction? {
