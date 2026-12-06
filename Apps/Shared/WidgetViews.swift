@@ -33,20 +33,17 @@ struct WidgetContentView: View {
     var body: some View {
         Group {
             switch widget.kind {
-            case .fader: widget.title.contains("Level") ? AnyView(LevelWheel()) : AnyView(FaderWidget(widget: widget))
+            case .fader: widget.title.contains("Level") ? AnyView(LevelWheel(widget: widget)) : AnyView(FaderWidget(widget: widget))
             case .button: ButtonWidget(widget: widget)
             case .toggle: ToggleWidget(widget: widget)
             case .encoder: EncoderWidget(widget: widget)
-            case .label: widget.title == "Display" ? AnyView(InfoDisplay()) : (widget.title == "Handrest" ? AnyView(RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.55)).accessibilityHidden(true)) : widget.title == "Power" ? AnyView(PowerMark()) : AnyView(LabelWidget(widget: widget)))
+            case .label: widget.title == "Display" ? AnyView(InfoDisplay()) : (widget.title == "@cmdline" ? AnyView(CommandLineView()) : widget.title == "Handrest" ? AnyView(RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.55)).accessibilityHidden(true)) : widget.title == "Power" ? AnyView(PowerMark()) : AnyView(LabelWidget(widget: widget)))
             }
         }
         .allowsHitTesting(!model.editMode && !unbound && !model.mappingMode)
         .overlay { if model.mappingMode && !unbound && widget.kind != .label { MappingBadge(widget: widget) } }
-        .compositingGroup()
         // Getrenntes Pult: Elemente sichtbar gedaempft, damit nie der Eindruck entsteht, sie wirkten.
         .opacity(unbound ? 0.72 : (model.isConnected || model.editMode ? 1 : 0.55))
-        .saturation(model.isConnected || model.editMode || unbound ? 0.7 : 0.3)
-        .animation(.easeOut(duration: 0.2), value: model.isConnected)
     }
 }
 
@@ -127,14 +124,10 @@ struct FaderWidget: View {
                         .position(x: cx, y: (travel + cap) / 2)
                     // Leuchtlinie im Schlitz: durchgehend bei belegtem Executor, kraeftiger unterhalb der Kappe
                     if lit {
-                        Capsule().fill(color.opacity(0.55))
-                            .frame(width: 4, height: max(0, travel + cap - 10))
-                            .shadow(color: color.opacity(0.6), radius: 5)
-                            .position(x: cx, y: (travel + cap) / 2)
                         if live {
                             Capsule().fill(color)
-                                .frame(width: 4, height: max(0, CGFloat(value) * travel + cap / 2 - 4))
-                                .shadow(color: color.opacity(0.9), radius: 6)
+                                .frame(width: 3, height: max(0, CGFloat(value) * travel + cap / 2 - 4))
+                                .shadow(color: color.opacity(0.5), radius: 4)
                                 .position(x: cx, y: (travel + cap) - max(0, CGFloat(value) * travel + cap / 2 - 4) / 2 - 2)
                         }
                     } else if !compact && live {
@@ -149,16 +142,15 @@ struct FaderWidget: View {
                     }
                     // Kappe: hellgrau mit weissem Strich
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(LinearGradient(colors: [Theme.faderCap, Theme.faderCap.opacity(0.72)], startPoint: .top, endPoint: .bottom))
-                        .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.5)).frame(height: 1).padding(.horizontal, 2) }
-                        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(.black.opacity(0.5), lineWidth: 1))
+                        .fill(LinearGradient(colors: [Theme.faderCap, Theme.faderCap.opacity(0.8)], startPoint: .top, endPoint: .bottom))
+                        .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.12)).frame(height: 1).padding(.horizontal, 2) }
+                        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(.white.opacity(0.1), lineWidth: 1))
                         .overlay(Capsule().fill(.white).frame(height: 2.5).padding(.horizontal, 5)
                             .shadow(color: .black.opacity(0.45), radius: 0.5, y: 0.5))
                         .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
                         .frame(width: compact ? 30 : min(geo.size.width * 0.62, 38), height: cap)
                         .position(x: cx, y: capY + cap / 2)
                 }
-                .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.78), value: value)
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .local).onChanged { g in
                     model.setValue(widget, 1 - (g.location.y - cap / 2) / travel)
@@ -194,25 +186,23 @@ struct ButtonWidget: View {
                     // Aktiv: leuchtende lila/pinke Unterkante mit Schein nach unten
                     Capsule()
                         .fill(LinearGradient(colors: [Theme.keyGlowPink, Theme.keyGlow], startPoint: .leading, endPoint: .trailing))
-                        .frame(height: 3).padding(.horizontal, 6).padding(.bottom, 1)
+                        .frame(height: 2.5).padding(.horizontal, 3).padding(.bottom, 1)
                         .shadow(color: Theme.keyGlow.opacity(0.9), radius: 5, y: 2)
                         .opacity(lit ? 1 : 0)
                 }
                 .overlay(shape.fill(Color.white.opacity(down ? 0.08 : 0)))
-                .shadow(color: .black.opacity(0.7), radius: 2, y: down ? 0.5 : 2.5)
+                .shadow(color: .black.opacity(0.55), radius: 2, y: down ? 0.5 : 2)
             Text(widget.title)
-                .font(.system(size: 11, weight: lit ? .heavy : .bold))
-                .foregroundStyle(.white)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.white.opacity(lit ? 1 : 0.9))
                 .multilineTextAlignment(.center)
-                .lineLimit(widget.title.contains(" ") ? 2 : 1)
-                .minimumScaleFactor(widget.title.contains(" ") ? 0.6 : 0.5)
-                .allowsTightening(true)
-                .padding(.horizontal, 2).padding(.bottom, lit ? 2 : 0)
+                .lineLimit(2)
+                .fixedSize()
+                .padding(.horizontal, 0).padding(.bottom, lit ? 2 : 0)
         }
-        .padding(2)
+        .padding(1)
         .scaleEffect(down && !reduceMotion ? 0.97 : 1)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: down)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: lit)
+        .transaction { $0.animation = nil }
         .contentShape(Rectangle())
         // Touch-down sendet sofort, Loslassen sendet "up". Jedes Widget hat seine eigene Geste (Multitouch).
         .gesture(DragGesture(minimumDistance: 0)
@@ -274,6 +264,7 @@ struct EncoderWidget: View {
     @State private var stepAngle: Double = 0
     @State private var hapticAngle: Double = 0
     @State private var startValue: Double?
+    @State private var active = false
     @State private var accumulated: CGFloat = 0
     private let pointsPerStep: CGFloat = 12
     /// Winkel pro Raste (Relativ-Encoder) und Haptik-Raster.
@@ -312,13 +303,15 @@ struct EncoderWidget: View {
                     return Theme.encoderColors[Theme.paletteIndex(widget, fallbackDivisor: 9) % Theme.encoderColors.count]
                 }()
                 let lit = model.isConnected || model.editMode
-                let ringWidth = big ? max(6, d * 0.1) : max(3, d * 0.07)
+                let ringWidth = big ? max(8, d * 0.14) : max(4, d * 0.12)
                 ZStack {
                     // Geschlossener Farbring mit weichem Schein
                     Circle().stroke(Color.black.opacity(0.7), lineWidth: ringWidth + 2)
                         .padding(d * 0.03)
-                    Circle().stroke(ring.opacity(lit ? (big || bound ? 0.95 : 0.8) : 0.3), lineWidth: ringWidth)
-                        .shadow(color: ring.opacity(lit ? 0.85 : 0.2), radius: big ? d * 0.1 : d * 0.07)
+                    // Ruhe: gedaempfter Farbring wie am Pult. Beruehrt: Ring leuchtet voll mit hellem Rand.
+                    Circle().stroke(active ? ring : Color(white: big ? 0.15 : 0.22), lineWidth: active ? ringWidth : (big ? ringWidth * 0.7 : 1.5))
+                        .shadow(color: ring.opacity(active ? 0.95 : 0.12), radius: big ? d * 0.14 : d * 0.1)
+                        .overlay(Circle().stroke(Color.white.opacity(active ? 0.5 : 0), lineWidth: max(1.5, ringWidth * 0.25)).padding(ringWidth * 0.35))
                         .padding(d * 0.03 + 1)
                     if absolute {
                         // Wert als hellere Markierung auf dem Ring
@@ -349,13 +342,19 @@ struct EncoderWidget: View {
                 .frame(width: d, height: d)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: value)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: turn)
-                .contentShape(Circle())
-                .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .local)
-                    .onChanged { g in change(g, d: d, absolute: absolute, value: value) }
-                    .onEnded { _ in reset() })
+                .padding(10)
+                // Trefferflaeche: Knopf plus Rand, nicht nur der Kreis. Hohe Prioritaet gegen konkurrierende Gesten.
+                .contentShape(Rectangle())
+                .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                    .onChanged { g in if !active { active = true; Haptics.tap() }; change(g, d: d + 20, absolute: absolute, value: value) }
+                    .onEnded { _ in active = false; reset() })
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        #if DEBUG
+        // Nur fuer Doku-Screenshots (-showcase): ein Encoder und ein kleiner Knopf erscheinen als beruehrt.
+        .onAppear { if ProcessInfo.processInfo.arguments.contains("-showcase"), ["~Enc 3", "~Knob K2", "~Knob E3"].contains(widget.title) { active = true } }
+        #endif
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(widget.title)
         .accessibilityAdjustableAction { dir in
@@ -438,45 +437,81 @@ struct LabelWidget: View {
 
 /// Leichte Haptik beim Tastendruck (nur iPhone und iPad).
 enum Haptics {
+    #if os(iOS)
+    // Vorbereitete Generatoren: ein frisch erzeugter braucht beim ersten Impuls spuerbar laenger.
+    @MainActor private static let selection: UISelectionFeedbackGenerator = { let g = UISelectionFeedbackGenerator(); g.prepare(); return g }()
+    @MainActor private static let impact: UIImpactFeedbackGenerator = { let g = UIImpactFeedbackGenerator(style: .light); g.prepare(); return g }()
+    #endif
     @MainActor static func detent() {
         #if os(iOS)
-        UISelectionFeedbackGenerator().selectionChanged()
+        selection.selectionChanged(); selection.prepare()
         #endif
     }
     @MainActor static func tap() {
         #if os(iOS)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred(intensity: 0.6)
+        impact.impactOccurred(intensity: 0.6); impact.prepare()
         #endif
     }
 }
 
-/// Level-Wheel: senkrechter geriffelter Zylinder, oben und unten abgedunkelt.
+/// Level-Wheel: senkrechter geriffelter Zylinder mit heller Mitte, oben und unten abgedunkelt, leuchtende Kante.
+/// Vertikales Wischen dreht das Rad (Rillen wandern), jede Raste gibt Haptik. Bei MA3 sendet es "At + n" bzw. "At - n".
 struct LevelWheel: View {
+    @Environment(AppModel.self) private var model
+    var widget: PanelWidget?
+    @State private var phase: CGFloat = 0
+    @State private var lastY: CGFloat?
+    @State private var carry: CGFloat = 0
+    @State private var active = false
+    private let pitch: CGFloat = 9   // Abstand der Rillen in Punkten
+
     var body: some View {
         GeometryReader { g in
-            let n = max(8, Int(g.size.height / 4))
+            let h = g.size.height
+            let n = Int(h / pitch) + 2
             ZStack {
-                RoundedRectangle(cornerRadius: 4).fill(Color.black)
-                VStack(spacing: 2) {
+                RoundedRectangle(cornerRadius: 8).fill(Color(white: 0.16))
+                // Rillen laufen mit der Drehung; Helligkeit folgt der Zylinderform
+                ZStack {
                     ForEach(0..<n, id: \.self) { i in
-                        let t = abs(Double(i) / Double(n - 1) - 0.5) * 2
-                        Rectangle().fill(Color(white: 0.34 - 0.22 * t)).frame(height: 2)
+                        let y = (CGFloat(i) * pitch + phase.truncatingRemainder(dividingBy: pitch)) - pitch
+                        let t = abs((y / h) - 0.5) * 2
+                        let shade = max(0.2, 0.86 - 0.66 * pow(t, 1.6))
+                        RoundedRectangle(cornerRadius: 1.5).fill(Color(white: shade))
+                            .frame(height: pitch * 0.5)
+                            .position(x: g.size.width / 2, y: y)
                     }
                 }
-                .padding(.vertical, 3)
-                LinearGradient(colors: [.black.opacity(0.75), .clear, .clear, .black.opacity(0.75)],
-                               startPoint: .top, endPoint: .bottom)
+                .padding(.horizontal, 5)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                LinearGradient(colors: [.black.opacity(0.6), .clear, .white.opacity(0.06), .clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
             }
-            .clipShape(RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(.white.opacity(0.08), lineWidth: 1))
-            .padding(.horizontal, g.size.width * 0.12)
+            .overlay(RoundedRectangle(cornerRadius: 8)
+                .stroke(LinearGradient(colors: [active ? Theme.keyGlowPink : Color.white.opacity(0.1), active ? Theme.keyGlow : Color.white.opacity(0.1)], startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
+            .shadow(color: Theme.keyGlow.opacity(active ? 0.6 : 0), radius: 8)
+            .contentShape(Rectangle())
+            .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                .onChanged { v in
+                    if !active { active = true; Haptics.tap() }
+                    let dy = lastY.map { v.location.y - $0 } ?? 0
+                    lastY = v.location.y
+                    phase += dy
+                    carry += dy
+                    // Aufwaerts = mehr
+                    while abs(carry) >= pitch {
+                        let step = carry > 0 ? -1 : 1
+                        carry -= pitch * (carry > 0 ? 1 : -1)
+                        Haptics.detent()
+                        if let w = widget { model.turn(w, delta: step) }
+                    }
+                }
+                .onEnded { _ in active = false; lastY = nil; carry = 0 })
         }
-        .accessibilityLabel("Level Wheel")
+        .accessibilityLabel("Level-Rad")
     }
 }
 
-
-/// Mapping-Modus: Flaeche zum Waehlen des Lernziels, zeigt die aktuelle Belegung.
 struct MappingBadge: View {
     @Environment(AppModel.self) private var model
     let widget: PanelWidget
@@ -563,9 +598,52 @@ struct InfoDisplay: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .animation(.easeOut(duration: 0.2), value: model.faderValues)
         }
         .background(Color(red: 0.04, green: 0.05, blue: 0.07), in: RoundedRectangle(cornerRadius: 4))
         .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black, lineWidth: 2))
+    }
+}
+
+
+/// Kommandozeile wie am Pult: oben der zuletzt gesendete Befehl, darunter die Eingabe. Tasten und Tastatur schreiben hinein,
+/// "Please" (oder Return) sendet den ganzen Text als einen Befehl.
+struct CommandLineView: View {
+    @Environment(AppModel.self) private var model
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let text = Binding(get: { model.commandLine.text }, set: { model.commandLine.set($0) })
+        VStack(alignment: .leading, spacing: 3) {
+            Text(model.lastCommand.isEmpty ? "Noch kein Befehl gesendet" : model.lastCommand)
+                .font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.silk).lineLimit(1)
+            HStack(spacing: 8) {
+                Text(">").font(.system(size: 16, weight: .bold, design: .monospaced)).foregroundStyle(Theme.encoderColors[0])
+                TextField("Befehl, z. B. Fixture 1 Thru 4 At 100", text: text)
+                    .focused($focused)
+                    .font(.system(size: 16, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.white)
+                    .tint(Theme.encoderColors[0])
+                    .submitLabel(.send)
+                    .onSubmit { model.commandEnter() }
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    .keyboardType(.asciiCapable)
+                    #endif
+                    .autocorrectionDisabled()
+                Button { model.commandLine.backspace() } label: {
+                    Image(systemName: "delete.left").font(.system(size: 16, weight: .semibold)).frame(width: 36, height: 28)
+                }
+                .buttonStyle(.plain).foregroundStyle(Theme.silk).accessibilityLabel("Letztes Zeichen loeschen")
+                Button { model.commandEnter() } label: {
+                    Text("Please").font(.system(size: 12, weight: .bold)).padding(.horizontal, 10).frame(height: 28)
+                        .background(Color(red: 0.54, green: 0.16, blue: 0.19), in: RoundedRectangle(cornerRadius: 6))
+                }
+                .buttonStyle(.plain).foregroundStyle(.white).accessibilityLabel("Befehl senden")
+            }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(Color.black, in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(focused ? Theme.encoderColors[0].opacity(0.8) : Color.white.opacity(0.1), lineWidth: 1))
     }
 }

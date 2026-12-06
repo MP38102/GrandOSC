@@ -34,7 +34,7 @@ final class AppModel {
     private(set) var compact = false
     /// Alle Panels in einer Pultansicht (nur Regular-Breite, nur feste Oberflaeche).
     var showAllPanels = true
-    /// Mac: komplettes Pult in einem Fenster, Executors links und Programmer rechts (Ansicht String(localized: String(localized: "Getrennt")) schaltet es aus).
+    /// Mac: komplettes Pult in einem Fenster, Executors links und Programmer rechts (Ansicht String(localized: "Getrennt") schaltet es aus).
     var showsFullConsole: Bool {
         #if os(macOS)
         showAllPanels && !compact && !layoutEditorEnabled && activeSection == nil && (layout.pages.map(\.name) == ["Executors", "Programmer"] || layout.pages.map(\.name) == ["Pult"])
@@ -71,7 +71,7 @@ final class AppModel {
     private(set) var midiBindings: [UUID: MIDIKey] = [:]
     private(set) var keyBindings: [UUID: String] = [:]
     private(set) var midiRunning = false
-    private(set) var midiInfo = String(localized: String(localized: String(localized: "MIDI aus")))
+    private(set) var midiInfo = String(localized: "MIDI aus")
     private var midi: MIDIManager?
     private var midiTask: Task<Void, Never>?
 
@@ -96,13 +96,13 @@ final class AppModel {
         do { try m.start() } catch { midiInfo = String(localized: "MIDI nicht verfügbar: \(error)"); return }
         midi = m; midiRunning = true
         let n = m.sourceNames.count
-        midiInfo = n == 0 ? String(localized: String(localized: "MIDI aktiv, kein Eingang gefunden")) : String(localized: "MIDI aktiv, \(n) Eingang/Eingänge")
+        midiInfo = n == 0 ? String(localized: "MIDI aktiv, kein Eingang gefunden") : String(localized: "MIDI aktiv, \(n) Eingang/Eingänge")
         midiTask = Task { [weak self] in for await msg in m.incoming { self?.handleMIDI(msg) } }
     }
 
     func stopMIDI() {
         midiTask?.cancel(); midiTask = nil; midi?.stop(); midi = nil
-        midiRunning = false; midiInfo = String(localized: String(localized: String(localized: "MIDI aus")))
+        midiRunning = false; midiInfo = String(localized: "MIDI aus")
     }
 
     private func handleMIDI(_ msg: MIDIMessage) {
@@ -170,12 +170,13 @@ final class AppModel {
     }
 
     // MARK: Live-Zustand
-    private(set) var faderValues: [UUID: Double] = [:]
-    private(set) var confirmedValues: [UUID: Double] = [:]
-    private(set) var pressedStates: [UUID: Bool] = [:]
-    private(set) var toggleStates: [UUID: Bool] = [:]
-    private(set) var labels: [UUID: String] = [:]
-    private(set) var lastTurn: [UUID: Int] = [:]
+    // Pro Widget ein eigener Beobachtungs-Slot: eine Faderbewegung oder ein Tastendruck zeichnet nur dieses eine Element neu.
+    let faderValues = SlotMap<Double>()
+    let confirmedValues = SlotMap<Double>()
+    let pressedStates = SlotMap<Bool>()
+    let toggleStates = SlotMap<Bool>()
+    let labels = SlotMap<String>()
+    let lastTurn = SlotMap<Int>()
 
     private(set) var connection: ConnectionState = .disconnected
     private(set) var peerActivity: PeerActivity = .never
@@ -219,7 +220,7 @@ final class AppModel {
 
     /// Spielt eine Sicherung zurueck. Gilt nur mit aktivem Layout-Editor, die feste Oberflaeche hat nichts zu sichern.
     func restore(_ b: LayoutStore.Backup) {
-        guard layoutEditorEnabled, let l = store.loadBackup(b) else { lastError = String(localized: String(localized: "Sicherung nicht lesbar")); return }
+        guard layoutEditorEnabled, let l = store.loadBackup(b) else { lastError = String(localized: "Sicherung nicht lesbar"); return }
         layout = l
         if !l.pages.contains(where: { $0.id == selectedPageID }) { selectedPageID = l.pages[0].id }
         selectedWidgetID = nil
@@ -231,11 +232,11 @@ final class AppModel {
         var r: [(Bool?, String)] = []
         if demoMode { return [(nil, String(localized: "Simulation: Es läuft ein Mock-Pult in der App, kein echtes Gerät"))] }
         let h = host.trimmingCharacters(in: .whitespaces)
-        r.append((!h.isEmpty, h.isEmpty ? String(localized: String(localized: "Host fehlt")) : String(localized: String(localized: "Host: \(h)"))))
+        r.append((!h.isEmpty, h.isEmpty ? String(localized: "Host fehlt") : String(localized: "Host: \(h)")))
         let port = UInt16(portText)
-        r.append((port != nil && port != 0, port == nil || port == 0 ? String(localized: "Port fehlt oder ist ungültig") : String(localized: String(localized: "Port: \(portText)"))))
+        r.append((port != nil && port != 0, port == nil || port == 0 ? String(localized: "Port fehlt oder ist ungültig") : String(localized: "Port: \(portText)")))
         switch connection {
-        case .disconnected: r.append((nil, String(localized: String(localized: "Nicht verbunden"))))
+        case .disconnected: r.append((nil, String(localized: "Nicht verbunden")))
         case .connecting(let n): r.append((nil, String(localized: "Verbinde, Versuch \(n). Gleiches Netzwerk? Firewall am Pult oder Rechner?")))
         case .searching: r.append((nil, String(localized: "Suche Pult: Ping gesendet, noch keine Antwort")))
         case .noReply:
@@ -243,11 +244,11 @@ final class AppModel {
             r.append((nil, Self.noReplyHint(for: choice)))
         case .lost: r.append((false, String(localized: "Verbindung verloren. Am Pult prüfen: OSC-Eingang aktiv, Port gleich, Gerät im selben WLAN")))
         case .connected:
-            r.append((true, String(localized: String(localized: "Transport steht"))))
+            r.append((true, String(localized: "Transport steht")))
             switch peerActivity {
             case .never: r.append((nil, String(localized: "Noch keine Antwort vom Pult. UDP meldet keinen Fehler, wenn nichts ankommt. Bewege einen Fader und sieh am Pult nach.")))
-            case .recent: r.append((true, String(localized: String(localized: "Pult sendet"))))
-            case .stale: r.append((false, String(localized: String(localized: "Lange nichts vom Pult empfangen"))))
+            case .recent: r.append((true, String(localized: "Pult sendet")))
+            case .stale: r.append((false, String(localized: "Lange nichts vom Pult empfangen")))
             }
         }
         if isConnected {
@@ -321,7 +322,7 @@ final class AppModel {
 
     private func commit() {
         guard layoutEditorEnabled else { return }
-        do { try store.save(layout, compact: compact) } catch { lastError = String(localized: String(localized: "Layout nicht gespeichert: \(error.localizedDescription)")) }
+        do { try store.save(layout, compact: compact) } catch { lastError = String(localized: "Layout nicht gespeichert: \(error.localizedDescription)") }
     }
 
     var currentPage: LayoutPage {
@@ -340,8 +341,8 @@ final class AppModel {
     }
 
     private func resetLiveState() {
-        faderValues = [:]; confirmedValues = [:]; pressedStates = [:]
-        toggleStates = [:]; labels = [:]; lastTurn = [:]; lastSent = [:]
+        faderValues.removeAll(); confirmedValues.removeAll(); pressedStates.removeAll()
+        toggleStates.removeAll(); labels.removeAll(); lastTurn.removeAll(); lastSent = [:]
     }
 
     // MARK: Layout bearbeiten (nur im Edit Mode)
@@ -352,7 +353,7 @@ final class AppModel {
             selectedWidgetID = w.id
             commit()
         } else {
-            lastError = String(localized: String(localized: "Kein Platz mehr auf dieser Seite"))
+            lastError = String(localized: "Kein Platz mehr auf dieser Seite")
         }
     }
 
@@ -381,7 +382,7 @@ final class AppModel {
 
     func addPage() {
         guard editMode else { return }
-        let p = layout.addPage(named: String(localized: String(localized: "Seite \(layout.pages.count + 1)")))
+        let p = layout.addPage(named: String(localized: "Seite \(layout.pages.count + 1)"))
         selectedPageID = p.id
         commit()
     }
@@ -424,21 +425,21 @@ final class AppModel {
 
     var statusText: String {
         switch connection {
-        case .disconnected: return String(localized: String(localized: "Getrennt"))
-        case .connecting(let n): return n > 1 ? String(localized: String(localized: "Verbinde (Versuch \(n))")) : String(localized: String(localized: "Verbinde"))
+        case .disconnected: return String(localized: "Getrennt")
+        case .connecting(let n): return n > 1 ? String(localized: "Verbinde (Versuch \(n))") : String(localized: "Verbinde")
         case .searching: return String(localized: "Suche Pult ...")
         case .noReply: return String(localized: "Keine Antwort vom Pult")
         case .lost(let s, _): return String(localized: "Verbindung verloren, neuer Versuch in \(Int(s.rounded())) s")
         case .connected:
-            let base = demoMode ? String(localized: String(localized: "Mock-Pult verbunden")) : String(localized: String(localized: "\(choice.title) verbunden"))
+            let base = demoMode ? String(localized: "Mock-Pult verbunden") : String(localized: "\(choice.title) verbunden")
             switch choice.makeAdapter(demo: demoMode).liveness {
             case .lastReceived:
                 switch peerActivity {
-                case .never: return base + String(localized: String(localized: ", noch nichts empfangen"))
-                case .recent: return base + String(localized: String(localized: ", Pult sendet"))
-                case .stale: return base + String(localized: String(localized: ", lange nichts empfangen"))
+                case .never: return base + String(localized: ", noch nichts empfangen")
+                case .recent: return base + String(localized: ", Pult sendet")
+                case .stale: return base + String(localized: ", lange nichts empfangen")
                 }
-            case .ping: return base + String(localized: String(localized: ", Ping ok"))
+            case .ping: return base + String(localized: ", Ping ok")
             default: return base
             }
         }
@@ -463,14 +464,14 @@ final class AppModel {
         if demoMode {
             let server = choice.makeMock()
             do { targetPort = try await server.start() } catch {
-                lastError = String(localized: String(localized: "Mock-Pult startet nicht: \(error)"))
+                lastError = String(localized: "Mock-Pult startet nicht: \(error)")
                 return
             }
             targetHost = "127.0.0.1"
             mock = server
             if case .udp = spec { spec = .udp(listenPort: nil) }   // Mock antwortet an den Absenderport
         } else {
-            guard targetPort != 0, !targetHost.isEmpty else { lastError = String(localized: String(localized: "Host und Port angeben")); return }
+            guard targetPort != 0, !targetHost.isEmpty else { lastError = String(localized: "Host und Port angeben"); return }
             if case .udp = spec { spec = .udp(listenPort: UInt16(listenPortText)) }
         }
         let h = targetHost, p = targetPort, sp = spec
@@ -482,7 +483,7 @@ final class AppModel {
         tasks.append(Task { [weak self] in
             for await state in m.stateUpdates {
                 self?.connection = state
-                self?.append(String(localized: String(localized: "Status: \(state)")))
+                self?.append(String(localized: "Status: \(state)"))
             }
         })
         tasks.append(Task { [weak self] in
@@ -506,7 +507,7 @@ final class AppModel {
         connection = .disconnected
         peerActivity = .never
         sentCount = 0; receivedCount = 0; unmatchedCount = 0
-        confirmedValues = [:]; pressedStates = [:]; labels = [:]
+        confirmedValues.removeAll(); pressedStates.removeAll(); labels.removeAll()
     }
 
     #if DEBUG
@@ -516,7 +517,7 @@ final class AppModel {
         await connect()
         try? await Task.sleep(nanoseconds: 1_500_000_000)
         let faders = allWidgets.filter { $0.kind == .fader }
-        let levels = [0.82, 0.35, 0.6, 0.1, 0.95, 0.5, 0.72, 0.25, 0.0, 0.45]
+        let levels = [0.72, 0.0, 0.5, 0.0, 0.88, 0.0, 0.34, 0.0, 0.0, 0.6]
         for (i, w) in faders.enumerated() { faderValues[w.id] = levels[i % levels.count] }
         for w in allWidgets where w.kind == .button && ["Go", "Blind", "Clear", "3", "Rec"].contains(w.title) && w.target != .none {
             if w.title == "Go" && w.rect.col > 12 { continue }
@@ -542,10 +543,36 @@ final class AppModel {
         if let a = target(of: w).action(forValue: v) { send(a) }
     }
 
+    // MARK: Lokale Kommandozeile (MA3)
+    /// Was auf dem Display steht, bis "Please" es als ganzen Befehl sendet.
+    var commandLine = CommandBuffer()
+    private(set) var lastCommand = ""
+
+    func commandEnter() {
+        let text = commandLine.text.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return }
+        guard isConnected else { lastError = "Nicht verbunden"; return }
+        lastCommand = text
+        commandLine.clear()
+        send(.command(text))
+    }
+
+    func commandClear(sending cmd: String) {
+        if commandLine.isEmpty { if !cmd.isEmpty, isConnected { lastCommand = cmd; send(.command(cmd)) } }
+        else { commandLine.clear() }
+    }
+
     func press(_ w: PanelWidget, down: Bool) {
         guard !editMode else { return }
-        if let a = target(of: w).action(pressed: down) { send(a) }
-        else if down, let a = target(of: w).action(command: true) { send(a) }
+        let tgt = target(of: w)
+        switch tgt {
+        case .cmdToken(let t): if down { commandLine.append(t) }; return
+        case .cmdEnter: if down { commandEnter() }; return
+        case .cmdClear(let c): if down { commandClear(sending: c) }; return
+        default: break
+        }
+        if let a = tgt.action(pressed: down) { send(a) }
+        else if down, let a = tgt.action(command: true) { send(a) }
     }
 
     /// Langer Druck: Alternativziel (etwa Pause neben Go) kurz druecken und loslassen.
@@ -573,14 +600,14 @@ final class AppModel {
 
     private func send(_ action: ConsoleAction) {
         guard let session, isConnected else {
-            lastError = String(localized: String(localized: "Nicht verbunden"))
+            lastError = String(localized: "Nicht verbunden")
             return
         }
         lastError = nil
         sentCount += 1
         Task { [weak self] in
             do { try await session.perform(action) } catch {
-                self?.lastError = String(localized: String(localized: "Senden fehlgeschlagen: \(error)"))
+                self?.lastError = String(localized: "Senden fehlgeschlagen: \(error)")
             }
         }
     }
@@ -607,4 +634,24 @@ final class AppModel {
         log.append(line)
         if log.count > 80 { log.removeFirst(log.count - 80) }
     }
+}
+
+/// Ein beobachtbarer Wert fuer genau ein Widget.
+@Observable final class Slot<V> {
+    var value: V?
+    init(_ value: V? = nil) { self.value = value }
+}
+
+/// Dictionary mit Beobachtung pro Schluessel: Lesen im View-Body registriert nur den einen Slot.
+final class SlotMap<V> {
+    private var slots: [UUID: Slot<V>] = [:]
+    private func slot(_ id: UUID) -> Slot<V> {
+        if let s = slots[id] { return s }
+        let s = Slot<V>(); slots[id] = s; return s
+    }
+    subscript(id: UUID) -> V? {
+        get { slot(id).value }
+        set { slot(id).value = newValue }
+    }
+    func removeAll() { for s in slots.values where s.value != nil { s.value = nil } }
 }

@@ -13,7 +13,7 @@ private enum TargetType: String, CaseIterable, Identifiable {
         case .key: self = .key
         case .namedFader: self = .namedFader
         case .namedKey: self = .namedKey
-        case .command: self = .command
+        case .command, .cmdToken, .cmdEnter, .cmdClear, .attribute: self = .command
         case .encoderTurn: self = .encoder
         }
     }
@@ -93,6 +93,8 @@ struct InspectorView: View {
                     TextField("Befehl für „aus“ (optional)", text: Binding(get: { widget.offCommand ?? "" },
                         set: { v in model.updateWidget(widget.id) { $0.offCommand = v.isEmpty ? nil : v } }))
                 }
+            case .cmdToken, .cmdEnter, .cmdClear, .attribute:
+                Text(widget.target.summary).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
             case .encoderTurn(let i):
                 intField("Encoder", i) { v in model.updateWidget(widget.id) { $0.target = .encoderTurn(index: v) } }
             }

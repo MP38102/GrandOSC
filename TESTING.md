@@ -64,9 +64,18 @@ grandMA3 onPC oder Pult: in In & Out -> OSC eine Zeile mit UDP, Port und Receive
 | Eos-Profil Gesamtpult | nur gebaut | Zielzuordnung nur wenige Tasten, Sichtpruefung steht aus |
 | iPhone hoch und quer | nur simuliert | iPhone 17 Simulator, docs/screenshots/20261205-2300-iphone |
 | Tastennamen im Gesamtpult (Chimp keypad, Eos) | Annahme | aus Doku abgeleitet, nicht am Pult geprueft |
+| Englisch/Deutsch (String-Katalog, Info.plist-Text) | nicht getestet | Katalog von Hand geschrieben, in der Cloud-Umgebung nicht gebaut (kein Xcode). Auf dem Mac bauen und beide Sprachen im Simulator ansehen. |
+| App-Icon, Privacy-Manifest, Versionsvariablen | nicht getestet | nicht gebaut |
 
 Erststart am Pult: 1. grandMA3 onPC oder Pult: OSC-Eintrag in In & Out anlegen (UDP, Port wie in der App), Receive Command = Yes, in der App Verbinden, zuerst Fader 201 und eine Taste pruefen und Abweichungen notieren. 2. Eos: TCP-Port und OSC-Receive aktivieren, Taste Blind pruefen. 3. Chimp: UDP-Port laut Handbuch, einen Fader und einen Encoder pruefen. Ergebnisse in diese Tabelle eintragen.
 
 Chimp-Nachbau (2026-12-06): eine Flaeche "Pult" mit Info-Display oben (zeigt nur echte App-Daten: Verbindung, Faderstaende, Fehler), kurze Fader, Encoder und Tastenfeld mittig, Master und Ziffernblock rechts. Proportionen nach Thomann-Produktfoto (schraege Draufsicht, nur ungefaehr), Handbuch-Abbildung lag nicht vor. Status: nur simuliert, Vergleich mit echtem Pult steht aus.
-| Englisch/Deutsch (String-Katalog, Info.plist-Text) | nicht getestet | Katalog von Hand geschrieben, in der Cloud-Umgebung nicht gebaut (kein Xcode). Auf dem Mac bauen und beide Sprachen im Simulator ansehen. |
-| App-Icon, Privacy-Manifest, Versionsvariablen | nicht getestet | nicht gebaut |
+
+## Nachtrag 2026-12-06: MA3 Kommandozeile, Encoder, Performance
+
+Ursache "Ziffern gehen nicht": Die MA3-Ziffern und Schluesselwoerter (7, At, Thru, Please ...) hatten gar kein Ziel (Elemente gedaempft, ohne Wirkung). Die MA3 nimmt per OSC keine einzelnen Tasten der Kommandozeile an, nur `/cmd` mit ganzem Text. Jetzt baut die App lokal eine Kommandozeile (Display oben, auch per Tastatur editierbar) und sendet sie mit "Please" als einen `/cmd`. Direktbefehle (Go+, Pause, Blind, Highlight, Oops ...) gehen sofort.
+
+- Automatisiert: Zeilenpuffer (Aufbau, Ziffern kleben, Rueckschritt), MA3-Tastenbelegung, relative Encoder-Befehle (`Attribute "Pan" At + 5`, Level-Rad `At + 2`). 95 Tests gruen.
+- Gegen echtes grandMA3 onPC 2.5.1.1 (Mac, 192.168.178.80:8000, iPad-Simulator als Sender): Pro "Please" und pro Encoder-Raste legt onPC einen Undo-Schritt an (Dateien in `onpc/temp/undo`), also kommt jeder `/cmd` an. Nicht belegt: ob der Befehlstext syntaktisch akzeptiert wird und was er in der 3D-Ansicht bewirkt, weil von onPC kein Fenster-Screenshot zu bekommen war (kein Fenster fuer die Automatisierung sichtbar). Auch ein bewusst unsinniger Befehl erzeugte einen Undo-Schritt, der Undo-Zaehler allein beweist also nur den Empfang.
+- Nur Simulator: Touch-Down-Aufleuchten, Encoder-Drehgeste (Kreisbahn), Haptik. Nicht auf echtem iPad gemessen.
+- Performance: nicht mit Instruments profiliert. Behoben wurden konkrete Ursachen im Code: ein Beobachtungs-Slot pro Widget statt eines Dictionaries, das bei jeder Bewegung alle Fader und Tasten neu zeichnete; Feder-Animation an der Faderkappe und Tasten-Animationen entfernt; Saturations-Filter und Compositing-Gruppe pro Widget entfernt; Haptik-Generatoren vorbereitet; Dauer-Puls im Statuspunkt nur noch beim Suchen.

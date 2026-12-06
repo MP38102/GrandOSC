@@ -232,7 +232,7 @@ func starterLayoutsAreValidAndUseOnlyAdapterFriendlyTargets(adapterID: String, c
 func surfacesAreValidStableAndTranslatable(adapterID: String, compact: Bool) throws {
     let l = ConsoleLayout.surface(adapterID: adapterID, compact: compact)
     try l.validate()
-    #expect(l.pages.map(\.name) == (!compact ? (adapterID == "chimp" ? ["Pult"] : ["Executors", "Programmer"]) : ["Playback", "Programmer", "Befehle"]))
+    #expect(l.pages.map(\.name) == (!compact ? (adapterID == "chimp" || adapterID == "grandma3" ? ["Pult"] : ["Executors", "Programmer"]) : ["Playback", "Programmer", "Befehle"]))
     #expect(l == ConsoleLayout.surface(adapterID: adapterID, compact: compact))   // stabile IDs
     let adapter: any ConsoleAdapter = switch adapterID {
     case "grandma3": GrandMA3Adapter()
@@ -257,4 +257,45 @@ func surfacesAreValidStableAndTranslatable(adapterID: String, compact: Bool) thr
 
 @Test func demoModeIsOffByDefault() {
     #expect(AppDefaults.demoMode == false)
+}
+
+@Suite("MA3 Kommandozeile")
+struct CommandBufferTests {
+    @Test func buildsCommandFromKeys() {
+        var b = CommandBuffer()
+        for t in ["Fixture", "1", "Thru", "4", "At", "1", "0", "0"] { b.append(t) }
+        #expect(b.text == "Fixture 1 Thru 4 At 100")
+        b.backspace(); b.backspace()
+        #expect(b.text == "Fixture 1 Thru 4 At 1")
+        b.backspace(); b.backspace()
+        #expect(b.text == "Fixture 1 Thru 4")
+        b.clear()
+        #expect(b.isEmpty)
+    }
+
+    @Test func decimalPointGluesToDigits() {
+        var b = CommandBuffer()
+        for t in ["At", "1", "2", ".", "5"] { b.append(t) }
+        #expect(b.text == "At 12.5")
+    }
+
+    @Test func ma3KeypadKeysFillBufferInsteadOfSendingSingly() {
+        let all = ConsoleLayout.surface(adapterID: "grandma3", compact: false).pages.flatMap(\.widgets)
+        func target(_ t: String) -> WidgetTarget? { all.first { $0.kind == .button && $0.title == t }?.target }
+        #expect(target("7") == .cmdToken("7"))
+        #expect(target("At") == .cmdToken("At"))
+        #expect(target("Fixture") == .cmdToken("Fixture"))
+        #expect(target("Please") == .cmdEnter)
+        #expect(target("Go +") == .command("Go+"))
+    }
+
+    @Test func ma3EncodersTurnAttributesRelatively() throws {
+        let t = WidgetTarget.attribute("Pan", step: 5)
+        #expect(t.action(turn: 2) == .command("Attribute \"Pan\" At + 10"))
+        #expect(t.action(turn: -1) == .command("Attribute \"Pan\" At - 5"))
+        #expect(WidgetTarget.attribute("", step: 2).action(turn: 3) == .command("At + 6"))
+        let all = ConsoleLayout.surface(adapterID: "grandma3", compact: false).pages.flatMap(\.widgets)
+        #expect(all.filter { $0.kind == .encoder && $0.target != .none }.count >= 5)
+        #expect(all.contains { $0.kind == .label && $0.title == "@cmdline" })
+    }
 }

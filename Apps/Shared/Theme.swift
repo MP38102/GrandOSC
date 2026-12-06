@@ -33,18 +33,18 @@ enum Theme {
         Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
     /// Tastenkappe: Verlauf von oben nach unten.
-    static let keyFaceTop = hex(0x3C3E43)
-    static let keyFaceBottom = hex(0x2B2C30)
+    static let keyFaceTop = hex(0x303135)
+    static let keyFaceBottom = hex(0x242528)
     static let keyEdgeLight = Color.white.opacity(0.22)
     static let keyEdgeDark = Color.black.opacity(0.6)
     /// Leuchtende Unterkante aktiver Tasten (lila/pink).
-    static let keyGlow = hex(0xC25BFF)
-    static let keyGlowPink = hex(0xFF4FA8)
+    static let keyGlow = hex(0x8A6CF0)
+    static let keyGlowPink = hex(0xA68BFF)
     /// Grosse Encoder: rot, blau, lila, tuerkis.
     static let encoderColors: [Color] = [hex(0xFF3B4E), hex(0x3B7BFF), hex(0xA45CFF), hex(0x2FD3C8)]
     /// Fader-Streifen je Executor: gelb, gruen, orange, blau, rot, lila.
-    static let faderColors: [Color] = [hex(0xFFD60A), hex(0x34E06B), hex(0xFF8A1F), hex(0x3B8BFF), hex(0xFF3B4E), hex(0xA45CFF)]
-    static let faderCap = hex(0xC9CBD0)
+    static let faderColors: [Color] = [hex(0x4C8DFF), hex(0x35B8C4), hex(0x9B72F2), hex(0x4C8DFF), hex(0x35B8C4), hex(0x9B72F2)]
+    static let faderCap = hex(0x3A3C42)
     /// Farbindex aus der Zahl im Titel (1-basiert), sonst aus der Spalte.
     static func paletteIndex(_ w: PanelWidget, fallbackDivisor: Int) -> Int {
         let digits = w.title.filter(\.isNumber)
