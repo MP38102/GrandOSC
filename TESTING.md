@@ -26,6 +26,13 @@ Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 84 auto
 | Tasten-Adresse `/PageN/KeyNNN` und Objektbindungen MA3 | Annahme | aus Doku abgeleitet, nicht verifiziert |
 | Eos Tastennamen (go_0, stop_back_0, blind) | Annahme | nicht verifiziert |
 | Eos echt, Chimp echt | nicht getestet | keine Hardware |
+| Lichtengine (Patch-Pruefung, Szenen, Fades, Chaser-Richtungen, Beat-Sync, HTP/Prioritaet, Effekte, Mover-Grenzen und 16 Bit, Flash/Solo/Gruppen, Super Scene, Tap und MIDI-Clock) | automatisiert | `LightingTests`, reine Logik mit Zeit von aussen |
+| Art-Net- und sACN-Paketbau | automatisiert gegen eigene Erwartung | Bytefolgen aus der Spezifikation aus dem Gedaechtnis, an keinem Node getestet |
+| Trigger-Belegung, Art-Net-Eingang-Parser, DMX-In-Flanken, Beat-Erkennung (synthetische Impulse), OFL-Import (selbst geschriebenes JSON) | automatisiert | `LightingRound2Tests`, 109 Tests gesamt |
+| Show speichern und laden (Roundtrip, Version, Backup), GDTF-Import (ZIP gespeichert und Deflate, Modi, Feinkanaele, kaputte Eingaben) | automatisiert | `ShowGDTFTests`, 113 Tests gesamt, GDTF nur mit selbst gebautem ZIP |
+| 3D-Visualizer, 2D-Ansicht, Patch-/Profil-Editor, Mikrofon-Beat, Sperre, MIDI-/Art-Net-Eingang in der App | nur gebaut | mac und iPad bauen, nicht bedient, kein Screenshot |
+| DMX-Ausgabe ins Netz, Licht-Fenster am Mac, Licht in Werkzeuge (iPad) | nur gebaut | beide App-Ziele bauen, Oberflaeche nicht bedient |
+| Daslight-Funktionen insgesamt | siehe docs/DASLIGHT.md | Matrix mit machbar/nicht machbar, Chimp-Empfang von Art-Net/sACN offen |
 | Textkanal (MA2 Telnet, Titan) | nicht implementiert | nur Vertrag im Kern |
 | grandMA2 | nicht umgesetzt | |
 

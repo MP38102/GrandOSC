@@ -19,6 +19,7 @@ struct ToolsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                NavigationLink("Licht: eigene DMX-Engine (Szenen, Chaser, Effekte)") { LightingView() }
                 if !model.anyToolSupported {
                     Text("Dieses Pult hat keinen Befehl fuer diese Werkzeuge. Sie bleiben sichtbar, senden aber nichts.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
