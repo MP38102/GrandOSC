@@ -37,7 +37,7 @@ final class AppModel {
     /// Mac: komplettes Pult in einem Fenster, Executors links und Programmer rechts (Ansicht "Getrennt" schaltet es aus).
     var showsFullConsole: Bool {
         #if os(macOS)
-        showAllPanels && !compact && !layoutEditorEnabled && activeSection == nil && layout.pages.map(\.name) == ["Executors", "Programmer"]
+        showAllPanels && !compact && !layoutEditorEnabled && activeSection == nil && (layout.pages.map(\.name) == ["Executors", "Programmer"] || layout.pages.map(\.name) == ["Pult"])
         #else
         false
         #endif

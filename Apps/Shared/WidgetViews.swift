@@ -37,7 +37,7 @@ struct WidgetContentView: View {
             case .button: ButtonWidget(widget: widget)
             case .toggle: ToggleWidget(widget: widget)
             case .encoder: EncoderWidget(widget: widget)
-            case .label: LabelWidget(widget: widget)
+            case .label: widget.title == "Display" ? AnyView(InfoDisplay()) : AnyView(LabelWidget(widget: widget))
             }
         }
         .allowsHitTesting(!model.editMode && !unbound && !model.mappingMode)
@@ -453,5 +453,44 @@ struct MappingBadge: View {
         .animation(.easeOut(duration: 0.18), value: learning)
         .accessibilityLabel("Belegung fuer \(widget.title)")
         .accessibilityHint("Tippen zum Belegen, lange druecken zum Loeschen")
+    }
+}
+
+
+/// Info-Display im Bereich des Pult-Touchscreens: zeigt nur, was die App wirklich weiss (Verbindung, Faderstaende, Fehler).
+struct InfoDisplay: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let faders = model.allWidgets.filter { $0.kind == .fader && !$0.title.hasPrefix("Master") }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Circle().fill(model.statusColor).frame(width: 8, height: 8)
+                Text(model.statusText).font(.system(size: 13, weight: .semibold))
+                Spacer()
+                Text(model.choice.title.uppercased()).font(.system(size: 11, weight: .semibold)).tracking(1).foregroundStyle(Theme.textMuted)
+            }
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(faders) { w in
+                    let v = model.faderValues[w.id] ?? 0
+                    VStack(spacing: 4) {
+                        ZStack(alignment: .bottom) {
+                            RoundedRectangle(cornerRadius: 2).fill(Color.white.opacity(0.06))
+                            RoundedRectangle(cornerRadius: 2).fill(Theme.executor[0].opacity(0.9)).frame(maxHeight: .infinity)
+                                .scaleEffect(y: max(CGFloat(v), 0.001), anchor: .bottom)
+                        }
+                        Text(model.labels[w.id] ?? "Exec \(w.title)").font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Theme.textMuted).lineLimit(1).minimumScaleFactor(0.7)
+                        Text("\(Int((v * 100).rounded()))").font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: model.faderValues)
+            if let e = model.lastError { Text(e).font(.system(size: 11)).foregroundStyle(Theme.error) }
+        }
+        .padding(12)
+        .background(Color(red: 0.05, green: 0.06, blue: 0.08), in: RoundedRectangle(cornerRadius: 4))
+        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black, lineWidth: 2))
     }
 }

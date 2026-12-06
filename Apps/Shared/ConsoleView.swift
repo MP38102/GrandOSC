@@ -12,6 +12,14 @@ struct ConsoleView: View {
 
     private var compact: Bool { sizeClass == .compact }
 
+    /// Mac: Fenster in dem Seitenverhaeltnis oeffnen, das zur Pultflaeche passt (Chimp annaehernd wie das Pult, MA3 und Eos breit).
+    private func fitWindow() {
+        #if os(macOS)
+        let size = model.choice == .chimp ? CGSize(width: 1420, height: 900) : CGSize(width: 1500, height: 740)
+        DispatchQueue.main.async { NSApp.windows.first { $0.isVisible && $0.canBecomeMain }?.setContentSize(size) }
+        #endif
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             TopBar(showConnection: $showConnection, showLog: $showLog, showTools: $showTools)
@@ -40,7 +48,8 @@ struct ConsoleView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Theme.background.ignoresSafeArea())
         .foregroundStyle(Theme.text)
-        .onAppear { model.setCompact(compact) }
+        .onAppear { model.setCompact(compact); fitWindow() }
+        .onChange(of: model.choice) { fitWindow() }
         .onChange(of: sizeClass) { model.setCompact(compact) }
         .sheet(isPresented: $showConnection) { ConnectionSheet() }
         .sheet(isPresented: $showLog) { LogSheet() }
