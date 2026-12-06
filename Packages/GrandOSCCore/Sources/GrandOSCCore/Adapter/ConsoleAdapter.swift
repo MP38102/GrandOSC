@@ -24,6 +24,8 @@ public enum ConsoleAction: Equatable, Sendable {
     case namedFader(name: String, value: Double)
     /// Drehgeber, relative Drehung in Rasterschritten (negativ = links).
     case encoder(index: Int, delta: Int)
+    /// Programmer-Werkzeuge. Jeder Adapter entscheidet je Werkzeug, ob es einen belegten Pfad gibt (sonst `unsupported`).
+    case tool(ToolAction)
 
     var requiredCapability: ConsoleCapabilities {
         switch self {
@@ -31,6 +33,34 @@ public enum ConsoleAction: Equatable, Sendable {
         case .fader, .namedFader: .faders
         case .key, .namedKey: .keys
         case .encoder: .encoders
+        case .tool: []
+        }
+    }
+}
+
+/// Programmer-Werkzeuge der App. Werte normiert 0...1, Merkmalnamen wie in der Chimp-Anleitung (intensity, position, color, gobo ...).
+public enum ToolAction: Equatable, Sendable {
+    case tapTempo(bpm: Double)
+    case color(red: Double, green: Double, blue: Double)
+    case panTilt(pan: Double, tilt: Double)
+    case feature(String)
+
+    public enum Kind: String, CaseIterable, Sendable { case tapTempo, color, panTilt, feature }
+    public var kind: Kind {
+        switch self {
+        case .tapTempo: .tapTempo
+        case .color: .color
+        case .panTilt: .panTilt
+        case .feature: .feature
+        }
+    }
+    /// Beispielaktion zum Pruefen, ob ein Adapter das Werkzeug kennt.
+    public static func sample(_ k: Kind) -> ToolAction {
+        switch k {
+        case .tapTempo: .tapTempo(bpm: 120)
+        case .color: .color(red: 1, green: 0, blue: 0)
+        case .panTilt: .panTilt(pan: 0.5, tilt: 0.5)
+        case .feature: .feature("gobo")
         }
     }
 }
@@ -133,6 +163,11 @@ extension ConsoleAdapter {
     public func handshakeMessages() -> [OSCMessage] { [] }
     public var textChannel: TextChannelKind? { nil }
     public var defaultPort: UInt16? { nil }
+
+    /// Hat der Adapter fuer dieses Werkzeug einen Pfad?
+    public func supports(tool kind: ToolAction.Kind) -> Bool {
+        (try? messages(for: .tool(.sample(kind)))) != nil
+    }
 
     func checkSupport(_ action: ConsoleAction) throws {
         guard capabilities.contains(action.requiredCapability) else { throw AdapterError.unsupported }

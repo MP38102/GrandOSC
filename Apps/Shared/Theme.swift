@@ -1,4 +1,5 @@
 import SwiftUI
+import GrandOSCCore
 
 /// Farben aus DESIGN.md.
 enum Theme {
@@ -26,4 +27,37 @@ enum Theme {
         Color(red: 0x9C / 255, green: 0x8C / 255, blue: 1.0), Color(red: 0.36, green: 0.78, blue: 0.35),
         Color(red: 1.0, green: 0.62, blue: 0.11),
     ]
+
+    // MARK: Pult-Palette (zentral)
+    private static func hex(_ v: UInt32) -> Color {
+        Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+    }
+    /// Tastenkappe: Verlauf von oben nach unten.
+    static let keyFaceTop = hex(0x3C3E43)
+    static let keyFaceBottom = hex(0x2B2C30)
+    static let keyEdgeLight = Color.white.opacity(0.22)
+    static let keyEdgeDark = Color.black.opacity(0.6)
+    /// Leuchtende Unterkante aktiver Tasten (lila/pink).
+    static let keyGlow = hex(0xC25BFF)
+    static let keyGlowPink = hex(0xFF4FA8)
+    /// Grosse Encoder: rot, blau, lila, tuerkis.
+    static let encoderColors: [Color] = [hex(0xFF3B4E), hex(0x3B7BFF), hex(0xA45CFF), hex(0x2FD3C8)]
+    /// Fader-Streifen je Executor: gelb, gruen, orange, blau, rot, lila.
+    static let faderColors: [Color] = [hex(0xFFD60A), hex(0x34E06B), hex(0xFF8A1F), hex(0x3B8BFF), hex(0xFF3B4E), hex(0xA45CFF)]
+    static let faderCap = hex(0xC9CBD0)
+    /// Farbindex aus der Zahl im Titel (1-basiert), sonst aus der Spalte.
+    static func paletteIndex(_ w: PanelWidget, fallbackDivisor: Int) -> Int {
+        let digits = w.title.filter(\.isNumber)
+        if let n = Int(digits), n > 0 { return n - 1 }
+        return max(0, w.rect.col / max(1, fallbackDivisor))
+    }
+    /// Kleine Knoepfe: Verlauf ueber die Reihe rot -> pink -> lila -> blau (t von 0 bis 1).
+    static func knobGradient(_ t: Double) -> Color {
+        let stops: [(Double, Double, Double)] = [(1.0, 0.23, 0.31), (1.0, 0.31, 0.66), (0.64, 0.36, 1.0), (0.23, 0.48, 1.0)]
+        let x = min(max(t, 0), 1) * Double(stops.count - 1)
+        let i = min(Int(x), stops.count - 2)
+        let f = x - Double(i)
+        let a = stops[i], b = stops[i + 1]
+        return Color(red: a.0 + (b.0 - a.0) * f, green: a.1 + (b.1 - a.1) * f, blue: a.2 + (b.2 - a.2) * f)
+    }
 }

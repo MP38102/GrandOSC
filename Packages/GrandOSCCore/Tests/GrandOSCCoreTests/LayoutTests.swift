@@ -254,3 +254,7 @@ func surfacesAreValidStableAndTranslatable(adapterID: String, compact: Bool) thr
     #expect(c.bound > 0)
     if adapterID == "chimp" && compact { #expect(c.arrangementOnly == 0) }
 }
+
+@Test func demoModeIsOffByDefault() {
+    #expect(AppDefaults.demoMode == false)
+}

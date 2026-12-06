@@ -5,6 +5,22 @@ public struct UDPDatagram: Sendable {
     public let data: Data
     /// Antwortet an den Absender dieses Datagramms.
     public let reply: @Sendable (Data) -> Void
+    /// Absenderadresse ohne Port und Schnittstelle (z. B. "192.168.0.10"), falls bekannt.
+    public let remoteHost: String?
+
+    public init(data: Data, reply: @escaping @Sendable (Data) -> Void, remoteHost: String? = nil) {
+        self.data = data
+        self.reply = reply
+        self.remoteHost = remoteHost
+    }
+
+    /// Gleicht eine Absenderadresse mit einem Ziel ab. `::ffff:` und Schnittstellenzusatz (`%en0`) werden ignoriert.
+    static func normalizeHost(_ s: String) -> String {
+        var h = s.lowercased()
+        if let i = h.firstIndex(of: "%") { h = String(h[..<i]) }
+        if h.hasPrefix("::ffff:") { h = String(h.dropFirst(7)) }
+        return h
+    }
 }
 
 public enum TransportError: Error, Equatable {
@@ -101,9 +117,17 @@ public final class UDPListener: @unchecked Sendable {
         conn.receiveMessage { [weak self] data, _, _, error in
             guard let self else { return }
             if let data, !data.isEmpty {
+                var remote: String?
+                if case .hostPort(let host, _) = conn.endpoint {
+                    switch host {
+                    case .ipv4(let a): remote = "\(a)"
+                    case .ipv6(let a): remote = "\(a)"
+                    default: break
+                    }
+                }
                 continuation.yield(UDPDatagram(data: data, reply: { reply in
                     conn.send(content: reply, completion: .idempotent)
-                }))
+                }, remoteHost: remote))
             }
             if error == nil {
                 receive(on: conn)

@@ -8,17 +8,22 @@ public struct ChimpProfile: Codable, Equatable, Sendable {
     /// Obergrenze des Faderwertes. Das Handbuch nennt "0 < 1000".
     public var faderMax: Double
     /// Sendet `/ping` regelmaessig (TouchOSC-Einstellung "Send Ping", 60 s).
+    /// Nicht mehr ausgewertet: der Ping ist jetzt der Verbindungstest und laeuft immer.
     public var sendPing: Bool
+    /// Abstand der Pings (zugleich Wiederholung bei der Suche nach dem Pult).
     public var pingInterval: TimeInterval
+    /// Sekunden ohne jede Nachricht vom Pult, bis die Verbindung als verloren gilt.
+    public var lostAfter: TimeInterval
     /// Port, auf dem die Konsole Clients anspricht (TouchOSC "OSC Port (incoming)"). Nur Voreinstellung fuer den Empfang.
     public var listenPort: UInt16
 
     public init(numberFormat: NumberFormat = .float, faderMax: Double = 1000, sendPing: Bool = true,
-                pingInterval: TimeInterval = 60, listenPort: UInt16 = 9000) {
+                pingInterval: TimeInterval = 1.5, lostAfter: TimeInterval = 10, listenPort: UInt16 = 9000) {
         self.numberFormat = numberFormat
         self.faderMax = faderMax
         self.sendPing = sendPing
         self.pingInterval = pingInterval
+        self.lostAfter = lostAfter
         self.listenPort = listenPort
     }
 
@@ -46,12 +51,15 @@ public struct ChimpAdapter: ConsoleAdapter {
 
     public var defaultTransport: TransportSpec { .udp(listenPort: profile.listenPort) }
 
-    /// Die Konsole hat kein Ping mit Antwort. Wir zeigen nur "zuletzt empfangen".
-    public var liveness: LivenessPolicy { .lastReceived(staleAfter: profile.pingInterval * 2 + 10) }
-
-    public var keepAlive: KeepAlive? {
-        profile.sendPing ? KeepAlive(message: OSCMessage("/ping"), interval: profile.pingInterval) : nil
+    /// UDP kennt keine Verbindung. Verbunden gilt erst, wenn das Pult auf `/ping` geantwortet (oder sonst etwas
+    /// gesendet) hat. Der Ping dient zugleich als Keep-alive fuer das Pult. Bleibt es `lostAfter` Sekunden still,
+    /// gilt die Verbindung als verloren.
+    public var liveness: LivenessPolicy {
+        .ping(message: OSCMessage("/ping"), interval: profile.pingInterval, timeout: profile.lostAfter)
     }
+
+    /// Der Ping aus `liveness` ersetzt das Keep-alive.
+    public var keepAlive: KeepAlive? { nil }
 
     // MARK: Dokumentierte Pfade
 
@@ -132,11 +140,24 @@ public struct ChimpAdapter: ConsoleAdapter {
             }
         case .command:
             throw AdapterError.unsupported
+        case .tool(let t):
+            switch t {
+            case .feature(let f):
+                guard Self.isDocumentedKey("programmer/feature/select/\(f)") else { throw AdapterError.invalidArgument("Unbekanntes Merkmal \(f)") }
+                return [OSCMessage("/chimp/programmer/feature/select/\(f)", [num(1)])]
+            case .panTilt(let pan, let tilt):
+                // Pfad gesichert (Handbuch, "0 < 1" XY). Zwei Zahlen als Argumente ist eine Annahme, nicht belegt.
+                return [OSCMessage("/chimp/programmer/pan_tilt", [num(min(max(pan, 0), 1)), num(min(max(tilt, 0), 1))])]
+            case .tapTempo, .color:
+                // Kein OSC-Pfad: Tempo nur per MIDI (Note 100 bis 102), Farbe nur als Merkmalwahl.
+                throw AdapterError.unsupported
+            }
         }
     }
 
     public func feedback(from message: OSCMessage) -> ConsoleFeedback {
         let a = message.address
+        if a == "/ping" { return .heartbeat }
         guard a.hasPrefix("/chimp/") else { return .unrecognized(message) }
         let path = String(a.dropFirst("/chimp/".count))
         let parts = path.split(separator: "/").map(String.init)

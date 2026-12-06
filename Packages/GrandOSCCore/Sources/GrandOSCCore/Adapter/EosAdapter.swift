@@ -79,6 +79,18 @@ public struct EosAdapter: ConsoleAdapter {
         case .namedKey(let name, let pressed):
             guard !name.isEmpty, !name.contains("/") else { throw AdapterError.invalidArgument("Ungueltiger Tastenname") }
             return [OSCMessage("\(root)/key/\(name)", [.float(pressed ? 1 : 0)])]
+        case .tool(let t):
+            // Alles ueber die Kommandozeile `/eos/cmd` auf die aktuelle Auswahl. Syntax der Befehle ist Annahme, nicht am Pult geprueft.
+            func pct(_ v: Double) -> Int { Int((min(max(v, 0), 1) * 100).rounded()) }
+            switch t {
+            case .color(let r, let g, let b):
+                let (h, sat) = Self.hueSaturation(r, g, b)
+                return try messages(for: .command("Hue \(Int(h.rounded())) Saturation \(Int(sat.rounded()))"))
+            case .panTilt(let pan, let tilt):
+                return try messages(for: .command("Pan At \(pct(pan)) Tilt At \(pct(tilt))"))
+            case .tapTempo, .feature:
+                throw AdapterError.unsupported
+            }
         case .key, .namedFader, .encoder:
             throw AdapterError.unsupported   // Eos: Tasten nur ueber Namen, Fader ueber Bank/Index
         }
@@ -94,5 +106,15 @@ public struct EosAdapter: ConsoleAdapter {
         if rest == "/ping" { return .heartbeat }
         if rest == "/cmd", case .string(let s)? = message.arguments.first { return .consoleText(s) }
         return .unrecognized(message)
+    }
+
+    /// RGB (0...1) nach Hue 0...360 und Saturation 0...100.
+    static func hueSaturation(_ r: Double, _ g: Double, _ b: Double) -> (Double, Double) {
+        let mx = max(r, g, b), mn = min(r, g, b), d = mx - mn
+        guard d > 0 else { return (0, 0) }
+        var h: Double
+        if mx == r { h = (g - b) / d + (g < b ? 6 : 0) } else if mx == g { h = (b - r) / d + 2 } else { h = (r - g) / d + 4 }
+        h *= 60
+        return (h, d / mx * 100)
     }
 }

@@ -1,7 +1,7 @@
 # TESTING
 
 Kategorien: automatisiert (laeuft per `swift test` oder xcodebuild), Hardware (an echtem Pult), nur simuliert (gegen Mock-Pult oder Fake), nicht getestet.
-Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 84 automatisierte Tests, alle gruen. Alle drei App-Ziele (macOS, iPad, iPhone) bauen.
+Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 84 automatisierte Tests, alle gruen. Beide App-Ziele (GrandOSC-macOS, GrandOSC-iOS fuer iPad und iPhone) bauen.
 
 | Bereich | Status | Wie |
 |---|---|---|
@@ -57,7 +57,9 @@ grandMA3 onPC oder Pult: in In & Out -> OSC eine Zeile mit UDP, Port und Receive
 | Gemeinsame Seite wirkt auf Widget-Ziele | nicht umgesetzt | nur Zustand synchronisiert |
 | MIDI-Nachrichten und Bindings | automatisiert | `swift test`, virtueller Loopback |
 | MIDI Learn und Tastenbelegung in der App | nur simuliert | Mac, Mapping-Modus eingeschaltet und Element gewaehlt, keine echte MIDI-Hardware |
-| Werkzeuge (Tap-Tempo, Pan/Tilt, Merkmal-Tasten, Farbe) | nur simuliert | Chimp sendet Encoder und Tasten nur laut Doku-Pfad, Tempo und Farbe senden nichts |
+| Werkzeuge (Tap-Tempo, Pan/Tilt, Merkmal-Tasten, Farbe) | automatisiert (Adapter-Ausgabe), Hardware nicht getestet | Chimp: Merkmal-Tasten und Pan/Tilt (Argumentform angenommen). Eos und MA3: Farbe und Pan/Tilt per Kommandozeile (Syntax angenommen). Tempo sendet kein Pult (Chimp nur per MIDI) |
+| Gemeinsame Pultseite wirkt auf Fader und Tasten | automatisiert (Zielumschreibung) | Kopplung selbst (Multipeer) auf Simulatoren noch ungeprueft, Hardware nicht getestet |
+| Sicherung der Einstellungen und Mappings (JSON) | automatisiert (Rundreise, Fehlerfaelle) | Datei-Dialog in der App nicht geprueft |
 | Gesamtpult am Mac, Chimp- und MA3-Profil | nur simuliert | Mac-App, Screenshots unter docs/screenshots/20261205-2230-mac-gesamtpult |
 | Eos-Profil Gesamtpult | nur gebaut | Zielzuordnung nur wenige Tasten, Sichtpruefung steht aus |
 | iPhone hoch und quer | nur simuliert | iPhone 17 Simulator, docs/screenshots/20261205-2300-iphone |
