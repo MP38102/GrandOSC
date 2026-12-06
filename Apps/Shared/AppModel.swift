@@ -207,6 +207,9 @@ final class AppModel {
         selectedPageID = l.pages[0].id
         loadMapping()
         reloadLayout()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-showcase") { Task { await self.showcase() } }
+        #endif
     }
 
     // MARK: Sicherungen und Diagnose
@@ -455,6 +458,22 @@ final class AppModel {
         peerActivity = .never
         confirmedValues = [:]; pressedStates = [:]; labels = [:]
     }
+
+    #if DEBUG
+    /// Nur fuer Screenshots: Start mit `-showcase` verbindet die Demo und setzt einige Fader und aktive Tasten.
+    func showcase() async {
+        demoMode = true
+        await connect()
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        let faders = allWidgets.filter { $0.kind == .fader }
+        let levels = [0.82, 0.35, 0.6, 0.1, 0.95, 0.5, 0.72, 0.25, 0.0, 0.45]
+        for (i, w) in faders.enumerated() { faderValues[w.id] = levels[i % levels.count] }
+        for w in allWidgets where w.kind == .button && ["Go", "Blind", "Clear", "3", "Rec"].contains(w.title) && w.target != .none {
+            if w.title == "Go" && w.rect.col > 12 { continue }
+            pressedStates[w.id] = true
+        }
+    }
+    #endif
 
     // MARK: Bedienen (nur im Live Mode)
 

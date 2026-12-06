@@ -38,7 +38,7 @@
 /* Begin PBXFileReference section */
 		128A55B2B2E48F148670D9CE /* StartupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupView.swift; sourceTree = "<group>"; };
 		278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrandOSCApp.swift; sourceTree = "<group>"; };
-		31A0AA8BFD72782AADE6F7F8 /* GrandOSC-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "GrandOSC-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		31A0AA8BFD72782AADE6F7F8 /* GrandOSC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrandOSC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
 		4FCB5914AD9A5014B955FDE1 /* GrandOSCCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrandOSCCore; path = Packages/GrandOSCCore; sourceTree = SOURCE_ROOT; };
 		53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleView.swift; sourceTree = "<group>"; };
@@ -49,7 +49,7 @@
 		A71B267E8C297CF8626EFB2C /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasView.swift; sourceTree = "<group>"; };
 		A7E70B87EB66CF99E14CC688 /* GrandOSC.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GrandOSC.entitlements; sourceTree = "<group>"; };
 		B320B67B4975CBF0FB849768 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		BB6D623FF5D49313C829A6AF /* GrandOSC-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GrandOSC-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB6D623FF5D49313C829A6AF /* GrandOSC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrandOSC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD7DD2AED0319D5B243958AA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C50789FD1B1E44566D7B6620 /* PultLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PultLink.swift; sourceTree = "<group>"; };
 		DAF1AA740D719CE2DEE0EFE8 /* Info--iPhone.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info--iPhone.plist"; sourceTree = "<group>"; };
@@ -87,8 +87,8 @@
 		3CF1154CB1A802D5F735E0AF /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				31A0AA8BFD72782AADE6F7F8 /* GrandOSC-iOS.app */,
-				BB6D623FF5D49313C829A6AF /* GrandOSC-macOS.app */,
+				31A0AA8BFD72782AADE6F7F8 /* GrandOSC.app */,
+				BB6D623FF5D49313C829A6AF /* GrandOSC.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -168,7 +168,7 @@
 				479FE04B9ECE181F06C49A2D /* GrandOSCCore */,
 			);
 			productName = "GrandOSC-iOS";
-			productReference = 31A0AA8BFD72782AADE6F7F8 /* GrandOSC-iOS.app */;
+			productReference = 31A0AA8BFD72782AADE6F7F8 /* GrandOSC.app */;
 			productType = "com.apple.product-type.application";
 		};
 		E5D0C574DAAAF98F5538E96B /* GrandOSC-macOS */ = {
@@ -187,7 +187,7 @@
 				6D6A5DA4021DB7BA31FFD6BB /* GrandOSCCore */,
 			);
 			productName = "GrandOSC-macOS";
-			productReference = BB6D623FF5D49313C829A6AF /* GrandOSC-macOS.app */;
+			productReference = BB6D623FF5D49313C829A6AF /* GrandOSC.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -198,8 +198,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = B1D5DD1D8EFDDF283E6A0BBB /* Build configuration list for PBXProject "GrandOSC" */;
 			developmentRegion = en;
@@ -281,6 +279,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = U7APA2DBH5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Apps/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
@@ -308,6 +307,7 @@
 				CODE_SIGN_ENTITLEMENTS = Apps/macOS/GrandOSC.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = U7APA2DBH5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
@@ -318,6 +318,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.grandosc.macos;
 				PRODUCT_NAME = GrandOSC;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -387,6 +388,7 @@
 				CODE_SIGN_ENTITLEMENTS = Apps/macOS/GrandOSC.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = U7APA2DBH5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
@@ -397,6 +399,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.grandosc.macos;
 				PRODUCT_NAME = GrandOSC;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -471,6 +474,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = U7APA2DBH5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Apps/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;

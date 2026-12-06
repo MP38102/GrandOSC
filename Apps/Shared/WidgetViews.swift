@@ -203,7 +203,9 @@ struct ButtonWidget: View {
             Text(widget.title)
                 .font(.system(size: 11, weight: lit ? .heavy : .bold))
                 .foregroundStyle(.white)
-                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                .multilineTextAlignment(.center)
+                .lineLimit(widget.title.contains(" ") ? 2 : 1)
+                .minimumScaleFactor(widget.title.contains(" ") ? 0.6 : 0.5)
                 .allowsTightening(true)
                 .padding(.horizontal, 2).padding(.bottom, lit ? 2 : 0)
         }

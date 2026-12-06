@@ -209,15 +209,16 @@ struct SettingsSheet: View {
                     }
                     .disabled(model.isActive)
                     if !model.demoMode {
-                        TextField("Pult-IP", text: $model.host).disabled(model.isActive)
-                        TextField("Port", text: $model.portText).disabled(model.isActive)
-                        if !model.choice.usesTCP { TextField("Empfangsport (optional)", text: $model.listenPortText).disabled(model.isActive) }
+                        LabeledContent("IP-Adresse") { TextField("192.168.0.10", text: $model.host).multilineTextAlignment(.trailing).disabled(model.isActive) }
+                        LabeledContent("Sendeport") { TextField("8000", text: $model.portText).multilineTextAlignment(.trailing).disabled(model.isActive) }
+                        if !model.choice.usesTCP { LabeledContent("Empfangsport") { TextField("optional", text: $model.listenPortText).multilineTextAlignment(.trailing).disabled(model.isActive) } }
                         Text("Protokoll: \(model.choice.usesTCP ? "TCP" : "UDP")").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                     }
                     Button(model.isActive ? "Trennen" : (model.demoMode ? "Demo starten" : "Verbinden")) {
                         Task { model.isActive ? await model.disconnect() : await model.connect() }
                     }
-                    .fontWeight(.semibold)
+                    .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
                     Text(model.statusText).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                     if let h = model.statusHint { Text(h).font(.system(size: 12)).foregroundStyle(Theme.warning) }
                     if let e = model.lastError { Text(e).font(.system(size: 12)).foregroundStyle(Theme.error) }

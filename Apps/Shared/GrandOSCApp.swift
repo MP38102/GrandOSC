@@ -27,6 +27,7 @@ struct GrandOSCApp: App {
 /// Wurzel: Startanimation nur beim kalten Start, danach das Pult.
 struct RootView: View {
     @State private var showStartup = StartupGate.pending
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         ZStack {
@@ -37,6 +38,23 @@ struct RootView: View {
                     .zIndex(1)
             }
         }
+        #if DEBUG && os(macOS)
+        .task {
+            // Nur fuer Doku-Screenshots: `-snapshot <pfad>` rendert die Ansicht in eine PNG-Datei und beendet die App (kein Bildschirmaufnahme-Recht noetig).
+            let args = ProcessInfo.processInfo.arguments
+            guard let i = args.firstIndex(of: "-snapshot"), i + 1 < args.count else { return }
+            try? await Task.sleep(nanoseconds: 7_000_000_000)
+            let renderer = ImageRenderer(content: ConsoleView().environment(model).preferredColorScheme(.dark)
+                .frame(width: 1420, height: 900).background(Theme.background))
+            renderer.scale = 2
+            if let img = renderer.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+               let png = rep.representation(using: .png, properties: [:]) {
+                let out = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(URL(fileURLWithPath: args[i + 1]).lastPathComponent)
+                try? png.write(to: out); NSLog("snapshot: %@", out.path)
+            }
+            NSApp.terminate(nil)
+        }
+        #endif
     }
 }
 
