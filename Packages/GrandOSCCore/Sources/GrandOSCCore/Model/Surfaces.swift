@@ -170,7 +170,8 @@ private struct SurfaceBuilder {
         keyRow([("Shift", k("shift")), ("Set", k("set")), ("Goto", k("goto")), ("Time", k("time")), ("Select", k("select")),
                 ("Pg -", .namedKey("fader/page/previous")), ("Pg +", .namedKey("fader/page/next")), ("Templ.", .namedKey("fader/page/template"))],
                x: 58, y: 83, step: 5, w: 5, h: 3)
-        add(.label, "Power", .none, 112, 49, 12, 3)
+        add(.label, "Power", .none, 110, 48, 14, 2)
+        add(.label, "Handrest", .none, 8, 90, 116, 6)
     }
 
     /// ETC Eos: Tastennamen nach der OSC-Doku, nicht am Pult geprueft. Encoder hat Eos nicht per OSC, deshalb nicht gezeigt.

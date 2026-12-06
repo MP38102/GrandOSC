@@ -37,7 +37,7 @@ struct WidgetContentView: View {
             case .button: ButtonWidget(widget: widget)
             case .toggle: ToggleWidget(widget: widget)
             case .encoder: EncoderWidget(widget: widget)
-            case .label: widget.title == "Display" ? AnyView(InfoDisplay()) : (widget.title == "Power" ? AnyView(PowerMark()) : AnyView(LabelWidget(widget: widget)))
+            case .label: widget.title == "Display" ? AnyView(InfoDisplay()) : (widget.title == "Handrest" ? AnyView(RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.55)).accessibilityHidden(true)) : widget.title == "Power" ? AnyView(PowerMark()) : AnyView(LabelWidget(widget: widget)))
             }
         }
         .allowsHitTesting(!model.editMode && !unbound && !model.mappingMode)
@@ -477,6 +477,7 @@ struct PowerMark: View {
         HStack(spacing: 4) {
             Circle().fill(Color(red: 0.8, green: 0.1, blue: 0.1)).frame(width: 7, height: 7)
             Text("POWER").font(.system(size: 8, weight: .semibold)).tracking(0.8).foregroundStyle(Theme.silk)
+            Text("USB").font(.system(size: 8, weight: .semibold)).tracking(0.8).foregroundStyle(Theme.silk).padding(.leading, 6)
         }
         .accessibilityHidden(true)
     }
