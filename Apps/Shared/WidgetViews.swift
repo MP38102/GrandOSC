@@ -462,7 +462,7 @@ struct InfoDisplay: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let faders = model.allWidgets.filter { $0.kind == .fader && !$0.title.hasPrefix("Master") }
+        let faders = model.allWidgets.filter { $0.kind == .fader && !$0.title.hasPrefix("Master") && !$0.title.hasPrefix("~M") }
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Circle().fill(model.statusColor).frame(width: 8, height: 8)
@@ -479,7 +479,7 @@ struct InfoDisplay: View {
                             RoundedRectangle(cornerRadius: 2).fill(Theme.executor[0].opacity(0.9)).frame(maxHeight: .infinity)
                                 .scaleEffect(y: max(CGFloat(v), 0.001), anchor: .bottom)
                         }
-                        Text(model.labels[w.id] ?? "Exec \(w.title)").font(.system(size: 11, weight: .medium))
+                        Text(model.labels[w.id] ?? "Exec \(w.title.replacingOccurrences(of: "~", with: "").replacingOccurrences(of: "*", with: ""))").font(.system(size: 11, weight: .medium))
                             .foregroundStyle(Theme.textMuted).lineLimit(1).minimumScaleFactor(0.7)
                         Text("\(Int((v * 100).rounded()))").font(.system(size: 13, weight: .semibold)).monospacedDigit()
                     }
