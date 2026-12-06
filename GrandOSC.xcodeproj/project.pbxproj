@@ -20,40 +20,61 @@
 		332AC3074EBCBED0512028E8 /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71B267E8C297CF8626EFB2C /* CanvasView.swift */; };
 		3A7472A706F5CBC7B2C8F3C8 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */; };
 		3C0187074F6D0E5990D6568F /* PultLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50789FD1B1E44566D7B6620 /* PultLink.swift */; };
+		3FDC74884DA1C31EADF4C64A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4F9229369592F2EFFDAFCB25 /* Localizable.xcstrings */; };
 		3FF9D2F81A2ADDDDCB67BB87 /* StartupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 128A55B2B2E48F148670D9CE /* StartupView.swift */; };
+		4143141BC55B347F5F8E6C6E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4F9229369592F2EFFDAFCB25 /* Localizable.xcstrings */; };
 		4B233A01358F770DFE8809F8 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */; };
 		4D2B4743DF3417DA3963643E /* GrandOSCCore in Frameworks */ = {isa = PBXBuildFile; productRef = 479FE04B9ECE181F06C49A2D /* GrandOSCCore */; };
 		4DBEA599DB3F5BD20C2C6C76 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B320B67B4975CBF0FB849768 /* Theme.swift */; };
 		658116CCB8293AF70BF05FD8 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B320B67B4975CBF0FB849768 /* Theme.swift */; };
+		696ABD73E23F5234ED81C6F6 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5AB50733D778BD05E90C7E5B /* InfoPlist.xcstrings */; };
+		6971AEE7FD88A650EDAD72AD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A7886E5779F00836F96D86C /* Assets.xcassets */; };
+		7A36D1734D7A50C47F4E64FE /* LightingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7861C775F67A95899BB72A9 /* LightingEditor.swift */; };
 		A035649310BB15DBBA392655 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */; };
 		A1FD0822FC71E2FC49FEBF54 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590857AE03878D471E3A1D2E /* ToolsView.swift */; };
 		A344EACCE03C85BCBF2A60DA /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71B267E8C297CF8626EFB2C /* CanvasView.swift */; };
+		A5E74AD27F710D3294D2F5B9 /* LightingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23AB0948D9724787B20B2CD5 /* LightingStage.swift */; };
+		A9A52F2C16C5D6EB8621F662 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */; };
+		AC6755EF247AD029705D69C0 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5AB50733D778BD05E90C7E5B /* InfoPlist.xcstrings */; };
 		C205EDC9448AF7ADF581E9AC /* AdapterChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A5940DD1AFD11D5B4AF4FD /* AdapterChoice.swift */; };
-		CB44DB8D4853EB4BB72C13BF /* Info--iPhone.plist in Resources */ = {isa = PBXBuildFile; fileRef = DAF1AA740D719CE2DEE0EFE8 /* Info--iPhone.plist */; };
-		DCA7BEA6687E6B6D256D4EB5 /* Info--iPad.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7470E7FF163E2688250563BD /* Info--iPad.plist */; };
+		C7A649B114646513D437DCEA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */; };
+		CBC28F978F723483FE173436 /* LightingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD37A115AAE72B0555290B39 /* LightingView.swift */; };
+		D3C01CDB10DB7C5ED406D186 /* LightingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978671B458DDA03EB64807BE /* LightingModel.swift */; };
+		D83188298E0595329A45CC29 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A7886E5779F00836F96D86C /* Assets.xcassets */; };
+		DCBC9802BE36EB5AA109790F /* LightingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978671B458DDA03EB64807BE /* LightingModel.swift */; };
+		E73488CC7910E07F94E388C5 /* LightingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23AB0948D9724787B20B2CD5 /* LightingStage.swift */; };
+		EB54133DAD77B6F1D912E6D3 /* LightingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7861C775F67A95899BB72A9 /* LightingEditor.swift */; };
 		F4715FD1C777D50462943D74 /* GrandOSCCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6D6A5DA4021DB7BA31FFD6BB /* GrandOSCCore */; };
 		F9724099C53DE71434E35A99 /* StartupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 128A55B2B2E48F148670D9CE /* StartupView.swift */; };
+		FFBA190696BEDBAB4943330D /* LightingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD37A115AAE72B0555290B39 /* LightingView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		128A55B2B2E48F148670D9CE /* StartupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupView.swift; sourceTree = "<group>"; };
+		23AB0948D9724787B20B2CD5 /* LightingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingStage.swift; sourceTree = "<group>"; };
 		278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrandOSCApp.swift; sourceTree = "<group>"; };
-		31A0AA8BFD72782AADE6F7F8 /* GrandOSC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrandOSC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		31A0AA8BFD72782AADE6F7F8 /* GrandOSC-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "GrandOSC-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
+		3DD2F8549EA6C6AA5C0169D3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		4F9229369592F2EFFDAFCB25 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		4FCB5914AD9A5014B955FDE1 /* GrandOSCCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrandOSCCore; path = Packages/GrandOSCCore; sourceTree = SOURCE_ROOT; };
 		53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleView.swift; sourceTree = "<group>"; };
 		590857AE03878D471E3A1D2E /* ToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsView.swift; sourceTree = "<group>"; };
+		5AB50733D778BD05E90C7E5B /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
-		7470E7FF163E2688250563BD /* Info--iPad.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info--iPad.plist"; sourceTree = "<group>"; };
+		8A7886E5779F00836F96D86C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		978671B458DDA03EB64807BE /* LightingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingModel.swift; sourceTree = "<group>"; };
 		A4C4B807829BA008CEC0E454 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		A71B267E8C297CF8626EFB2C /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasView.swift; sourceTree = "<group>"; };
 		A7E70B87EB66CF99E14CC688 /* GrandOSC.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GrandOSC.entitlements; sourceTree = "<group>"; };
 		B320B67B4975CBF0FB849768 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		BB6D623FF5D49313C829A6AF /* GrandOSC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrandOSC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B7861C775F67A95899BB72A9 /* LightingEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingEditor.swift; sourceTree = "<group>"; };
+		BB6D623FF5D49313C829A6AF /* GrandOSC-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GrandOSC-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BD37A115AAE72B0555290B39 /* LightingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingView.swift; sourceTree = "<group>"; };
 		BD7DD2AED0319D5B243958AA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C50789FD1B1E44566D7B6620 /* PultLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PultLink.swift; sourceTree = "<group>"; };
-		DAF1AA740D719CE2DEE0EFE8 /* Info--iPhone.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info--iPhone.plist"; sourceTree = "<group>"; };
 		F2A5940DD1AFD11D5B4AF4FD /* AdapterChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdapterChoice.swift; sourceTree = "<group>"; };
+		FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -87,10 +108,18 @@
 		3CF1154CB1A802D5F735E0AF /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				31A0AA8BFD72782AADE6F7F8 /* GrandOSC.app */,
-				BB6D623FF5D49313C829A6AF /* GrandOSC.app */,
+				31A0AA8BFD72782AADE6F7F8 /* GrandOSC-iOS.app */,
+				BB6D623FF5D49313C829A6AF /* GrandOSC-macOS.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		4307863D25A9516C3CC91278 /* Privacy */ = {
+			isa = PBXGroup;
+			children = (
+				FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */,
+			);
+			path = Privacy;
 			sourceTree = "<group>";
 		};
 		462C0CF8C48A91CF897E7110 /* Shared */ = {
@@ -101,7 +130,13 @@
 				A71B267E8C297CF8626EFB2C /* CanvasView.swift */,
 				53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */,
 				278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */,
+				5AB50733D778BD05E90C7E5B /* InfoPlist.xcstrings */,
 				3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */,
+				B7861C775F67A95899BB72A9 /* LightingEditor.swift */,
+				978671B458DDA03EB64807BE /* LightingModel.swift */,
+				23AB0948D9724787B20B2CD5 /* LightingStage.swift */,
+				BD37A115AAE72B0555290B39 /* LightingView.swift */,
+				4F9229369592F2EFFDAFCB25 /* Localizable.xcstrings */,
 				C50789FD1B1E44566D7B6620 /* PultLink.swift */,
 				128A55B2B2E48F148670D9CE /* StartupView.swift */,
 				B320B67B4975CBF0FB849768 /* Theme.swift */,
@@ -114,6 +149,7 @@
 		6C93FE19948A96BBA1921AAD /* Apps */ = {
 			isa = PBXGroup;
 			children = (
+				8A7886E5779F00836F96D86C /* Assets.xcassets */,
 				D08EA7883B23E4BC25FA6E74 /* iOS */,
 				E0C29502E0FEA2B0C7BE4A58 /* macOS */,
 				462C0CF8C48A91CF897E7110 /* Shared */,
@@ -121,10 +157,19 @@
 			path = Apps;
 			sourceTree = "<group>";
 		};
+		98C81EC2B20C2B5AECBFCA47 /* AppStore */ = {
+			isa = PBXGroup;
+			children = (
+				4307863D25A9516C3CC91278 /* Privacy */,
+			);
+			path = AppStore;
+			sourceTree = "<group>";
+		};
 		CE6C388AE95C74F2A237B1FF = {
 			isa = PBXGroup;
 			children = (
 				6C93FE19948A96BBA1921AAD /* Apps */,
+				98C81EC2B20C2B5AECBFCA47 /* AppStore */,
 				203ECB61FD8EFB714D3EA416 /* Packages */,
 				3CF1154CB1A802D5F735E0AF /* Products */,
 			);
@@ -133,8 +178,6 @@
 		D08EA7883B23E4BC25FA6E74 /* iOS */ = {
 			isa = PBXGroup;
 			children = (
-				7470E7FF163E2688250563BD /* Info--iPad.plist */,
-				DAF1AA740D719CE2DEE0EFE8 /* Info--iPhone.plist */,
 				BD7DD2AED0319D5B243958AA /* Info.plist */,
 			);
 			path = iOS;
@@ -144,6 +187,7 @@
 			isa = PBXGroup;
 			children = (
 				A7E70B87EB66CF99E14CC688 /* GrandOSC.entitlements */,
+				3DD2F8549EA6C6AA5C0169D3 /* Info.plist */,
 			);
 			path = macOS;
 			sourceTree = "<group>";
@@ -168,7 +212,7 @@
 				479FE04B9ECE181F06C49A2D /* GrandOSCCore */,
 			);
 			productName = "GrandOSC-iOS";
-			productReference = 31A0AA8BFD72782AADE6F7F8 /* GrandOSC.app */;
+			productReference = 31A0AA8BFD72782AADE6F7F8 /* GrandOSC-iOS.app */;
 			productType = "com.apple.product-type.application";
 		};
 		E5D0C574DAAAF98F5538E96B /* GrandOSC-macOS */ = {
@@ -176,6 +220,7 @@
 			buildConfigurationList = 812507AFC962407246B3655E /* Build configuration list for PBXNativeTarget "GrandOSC-macOS" */;
 			buildPhases = (
 				7E452DABE3B646D5856A2858 /* Sources */,
+				83E535FB30851E1E160E0C2B /* Resources */,
 				2309AA474C9340C0C41EB940 /* Frameworks */,
 			);
 			buildRules = (
@@ -187,7 +232,7 @@
 				6D6A5DA4021DB7BA31FFD6BB /* GrandOSCCore */,
 			);
 			productName = "GrandOSC-macOS";
-			productReference = BB6D623FF5D49313C829A6AF /* GrandOSC.app */;
+			productReference = BB6D623FF5D49313C829A6AF /* GrandOSC-macOS.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -198,12 +243,15 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
 			};
 			buildConfigurationList = B1D5DD1D8EFDDF283E6A0BBB /* Build configuration list for PBXProject "GrandOSC" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				de,
 				en,
 			);
 			mainGroup = CE6C388AE95C74F2A237B1FF;
@@ -227,8 +275,21 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DCA7BEA6687E6B6D256D4EB5 /* Info--iPad.plist in Resources */,
-				CB44DB8D4853EB4BB72C13BF /* Info--iPhone.plist in Resources */,
+				6971AEE7FD88A650EDAD72AD /* Assets.xcassets in Resources */,
+				696ABD73E23F5234ED81C6F6 /* InfoPlist.xcstrings in Resources */,
+				3FDC74884DA1C31EADF4C64A /* Localizable.xcstrings in Resources */,
+				A9A52F2C16C5D6EB8621F662 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		83E535FB30851E1E160E0C2B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D83188298E0595329A45CC29 /* Assets.xcassets in Resources */,
+				AC6755EF247AD029705D69C0 /* InfoPlist.xcstrings in Resources */,
+				4143141BC55B347F5F8E6C6E /* Localizable.xcstrings in Resources */,
+				C7A649B114646513D437DCEA /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -245,6 +306,10 @@
 				0342DD460B873707457E8DFD /* ConsoleView.swift in Sources */,
 				074FB5179933397B03BA73A7 /* GrandOSCApp.swift in Sources */,
 				4B233A01358F770DFE8809F8 /* InspectorView.swift in Sources */,
+				7A36D1734D7A50C47F4E64FE /* LightingEditor.swift in Sources */,
+				D3C01CDB10DB7C5ED406D186 /* LightingModel.swift in Sources */,
+				A5E74AD27F710D3294D2F5B9 /* LightingStage.swift in Sources */,
+				CBC28F978F723483FE173436 /* LightingView.swift in Sources */,
 				0F0DB32C1054FF0492C61440 /* PultLink.swift in Sources */,
 				F9724099C53DE71434E35A99 /* StartupView.swift in Sources */,
 				658116CCB8293AF70BF05FD8 /* Theme.swift in Sources */,
@@ -263,6 +328,10 @@
 				19193227394C2A8E1200B59C /* ConsoleView.swift in Sources */,
 				2797D2A18D6EAC752820E5BF /* GrandOSCApp.swift in Sources */,
 				3A7472A706F5CBC7B2C8F3C8 /* InspectorView.swift in Sources */,
+				EB54133DAD77B6F1D912E6D3 /* LightingEditor.swift in Sources */,
+				DCBC9802BE36EB5AA109790F /* LightingModel.swift in Sources */,
+				E73488CC7910E07F94E388C5 /* LightingStage.swift in Sources */,
+				FFBA190696BEDBAB4943330D /* LightingView.swift in Sources */,
 				3C0187074F6D0E5990D6568F /* PultLink.swift in Sources */,
 				3FF9D2F81A2ADDDDCB67BB87 /* StartupView.swift in Sources */,
 				4DBEA599DB3F5BD20C2C6C76 /* Theme.swift in Sources */,
@@ -279,11 +348,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = U7APA2DBH5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Apps/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geraete im lokalen Netzwerk.";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geräte im lokalen Netzwerk.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Für die Beat-Erkennung im Licht-Fenster.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -307,18 +377,20 @@
 				CODE_SIGN_ENTITLEMENTS = Apps/macOS/GrandOSC.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				"DEVELOPMENT_TEAM[sdk=macosx*]" = U7APA2DBH5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apps/macOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright 2026 GrandOSC";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geräte im lokalen Netzwerk.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Für die Beat-Erkennung im Licht-Fenster.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.grandosc.macos;
 				PRODUCT_NAME = GrandOSC;
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
 				SDKROOT = macosx;
 			};
 			name = Debug;
@@ -327,6 +399,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -369,13 +442,16 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;
 			};
@@ -388,18 +464,20 @@
 				CODE_SIGN_ENTITLEMENTS = Apps/macOS/GrandOSC.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				"DEVELOPMENT_TEAM[sdk=macosx*]" = U7APA2DBH5;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apps/macOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright 2026 GrandOSC";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geräte im lokalen Netzwerk.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Für die Beat-Erkennung im Licht-Fenster.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.grandosc.macos;
 				PRODUCT_NAME = GrandOSC;
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -408,6 +486,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -456,14 +535,17 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
 			};
@@ -474,11 +556,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = U7APA2DBH5;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Apps/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GrandOSC;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geraete im lokalen Netzwerk.";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geräte im lokalen Netzwerk.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Für die Beat-Erkennung im Licht-Fenster.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
