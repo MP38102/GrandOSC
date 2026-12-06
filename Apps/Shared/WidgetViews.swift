@@ -37,7 +37,7 @@ struct WidgetContentView: View {
             case .button: ButtonWidget(widget: widget)
             case .toggle: ToggleWidget(widget: widget)
             case .encoder: EncoderWidget(widget: widget)
-            case .label: widget.title == "Display" ? AnyView(InfoDisplay()) : AnyView(LabelWidget(widget: widget))
+            case .label: widget.title == "Display" ? AnyView(InfoDisplay()) : (widget.title == "Power" ? AnyView(PowerMark()) : AnyView(LabelWidget(widget: widget)))
             }
         }
         .allowsHitTesting(!model.editMode && !unbound && !model.mappingMode)
@@ -179,6 +179,7 @@ struct ButtonWidget: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let widget: PanelWidget
     @State private var down = false
+    @State private var altFired = false
 
     /// Wichtigkeit: Haupttasten treten hervor, Nebentasten bleiben zurueckhaltend.
     private enum Tier { case go, main, normal }
@@ -233,12 +234,25 @@ struct ButtonWidget: View {
             .onChanged { _ in
                 guard !down else { return }
                 down = true
+                altFired = false
                 Haptics.tap()
-                model.press(widget, down: true)
+                if widget.altTarget != nil {
+                    // Mit Alternativziel: lang gedrueckt loest das Alternativziel aus, kurz erst beim Loslassen die Taste
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(450))
+                        if down && !altFired { altFired = true; Haptics.tap(); model.pressAlt(widget) }
+                    }
+                } else {
+                    model.press(widget, down: true)
+                }
             }
             .onEnded { _ in
                 down = false
-                model.press(widget, down: false)
+                if widget.altTarget != nil {
+                    if !altFired { model.press(widget, down: true); model.press(widget, down: false) }
+                } else {
+                    model.press(widget, down: false)
+                }
             })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(widget.title)
@@ -457,40 +471,65 @@ struct MappingBadge: View {
 }
 
 
-/// Info-Display im Bereich des Pult-Touchscreens: zeigt nur, was die App wirklich weiss (Verbindung, Faderstaende, Fehler).
+/// Kleine rote Power-Markierung wie am Pult, rein dekorativ.
+struct PowerMark: View {
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle().fill(Color(red: 0.8, green: 0.1, blue: 0.1)).frame(width: 7, height: 7)
+            Text("POWER").font(.system(size: 8, weight: .semibold)).tracking(0.8).foregroundStyle(Theme.silk)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Info-Display im Bereich des Pult-Touchscreens: oben Status, in der Mitte klare Meldung, unten die Executor-Leiste.
+/// Gezeigt wird nur, was die App wirklich weiss (Verbindung, Faderstaende, Fehler), keine erfundenen Cues oder Namen.
 struct InfoDisplay: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let faders = model.allWidgets.filter { $0.kind == .fader && !$0.title.hasPrefix("Master") && !$0.title.hasPrefix("~M") }
-        VStack(alignment: .leading, spacing: 10) {
+        let faders = model.allWidgets.filter { $0.kind == .fader && !$0.title.hasPrefix("~M") && !$0.title.hasPrefix("Master") }
+        VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Circle().fill(model.statusColor).frame(width: 8, height: 8)
                 Text(model.statusText).font(.system(size: 13, weight: .semibold))
                 Spacer()
                 Text(model.choice.title.uppercased()).font(.system(size: 11, weight: .semibold)).tracking(1).foregroundStyle(Theme.textMuted)
             }
-            HStack(alignment: .bottom, spacing: 6) {
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1)
+            VStack(spacing: 6) {
+                Text(model.isConnected ? "Verbunden" : "Nicht verbunden").font(.system(size: 26, weight: .semibold))
+                    .foregroundStyle(model.isConnected ? Theme.text : Theme.textMuted)
+                Text(model.isConnected ? (model.demoMode ? "Simulation, kein echtes Pult" : "Pult sendet Namen und Werte, sobald es sie meldet")
+                                       : "Oben rechts auf das Kabelsymbol tippen, um zu verbinden")
+                    .font(.system(size: 13)).foregroundStyle(Theme.textMuted)
+                if let e = model.lastError { Text(e).font(.system(size: 12)).foregroundStyle(Theme.error) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .animation(.easeOut(duration: 0.2), value: model.isConnected)
+            Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1)
+            HStack(spacing: 0) {
                 ForEach(faders) { w in
                     let v = model.faderValues[w.id] ?? 0
-                    VStack(spacing: 4) {
-                        ZStack(alignment: .bottom) {
-                            RoundedRectangle(cornerRadius: 2).fill(Color.white.opacity(0.06))
-                            RoundedRectangle(cornerRadius: 2).fill(Theme.executor[0].opacity(0.9)).frame(maxHeight: .infinity)
-                                .scaleEffect(y: max(CGFloat(v), 0.001), anchor: .bottom)
-                        }
-                        Text(model.labels[w.id] ?? "Exec \(w.title.replacingOccurrences(of: "~", with: "").replacingOccurrences(of: "*", with: ""))").font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Theme.textMuted).lineLimit(1).minimumScaleFactor(0.7)
-                        Text("\(Int((v * 100).rounded()))").font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                    let n = w.title.replacingOccurrences(of: "~", with: "").replacingOccurrences(of: "*", with: "")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model.labels[w.id] ?? "Exec \(n)").font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textMuted).lineLimit(1)
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color.white.opacity(0.08))
+                                Capsule().fill(Theme.executor[0]).frame(width: max(g.size.width * CGFloat(v), v > 0 ? 3 : 0))
+                            }
+                        }.frame(height: 5)
+                        Text("\(Int((v * 100).rounded()))").font(.system(size: 12, weight: .semibold)).monospacedDigit()
                     }
-                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 8).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .animation(.easeOut(duration: 0.2), value: model.faderValues)
-            if let e = model.lastError { Text(e).font(.system(size: 11)).foregroundStyle(Theme.error) }
         }
-        .padding(12)
-        .background(Color(red: 0.05, green: 0.06, blue: 0.08), in: RoundedRectangle(cornerRadius: 4))
+        .background(Color(red: 0.04, green: 0.05, blue: 0.07), in: RoundedRectangle(cornerRadius: 4))
         .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.black, lineWidth: 2))
     }
 }

@@ -450,6 +450,12 @@ final class AppModel {
         else if down, let a = w.target.action(command: true) { send(a) }
     }
 
+    /// Langer Druck: Alternativziel (etwa Pause neben Go) kurz druecken und loslassen.
+    func pressAlt(_ w: PanelWidget) {
+        guard !editMode, let t = w.altTarget, let d = t.action(pressed: true), let u = t.action(pressed: false) else { return }
+        send(d); send(u)
+    }
+
     func tapToggle(_ w: PanelWidget) {
         guard !editMode else { return }
         let on = !(toggleStates[w.id] ?? false)

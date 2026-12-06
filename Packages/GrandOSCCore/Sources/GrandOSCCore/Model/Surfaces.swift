@@ -69,11 +69,12 @@ private struct SurfaceBuilder {
 
     private mutating func add(_ kind: WidgetKind, _ title: String, _ target: WidgetTarget,
                               _ col: Int, _ row: Int, _ cols: Int, _ rows: Int,
-                              status: Bool = false, offCommand: String? = nil) {
+                              status: Bool = false, offCommand: String? = nil, alt: WidgetTarget? = nil) {
         let id = stableUUID("\(adapterID).\(compact).\(pages[current].name).\(kind.rawValue).\(col).\(row).\(title)")
         var w = PanelWidget(id: id, kind: kind, title: title, rect: GridRect(col: col, row: row, cols: cols, rows: rows),
                             target: target, showsStatus: status)
         w.offCommand = offCommand
+        w.altTarget = alt
         pages[current].widgets.append(w)
     }
 
@@ -137,39 +138,39 @@ private struct SurfaceBuilder {
     /// Pfade laut docs/PROTOCOLS.md. Pause je Fader und die Merkmal-/Auswahltasten sind auf dieser Flaeche nicht abgebildet.
     mutating func chimpDesk() {
         newPage("Pult", cols: 132, rows: 96)
-        add(.label, "Display", .none, 6, 1, 120, 46)
-        add(.label, "Chimp 300.G2", .none, 6, 49, 24, 4)
+        add(.label, "Display", .none, 8, 1, 116, 46)
+        add(.label, "Chimp 300.G2", .none, 8, 49, 24, 4)
         let k = { (n: String) in WidgetTarget.namedKey("programmer/keypad/\(n)") }
-        // Links: Go-Reihe, kurze Fader mit Skala, Flash-Reihe
+        // Links: Go-Reihe (lang gedrueckt: Pause), kurze Fader mit Skala, direkt darunter die Flash-Reihe
         for i in 0..<10 {
-            let n = i + 1, x = 17 + i * 4
-            add(.button, "Go", .namedKey("fader/\(n)/go"), x, 55, 4, 4)
-            add(.fader, "~\(n)" + (i % 5 == 0 ? "*" : ""), .namedFader("fader/\(n)"), x, 62, 4, 13)
-            add(.button, "\(n)", .namedKey("fader/\(n)/flash"), x, 83, 4, 3)
+            let n = i + 1, x = 15 + i * 4
+            add(.button, "Go", .namedKey("fader/\(n)/go"), x, 55, 4, 4, alt: .namedKey("fader/\(n)/pause"))
+            add(.fader, "~\(n)" + (i % 5 == 0 ? "*" : ""), .namedFader("fader/\(n)"), x, 61, 4, 14)
+            add(.button, "\(n)", .namedKey("fader/\(n)/flash"), x, 77, 4, 3)
         }
-        // Mitte: vier Encoder, Funktionsblock 3 x 5, Ziffernblock 4 x 5
-        for i in 0..<4 { add(.encoder, "Enc \(i + 1)", .encoderTurn(index: i + 1), 58 + i * 8, 53, 7, 8) }
+        keyRow([("Pg -", .namedKey("fader/page/previous")), ("Pg +", .namedKey("fader/page/next")),
+                ("Templ.", .namedKey("fader/page/template"))], x: 15, y: 83, step: 8, w: 7, h: 4)
+        // Mitte: vier grosse Encoder ohne Textfeld, Funktionsblock 3 x 5, Ziffernblock 4 x 5
+        for i in 0..<4 { add(.encoder, "~Enc \(i + 1)", .encoderTurn(index: i + 1), 60 + i * 9, 51, 9, 10) }
         let fn: [[(String, String)]] = [[("Rec", "record"), ("Edit", "edit"), ("Delete", "delete")],
             [("Copy", "copy"), ("Move", "move"), ("Name", "name")], [("Fixt.", "fixture"), ("Group", "group"), ("Preset", "preset")],
             [("Cue", "cue"), ("Cue L.", "cuelist"), ("Effect", "effect")], [("Goto", "goto"), ("Time", "time"), ("Select", "select")]]
-        for (r, line) in fn.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 58, y: 62 + r * 4, step: 4, w: 4, h: 4) }
+        for (r, line) in fn.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 58, y: 63 + r * 5, step: 5, w: 5, h: 4) }
         let num: [[(String, String)]] = [[("7", "7"), ("8", "8"), ("9", "9"), ("Thru", "thru")], [("4", "4"), ("5", "5"), ("6", "6"), ("+", "plus")],
             [("1", "1"), ("2", "2"), ("3", "3"), ("-", "minus")], [("0", "0"), (".", "dot"), ("At", "at"), ("Enter", "enter")],
             [("Full", "full"), ("Back", "backspace"), ("/", "fw_slash"), ("Skip", "skip")]]
-        for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 74, y: 62 + r * 4, step: 4, w: 4, h: 4) }
-        keyRow([("Fan", .namedKey("programmer/fan/btn")), ("Off", k("off")), ("Clear", .namedKey("programmer/clear/btn"))], x: 90, y: 55, step: 4, w: 4, h: 4)
-        // Rechts: Tastenblock 3 x 2, vier kurze Master mit Skala
-        keyRow([("Blind", .namedKey("programmer/blind/btn")), ("Hlt", .namedKey("programmer/highlight/btn")), ("Link", k("link"))],
-               x: 103, y: 55, step: 4, w: 4, h: 4)
-        keyRow([("Load", k("load")), ("Open", k("open")), ("Home", k("home"))], x: 103, y: 59, step: 4, w: 4, h: 3)
+        for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 75, y: 63 + r * 5, step: 5, w: 5, h: 4) }
+        // Rechts: Tastenblock 3 x 2 und vier kurze Master mit Skala
+        keyRow([("Blind", .namedKey("programmer/blind/btn")), ("Hlt", .namedKey("programmer/highlight/btn")), ("Fan", .namedKey("programmer/fan/btn"))],
+               x: 99, y: 55, step: 5, w: 5, h: 4)
+        keyRow([("Off", k("off")), ("Clear", .namedKey("programmer/clear/btn")), ("Home", k("home"))], x: 99, y: 60, step: 5, w: 5, h: 4)
         for i in 0..<4 {
-            add(.fader, "~M\(i + 1)" + (i == 0 ? "*" : ""), .namedFader("master/\(i + 1)"), 103 + i * 4, 63, 4, 12)
-            add(.button, "M\(i + 1)", .namedKey("master/\(i + 1)/flash"), 103 + i * 4, 83, 4, 3)
+            add(.fader, "~M\(i + 1)" + (i == 0 ? "*" : ""), .namedFader("master/\(i + 1)"), 99 + i * 5, 66, 5, 14)
+            add(.button, "M\(i + 1)", .namedKey("master/\(i + 1)/flash"), 99 + i * 5, 82, 5, 3)
         }
         // Untere Reihe unter dem Mittelblock
-        let low: [(String, WidgetTarget)] = [("Pg -", .namedKey("fader/page/previous")), ("Pg +", .namedKey("fader/page/next")),
-            ("Templ.", .namedKey("fader/page/template")), ("Shift", k("shift")), ("Set", k("set")), ("Name", .none), ("Go", .none), ("Stop", .none)]
-        keyRow(Array(low.prefix(5)), x: 58, y: 83, step: 4, w: 4, h: 3)
+        keyRow([("Shift", k("shift")), ("Set", k("set"))], x: 58, y: 89, step: 5, w: 5, h: 3)
+        add(.label, "Power", .none, 116, 49, 8, 3)
     }
 
     /// ETC Eos: Tastennamen nach der OSC-Doku, nicht am Pult geprueft. Encoder hat Eos nicht per OSC, deshalb nicht gezeigt.
