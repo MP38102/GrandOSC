@@ -84,7 +84,7 @@ Nicht gebaut, mit Grund:
 - **GDTF-Import:** ZIP mit XML, kein ZIP-Leser im Kern. Offen.
 - **Ableton Link:** Fremd-SDK mit Lizenz, nicht eingebunden.
 - **Overlay-Mapping in 2D (FX per Flaeche):** nicht gebaut.
-- **Szenen- und Timeline-Editor in der Oberflaeche:** Szenen entstehen bisher nur im Code (Demo-Szenen). Das ist die wichtigste Luecke fuer "alle Funktionen".
+- **Szenen-Editor:** gebaut (Steps mit Farbe, Pegel, Fade, Halten, Richtung, Wiederholung, Beat-Sync, Springe-zu, Effekte) und Super-Scene-Editor (Clips, Automation). Nur gebaut, nicht bedient. Szenen und Patch werden noch nicht als Show-Datei gespeichert (nur Trigger-Belegung): wichtige Luecke.
 - **Blind-Bearbeitung, Farbpaletten, Segmente innerhalb einer Szene:** Modell vorbereitet, keine Oberflaeche.
 - **Widgets der Pult-Oberflaeche als Ziel der Engine:** die Belegung laeuft ueber die eigene Trigger-Liste im Licht-Fenster, nicht ueber die Chimp-Widgets.
 - Alle Teile nur gebaut, nicht bedient. Screenshots fehlen (keine Bildschirmaufnahme-Berechtigung in der Sitzung).

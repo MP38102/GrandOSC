@@ -12,6 +12,8 @@ struct LightingView: View {
     @State private var light = LightingModel()
     @State private var tab: LightTab = .scenes
     @State private var showOutput = false
+    @State private var editing: LightScene?
+    @State private var editingSuper: SuperScene?
     @State private var lockCode = ""
     @FocusState private var focused: Bool
 
@@ -44,6 +46,8 @@ struct LightingView: View {
         }
         .onAppear { focused = true }
         .sheet(isPresented: $showOutput) { outputSheet }
+        .sheet(item: $editing) { s in SceneEditor(light: light, scene: s) { editing = nil } }
+        .sheet(item: $editingSuper) { s in SuperEditor(light: light, sup: s) { editingSuper = nil } }
         .overlay { if light.locked { lockOverlay } }
     }
 
@@ -86,12 +90,16 @@ struct LightingView: View {
         VStack(alignment: .leading, spacing: 16) {
             section("Szenen") { sceneGrid }
             section("Live-Mixer") { mixer }
-            if !light.supers.isEmpty { section("Super Scenes") { timeline } }
+            section("Super Scenes") { timeline }
             section("DMX-Beobachter, Universum 1") { monitor }
         }
     }
 
     private var sceneGrid: some View {
+        VStack(alignment: .leading, spacing: 6) { sceneGridInner }
+    }
+
+    @ViewBuilder private var sceneGridInner: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
             ForEach(light.scenes) { s in
                 let on = light.running.contains(s.id)
@@ -104,8 +112,14 @@ struct LightingView: View {
                     .background(on ? Theme.accent.opacity(0.22) : Theme.surfaceRaised, in: RoundedRectangle(cornerRadius: 8))
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(on ? Theme.accent : Theme.line, lineWidth: 1))
                 }.buttonStyle(.plain)
+                .contextMenu { Button("Bearbeiten") { editing = s } }
             }
+            Button { editing = LightScene(name: "Neue Szene", steps: []) } label: {
+                Label("Neue Szene", systemImage: "plus").frame(maxWidth: .infinity, minHeight: 54)
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.line, style: StrokeStyle(lineWidth: 1, dash: [4])))
+            }.buttonStyle(.plain)
         }
+        Text("Rechtsklick oder langer Druck auf eine Szene: Bearbeiten.").font(.system(size: 10)).foregroundStyle(Theme.textMuted)
     }
 
     private var mixer: some View {
@@ -137,14 +151,20 @@ struct LightingView: View {
     }
 
     private var timeline: some View {
+        VStack(alignment: .leading, spacing: 8) { timelineInner }
+    }
+
+    @ViewBuilder private var timelineInner: some View {
         ForEach(light.supers) { s in
             HStack {
                 Text(s.name)
                 Text("\(Int(s.lengthBeats)) Beats, \(s.clips.count) Clips").font(.system(size: 11)).foregroundStyle(Theme.textMuted)
                 Spacer()
+                Button("Bearbeiten") { editingSuper = s }
                 Button(light.timelineRunning ? "Stopp" : "Start") { light.toggleTimeline(s) }
             }.padding(12).background(Theme.surface, in: RoundedRectangle(cornerRadius: 8))
         }
+        Button("Neue Super Scene") { editingSuper = SuperScene(name: "Neue Super Scene", clips: [], lengthBeats: 32) }
     }
 
     private var monitor: some View {

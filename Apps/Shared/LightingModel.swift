@@ -76,7 +76,16 @@ final class LightingModel {
         bpm = e.clock.bpm
         fixtures = e.patch.fixtures
         profiles = e.patch.profiles
+        groups = e.patch.groups
+        scenes = e.scenes.values.sorted { ($0.bank, $0.name) < ($1.bank, $1.name) }
+        supers = e.supers.values.sorted { $0.name < $1.name }
     }
+
+    func saveScene(_ s: LightScene) { push { $0.add(s) } }
+    func deleteScene(_ id: UUID) { push { $0.stop(id); $0.scenes[id] = nil } }
+    func saveSuper(_ s: SuperScene) { push { $0.add(s) } }
+    func deleteSuper(_ id: UUID) { push { $0.supers[id] = nil } }
+    func addGroup(name: String, fixtureIDs: [UUID]) { guard !name.isEmpty else { return }; push { $0.patch.groups.append(FixtureGroup(name: name, fixtureIDs: fixtureIDs)) } }
 
     // MARK: Bedienung
 
