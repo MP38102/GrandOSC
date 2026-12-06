@@ -299,3 +299,28 @@ struct CommandBufferTests {
         #expect(all.contains { $0.kind == .label && $0.title == "@cmdline" })
     }
 }
+
+@Suite("Drehregler-Rechnung")
+struct KnobMathTests {
+    @Test func wrapAroundAtPi() {
+        // Von knapp +180 Grad nach knapp -180 Grad ist eine kleine Drehung im Uhrzeigersinn, kein Sprung.
+        let d = KnobMath.wrappedDelta(from: 179 * .pi / 180, to: -179 * .pi / 180)
+        #expect(abs(d - 2 * .pi / 180) < 1e-9)
+        let e = KnobMath.wrappedDelta(from: -179 * .pi / 180, to: 179 * .pi / 180)
+        #expect(abs(e + 2 * .pi / 180) < 1e-9)
+    }
+
+    @Test func clockwiseQuarterTurnAroundCenter() {
+        // Mittelpunkt (10,10): oben (10,0) nach rechts (20,10) ist +90 Grad (Bildschirmkoordinaten, y nach unten).
+        let a = KnobMath.angle(x: 10, y: 0, centerX: 10, centerY: 10)
+        let b = KnobMath.angle(x: 20, y: 10, centerX: 10, centerY: 10)
+        #expect(abs(KnobMath.wrappedDelta(from: a, to: b) - .pi / 2) < 1e-9)
+    }
+
+    @Test func stepsAreCountedOnce() {
+        let step = 10 * Double.pi / 180
+        #expect(KnobMath.newSteps(totalAngle: 25 * .pi / 180, stepAngle: step, alreadySent: 0) == 2)
+        #expect(KnobMath.newSteps(totalAngle: 25 * .pi / 180, stepAngle: step, alreadySent: 2) == 0)
+        #expect(KnobMath.newSteps(totalAngle: -15 * .pi / 180, stepAngle: step, alreadySent: 2) == -3)
+    }
+}
