@@ -229,7 +229,7 @@ private struct SurfaceBuilder {
         func key(_ t: String, _ c: String?, _ cx: Double, _ cy: Double, _ w: Int = 6, _ h: Int = 6) {
             put(.button, t, keyTarget(t, c), cx, cy, w, h)
         }
-        func knob(_ n: String, _ cx: Double, _ cy: Double, _ t: WidgetTarget = .none, _ d: Int = 5) {
+        func knob(_ n: String, _ cx: Double, _ cy: Double, _ t: WidgetTarget = .none, _ d: Int = 6) {
             put(.encoder, "~Knob \(n)", t, cx, cy, d, d)
         }
         // Kommandozeile oben
@@ -250,7 +250,7 @@ private struct SurfaceBuilder {
         key("Prev", "Prev", 1007, 210, 7); key("Next", "Next", 1088, 210, 7)
         key("Set", nil, 1007, 277, 7); key("Up", nil, 1088, 277, 7)
         key("SelFix", nil, 1007, 343, 7); key("Down", nil, 1088, 343, 7)
-        knob("L1", 1017, 444, .none, 4); knob("L2", 1078, 444, .none, 4)
+        knob("L1", 1007, 444); knob("L2", 1088, 444)
         key("I", nil, 1017, 524, 5, 5); key("I", nil, 1078, 524, 5, 5)
         put(.fader, "~M1*", masterTarget(1), 1018, 757, 5, 31)
         put(.fader, "~M2", masterTarget(2), 1078, 757, 5, 31)
@@ -259,7 +259,7 @@ private struct SurfaceBuilder {
         let ec: [Double] = [1271, 1497, 1722, 1948, 2173]
         for (i, cx) in ec.enumerated() {
             put(.encoder, "~Enc \(i + 1)", encoderTarget(i + 1), cx, 262, 16, 16)
-            put(.encoder, "~Knob E\(i + 1)", ma3Attribute(i + 1, step: 1), cx - 100, 368, 4, 4)
+            put(.encoder, "~Knob E\(i + 1)", ma3Attribute(i + 1, step: 1), cx - 105, 378, 6, 6)
         }
         // Programmer: linke Spalte und Zweierblock
         for (i, t) in ["Hightl", "Solo", "Freeze", "Prvw", "Blind"].enumerated() {
@@ -275,10 +275,10 @@ private struct SurfaceBuilder {
         let xs = ["X1\nClone", "X2\nLink", "X3\nGrid", "X4\nLayout", "X5\nStep", "X6\nTC", "X7\nView", "X8\nDMX"]
         let xs2 = ["X9", "X10", "X11", "X12", "X13\nPhaser", "X14\nMacro", "X15\nPage", "X16\nExec"]
         for i in 0..<8 {
-            knob("K\(i + 1)", xc[i], 468, .none, 4)
+            knob("K\(i + 1)", xc[i], 468)
             key(xs[i], nil, xc[i], 546); key(xs2[i], nil, xc[i], 634)
         }
-        knob("K9", 2220, 468, .none, 4)
+        knob("K9", 2220, 468)
         key("Xkeys", nil, 2106, 546); key("Menu", nil, 2220, 546); key("List", nil, 2106, 634)
         key("Pause\nFix", nil, 1527, 747); key("Go-\nTop", nil, 1594, 747); key("Go+\nTemp", nil, 1660, 747)
         key("Shift", nil, 1773, 747)

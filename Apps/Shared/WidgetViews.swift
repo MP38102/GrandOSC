@@ -126,8 +126,8 @@ struct FaderWidget: View {
                     if lit {
                         if live {
                             Capsule().fill(color)
-                                .frame(width: 4, height: max(0, CGFloat(value) * travel + cap / 2 - 4))
-                                .shadow(color: color.opacity(0.9), radius: 6)
+                                .frame(width: 3, height: max(0, CGFloat(value) * travel + cap / 2 - 4))
+                                .shadow(color: color.opacity(0.5), radius: 4)
                                 .position(x: cx, y: (travel + cap) - max(0, CGFloat(value) * travel + cap / 2 - 4) / 2 - 2)
                         }
                     } else if !compact && live {
@@ -142,9 +142,9 @@ struct FaderWidget: View {
                     }
                     // Kappe: hellgrau mit weissem Strich
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(LinearGradient(colors: [Theme.faderCap, Theme.faderCap.opacity(0.72)], startPoint: .top, endPoint: .bottom))
-                        .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.5)).frame(height: 1).padding(.horizontal, 2) }
-                        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(.black.opacity(0.5), lineWidth: 1))
+                        .fill(LinearGradient(colors: [Theme.faderCap, Theme.faderCap.opacity(0.8)], startPoint: .top, endPoint: .bottom))
+                        .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.12)).frame(height: 1).padding(.horizontal, 2) }
+                        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(.white.opacity(0.1), lineWidth: 1))
                         .overlay(Capsule().fill(.white).frame(height: 2.5).padding(.horizontal, 5)
                             .shadow(color: .black.opacity(0.45), radius: 0.5, y: 0.5))
                         .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
@@ -193,13 +193,12 @@ struct ButtonWidget: View {
                 .overlay(shape.fill(Color.white.opacity(down ? 0.08 : 0)))
                 .shadow(color: .black.opacity(0.55), radius: 2, y: down ? 0.5 : 2)
             Text(widget.title)
-                .font(.system(size: 12, weight: lit ? .bold : .semibold))
+                .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.white.opacity(lit ? 1 : 0.9))
                 .multilineTextAlignment(.center)
-                .lineLimit(widget.title.contains(" ") ? 2 : 1)
-                .minimumScaleFactor(widget.title.contains(" ") ? 0.6 : 0.5)
-                .allowsTightening(true)
-                .padding(.horizontal, 2).padding(.bottom, lit ? 2 : 0)
+                .lineLimit(2)
+                .fixedSize()
+                .padding(.horizontal, 0).padding(.bottom, lit ? 2 : 0)
         }
         .padding(1)
         .scaleEffect(down && !reduceMotion ? 0.97 : 1)
@@ -471,21 +470,21 @@ struct LevelWheel: View {
             let h = g.size.height
             let n = Int(h / pitch) + 2
             ZStack {
-                RoundedRectangle(cornerRadius: 8).fill(Color(white: 0.04))
+                RoundedRectangle(cornerRadius: 8).fill(Color(white: 0.16))
                 // Rillen laufen mit der Drehung; Helligkeit folgt der Zylinderform
                 ZStack {
                     ForEach(0..<n, id: \.self) { i in
                         let y = (CGFloat(i) * pitch + phase.truncatingRemainder(dividingBy: pitch)) - pitch
                         let t = abs((y / h) - 0.5) * 2
-                        let shade = max(0.07, 0.62 - 0.57 * pow(t, 1.5))
+                        let shade = max(0.2, 0.86 - 0.66 * pow(t, 1.6))
                         RoundedRectangle(cornerRadius: 1.5).fill(Color(white: shade))
-                            .frame(height: pitch * 0.62)
+                            .frame(height: pitch * 0.5)
                             .position(x: g.size.width / 2, y: y)
                     }
                 }
                 .padding(.horizontal, 5)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
-                LinearGradient(colors: [.black.opacity(0.85), .clear, .clear, .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [.black.opacity(0.6), .clear, .white.opacity(0.06), .clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
             }
             .overlay(RoundedRectangle(cornerRadius: 8)
