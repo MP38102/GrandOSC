@@ -72,6 +72,8 @@ public struct PatchedFixture: Codable, Sendable, Equatable, Identifiable {
     /// 1 bis 512
     public var address: Int
     public var limits = FixtureLimits()
+    /// Lage fuer 2D- und 3D-Ansicht in Metern (x rechts, y hoch, z zum Publikum). Reine Darstellung.
+    public var x = 0.0, y = 3.0, z = 0.0
     public init(id: UUID = UUID(), name: String, profileID: String, universe: Int, address: Int) {
         self.id = id
         self.name = name
