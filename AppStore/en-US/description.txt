@@ -1,0 +1,19 @@
+A real console surface for your lighting desk, on iPad, iPhone and Mac.
+
+GrandOSC turns your device into a remote for grandMA3, ETC Eos and Infinity Chimp. Faders, executor keys, encoders and a command keypad talk to your desk over OSC on your local network.
+
+WHY GRANDOSC
+- Surfaces that follow the desk. Each console keeps its own layout, labels and addresses.
+- Three devices, one console. Split a grandMA3 full-size across up to three iPads on the same Wi-Fi.
+- Live feedback. Fader positions and executor names come back from the desk where it offers them.
+- Mac extras. Map keyboard keys and MIDI controllers to any element with MIDI Learn, and open executors, programmer and tools in their own windows.
+- Demo mode. Explore the whole app without a console. It is always marked as a simulation.
+- Private. No account, no tracking, no servers.
+
+SUPPORTED CONSOLES
+grandMA3 (hardware and onPC), ETC Eos family, Infinity Chimp.
+
+GOOD TO KNOW
+GrandOSC is an early release and has been tested against built-in simulations. Console addresses follow the manufacturers' documentation. Feedback from real setups is very welcome.
+
+GrandOSC is an independent app and is not affiliated with MA Lighting, ETC or Avolites.

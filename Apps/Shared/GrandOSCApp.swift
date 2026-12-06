@@ -19,6 +19,10 @@ struct GrandOSCApp: App {
                 .environment(model)
                 .preferredColorScheme(.dark)
         }
+        Window("Licht", id: "light") {
+            LightingView().frame(minWidth: 560, minHeight: 560)
+                .preferredColorScheme(.dark)
+        }
         .commands { WindowCommands(model: model) }
         #endif
     }
@@ -84,15 +88,17 @@ struct WindowCommands: Commands {
     let model: AppModel
     @Environment(\.openWindow) private var openWindow
     var body: some Commands {
-        CommandMenu("Fenster oeffnen") {
+        CommandMenu("Fenster öffnen") {
             Button("Executors als eigenes Fenster") { openWindow(id: "panel", value: "Executors") }
                 .keyboardShortcut("1", modifiers: [.command, .option])
             Button("Programmer als eigenes Fenster") { openWindow(id: "panel", value: "Programmer") }
                 .keyboardShortcut("2", modifiers: [.command, .option])
+            Button("Licht (eigene DMX-Engine)") { openWindow(id: "light") }
+                .keyboardShortcut("l", modifiers: [.command, .option])
             Divider()
-            Button(model.showAllPanels ? "Ansicht: Getrennt" : "Ansicht: Gesamtpult") { model.showAllPanels.toggle() }
+            Button(LocalizedStringKey(model.showAllPanels ? "Ansicht: Getrennt" : "Ansicht: Gesamtpult")) { model.showAllPanels.toggle() }
                 .keyboardShortcut("g", modifiers: [.command, .option])
-            Button(model.mappingMode ? "Mapping beenden" : "Mapping starten") { model.mappingMode.toggle() }
+            Button(LocalizedStringKey(model.mappingMode ? "Mapping beenden" : "Mapping starten")) { model.mappingMode.toggle() }
                 .keyboardShortcut("m", modifiers: [.command, .option])
         }
     }

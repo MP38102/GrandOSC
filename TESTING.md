@@ -26,6 +26,13 @@ Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 84 auto
 | Tasten-Adresse `/PageN/KeyNNN` und Objektbindungen MA3 | Annahme | aus Doku abgeleitet, nicht verifiziert |
 | Eos Tastennamen (go_0, stop_back_0, blind) | Annahme | nicht verifiziert |
 | Eos echt, Chimp echt | nicht getestet | keine Hardware |
+| Lichtengine (Patch-Pruefung, Szenen, Fades, Chaser-Richtungen, Beat-Sync, HTP/Prioritaet, Effekte, Mover-Grenzen und 16 Bit, Flash/Solo/Gruppen, Super Scene, Tap und MIDI-Clock) | automatisiert | `LightingTests`, reine Logik mit Zeit von aussen |
+| Art-Net- und sACN-Paketbau | automatisiert gegen eigene Erwartung | Bytefolgen aus der Spezifikation aus dem Gedaechtnis, an keinem Node getestet |
+| Trigger-Belegung, Art-Net-Eingang-Parser, DMX-In-Flanken, Beat-Erkennung (synthetische Impulse), OFL-Import (selbst geschriebenes JSON) | automatisiert | `LightingRound2Tests`, 109 Tests gesamt |
+| Show speichern und laden (Roundtrip, Version, Backup), GDTF-Import (ZIP gespeichert und Deflate, Modi, Feinkanaele, kaputte Eingaben) | automatisiert | `ShowGDTFTests`, 113 Tests gesamt, GDTF nur mit selbst gebautem ZIP |
+| 3D-Visualizer, 2D-Ansicht, Patch-/Profil-Editor, Mikrofon-Beat, Sperre, MIDI-/Art-Net-Eingang in der App | nur gebaut | mac und iPad bauen, nicht bedient, kein Screenshot |
+| DMX-Ausgabe ins Netz, Licht-Fenster am Mac, Licht in Werkzeuge (iPad) | nur gebaut | beide App-Ziele bauen, Oberflaeche nicht bedient |
+| Daslight-Funktionen insgesamt | siehe docs/DASLIGHT.md | Matrix mit machbar/nicht machbar, Chimp-Empfang von Art-Net/sACN offen |
 | Textkanal (MA2 Telnet, Titan) | nicht implementiert | nur Vertrag im Kern |
 | grandMA2 | nicht umgesetzt | |
 
@@ -50,11 +57,15 @@ grandMA3 onPC oder Pult: in In & Out -> OSC eine Zeile mit UDP, Port und Receive
 | Gemeinsame Seite wirkt auf Widget-Ziele | nicht umgesetzt | nur Zustand synchronisiert |
 | MIDI-Nachrichten und Bindings | automatisiert | `swift test`, virtueller Loopback |
 | MIDI Learn und Tastenbelegung in der App | nur simuliert | Mac, Mapping-Modus eingeschaltet und Element gewaehlt, keine echte MIDI-Hardware |
-| Werkzeuge (Tap-Tempo, Pan/Tilt, Merkmal-Tasten, Farbe) | nur simuliert | Chimp sendet Encoder und Tasten nur laut Doku-Pfad, Tempo und Farbe senden nichts |
+| Werkzeuge (Tap-Tempo, Pan/Tilt, Merkmal-Tasten, Farbe) | automatisiert (Adapter-Ausgabe), Hardware nicht getestet | Chimp: Merkmal-Tasten und Pan/Tilt (Argumentform angenommen). Eos und MA3: Farbe und Pan/Tilt per Kommandozeile (Syntax angenommen). Tempo sendet kein Pult (Chimp nur per MIDI) |
+| Gemeinsame Pultseite wirkt auf Fader und Tasten | automatisiert (Zielumschreibung) | Kopplung selbst (Multipeer) auf Simulatoren noch ungeprueft, Hardware nicht getestet |
+| Sicherung der Einstellungen und Mappings (JSON) | automatisiert (Rundreise, Fehlerfaelle) | Datei-Dialog in der App nicht geprueft |
 | Gesamtpult am Mac, Chimp- und MA3-Profil | nur simuliert | Mac-App, Screenshots unter docs/screenshots/20261205-2230-mac-gesamtpult |
 | Eos-Profil Gesamtpult | nur gebaut | Zielzuordnung nur wenige Tasten, Sichtpruefung steht aus |
 | iPhone hoch und quer | nur simuliert | iPhone 17 Simulator, docs/screenshots/20261205-2300-iphone |
 | Tastennamen im Gesamtpult (Chimp keypad, Eos) | Annahme | aus Doku abgeleitet, nicht am Pult geprueft |
+| Englisch/Deutsch (String-Katalog, Info.plist-Text) | nicht getestet | Katalog von Hand geschrieben, in der Cloud-Umgebung nicht gebaut (kein Xcode). Auf dem Mac bauen und beide Sprachen im Simulator ansehen. |
+| App-Icon, Privacy-Manifest, Versionsvariablen | nicht getestet | nicht gebaut |
 
 Erststart am Pult: 1. grandMA3 onPC oder Pult: OSC-Eintrag in In & Out anlegen (UDP, Port wie in der App), Receive Command = Yes, in der App Verbinden, zuerst Fader 201 und eine Taste pruefen und Abweichungen notieren. 2. Eos: TCP-Port und OSC-Receive aktivieren, Taste Blind pruefen. 3. Chimp: UDP-Port laut Handbuch, einen Fader und einen Encoder pruefen. Ergebnisse in diese Tabelle eintragen.
 

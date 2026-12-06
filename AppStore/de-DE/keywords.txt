@@ -1,0 +1,1 @@
+Licht,Pult,OSC,grandMA3,Eos,Chimp,Fader,Fernbedienung,DMX,MIDI,Bühne

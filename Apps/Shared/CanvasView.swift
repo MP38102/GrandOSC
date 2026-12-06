@@ -165,6 +165,6 @@ private struct PlacedWidget: View {
                         model.resizeWidget(widget.id, cols: t.cols, rows: t.rows)
                         resizeOffset = .zero
                     })
-            .accessibilityLabel("Groesse aendern")
+            .accessibilityLabel("Größe ändern")
     }
 }

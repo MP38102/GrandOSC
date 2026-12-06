@@ -1,6 +1,7 @@
 name: GrandOSC
 options:
   bundleIdPrefix: app.grandosc
+  developmentLanguage: en
   deploymentTarget:
     macOS: "14.0"
     iOS: "17.0"
@@ -8,7 +9,11 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.0"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
     CURRENT_PROJECT_VERSION: "1"
 packages:
   GrandOSCCore:
@@ -17,7 +22,11 @@ targets:
   GrandOSC-macOS:
     type: application
     platform: macOS
-    sources: [Apps/Shared, Apps/macOS]
+    info:
+      path: Apps/macOS/Info.plist
+      properties:
+        NSBonjourServices: ["_grandosc-pult._tcp", "_grandosc-pult._udp"]
+    sources: [Apps/Shared, Apps/macOS, Apps/Assets.xcassets, AppStore/Privacy/PrivacyInfo.xcprivacy]
     dependencies:
       - package: GrandOSCCore
     settings:
@@ -27,6 +36,9 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: GrandOSC
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright 2026 GrandOSC"
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geräte im lokalen Netzwerk."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Für die Beat-Erkennung im Licht-Fenster."
         CODE_SIGN_ENTITLEMENTS: Apps/macOS/GrandOSC.entitlements
         CODE_SIGN_IDENTITY: "-"
         ENABLE_HARDENED_RUNTIME: YES
@@ -40,7 +52,7 @@ targets:
         # Dateien-App: genau ein Ordner "GrandOSC" (Documents der App), darin nur Unterordner Layouts (mit Backups)
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
-    sources: [Apps/Shared, Apps/iOS]
+    sources: [Apps/Shared, Apps/iOS, Apps/Assets.xcassets, AppStore/Privacy/PrivacyInfo.xcprivacy]
     dependencies:
       - package: GrandOSCCore
     settings:
@@ -50,12 +62,14 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: GrandOSC
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Für die Beat-Erkennung im Licht-Fenster."
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geraete im lokalen Netzwerk."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "GrandOSC sendet OSC-Befehle an Dein Lichtpult und koppelt Geräte im lokalen Netzwerk."
 schemes:
   GrandOSC-macOS:
     build:

@@ -1,5 +1,6 @@
 import SwiftUI
 import GrandOSCCore
+import UniformTypeIdentifiers
 
 struct ConsoleView: View {
     @Environment(AppModel.self) private var model
@@ -84,12 +85,12 @@ extension AppModel {
 
 struct SimulationBanner: View {
     var body: some View {
-        Text("SIMULATION: Mock-Pult, kein echtes Geraet")
+        Text("SIMULATION: Mock-Pult, kein echtes Gerät")
             .font(.system(size: 12, weight: .bold))
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity, minHeight: 28)
             .background(Theme.warning, ignoresSafeAreaEdges: [])
-            .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
+            .accessibilityLabel("Simulation, Mock-Pult, kein echtes Gerät")
     }
 }
 
@@ -103,28 +104,28 @@ private struct TopBar: View {
             StatusDot(color: model.statusColor, pulsing: model.isConnected)
             if sizeClass != .compact { Text(model.statusText).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7) }
             if model.demoMode {
-                Text(sizeClass == .compact ? "DEMO" : "DEMO: sendet nichts ans Pult").font(.system(size: 9, weight: .bold, design: .default)).foregroundStyle(.black)
+                Text(LocalizedStringKey(sizeClass == .compact ? "DEMO" : "DEMO: sendet nichts ans Pult")).font(.system(size: 9, weight: .bold, design: .default)).foregroundStyle(.black)
                     .padding(.horizontal, 8).padding(.vertical, 3).background(Theme.warning, in: RoundedRectangle(cornerRadius: 3))
-                    .accessibilityLabel("Simulation, Mock-Pult, kein echtes Geraet")
+                    .accessibilityLabel("Simulation, Mock-Pult, kein echtes Gerät")
             }
             Spacer(minLength: 6)
             if let sec = model.effectiveSection {
-                Text(sec.title).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textMuted)
+                Text(LocalizedStringKey(sec.title)).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textMuted)
             } else if !model.layoutEditorEnabled && !model.showsFullConsole { PanelSwitch() }
             if model.editMode {
                 if model.selectedWidget != nil {
                     Button { model.inspectorOpen = true } label: { Image(systemName: "slider.horizontal.3") }
-                        .buttonStyle(.borderless).accessibilityLabel("Eigenschaften des gewaehlten Widgets")
+                        .buttonStyle(.borderless).accessibilityLabel("Eigenschaften des gewählten Widgets")
                 }
                 Menu {
                     ForEach(WidgetKind.allCases, id: \.self) { k in
-                        Button("\(k.displayName) hinzufuegen") { model.addWidget(k) }
+                        Button("\(k.displayName) hinzufügen") { model.addWidget(k) }
                     }
                     Divider()
                     Button("Starterlayout wiederherstellen", role: .destructive) { model.resetLayoutToStarter() }
                 } label: { Image(systemName: "plus.square") }
                     .menuStyle(.borderlessButton).fixedSize()
-                    .accessibilityLabel("Widget hinzufuegen oder Layout zuruecksetzen")
+                    .accessibilityLabel("Widget hinzufügen oder Layout zurücksetzen")
             }
             if model.mappingMode {
                 Button { model.mappingMode = false } label: {
@@ -145,7 +146,7 @@ private struct TopBar: View {
                     .foregroundStyle(model.editMode ? .black : Theme.text)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(model.editMode ? "Edit Mode, zu Live wechseln" : "Live Mode, zu Edit wechseln")
+            .accessibilityLabel(LocalizedStringKey(model.editMode ? "Edit-Modus, zu Live wechseln" : "Live-Modus, zu Edit wechseln"))
             }
         }
         .font(.system(size: 17))
@@ -164,7 +165,7 @@ private struct PageTabs: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(model.layout.pages) { p in
-                        Button(p.name) { model.selectedPageID = p.id }
+                        Button(LocalizedStringKey(p.name)) { model.selectedPageID = p.id }
                             .buttonStyle(.plain)
                             .font(.system(size: 13, weight: .semibold))
                             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -177,9 +178,9 @@ private struct PageTabs: View {
                 Button { pageName = model.currentPage.name; renamingPage = true } label: { Image(systemName: "pencil") }
                     .buttonStyle(.borderless).accessibilityLabel("Seite umbenennen")
                 Button { model.removePage(model.selectedPageID) } label: { Image(systemName: "trash") }
-                    .buttonStyle(.borderless).disabled(model.layout.pages.count < 2).accessibilityLabel("Seite loeschen")
+                    .buttonStyle(.borderless).disabled(model.layout.pages.count < 2).accessibilityLabel("Seite löschen")
                 Button { model.addPage() } label: { Image(systemName: "plus") }
-                    .buttonStyle(.borderless).accessibilityLabel("Seite hinzufuegen")
+                    .buttonStyle(.borderless).accessibilityLabel("Seite hinzufügen")
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
@@ -187,10 +188,20 @@ private struct PageTabs: View {
     }
 }
 
+struct SettingsFile: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}
+
 /// Alle Einstellungen an einem Ort: Pult, Verbindung, Tasten und MIDI, Werkzeuge, Sicherungen, Diagnose, Mehrgeraete-Pult.
 struct SettingsSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var exporting = false
+    @State private var importing = false
 
     var body: some View {
         @Bindable var model = model
@@ -212,9 +223,9 @@ struct SettingsSheet: View {
                         LabeledContent("IP-Adresse") { TextField("192.168.0.10", text: $model.host).multilineTextAlignment(.trailing).disabled(model.isActive) }
                         LabeledContent("Sendeport") { TextField("8000", text: $model.portText).multilineTextAlignment(.trailing).disabled(model.isActive) }
                         if !model.choice.usesTCP { LabeledContent("Empfangsport") { TextField("optional", text: $model.listenPortText).multilineTextAlignment(.trailing).disabled(model.isActive) } }
-                        Text("Protokoll: \(model.choice.usesTCP ? "TCP" : "UDP")").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                        Text(model.choice.usesTCP ? "Protokoll: TCP" : "Protokoll: UDP").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                     }
-                    Button(model.isActive ? "Trennen" : (model.demoMode ? "Demo starten" : "Verbinden")) {
+                    Button(LocalizedStringKey(model.isActive ? "Trennen" : (model.demoMode ? "Demo starten" : "Verbinden"))) {
                         Task { model.isActive ? await model.disconnect() : await model.connect() }
                     }
                     .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity)
@@ -231,11 +242,11 @@ struct SettingsSheet: View {
                 Section("Tasten und MIDI") {
                     Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))
                     Text(model.midiInfo).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
-                    Button(model.mappingMode ? "Mapping beenden" : "Mapping starten (MIDI Learn)") {
+                    Button(LocalizedStringKey(model.mappingMode ? "Mapping beenden" : "Mapping starten (MIDI Learn)")) {
                         model.mappingMode.toggle()
                         if model.mappingMode { dismiss() }
                     }
-                    Text("Nach dem Start: Element antippen, dann Taste druecken oder MIDI senden. Lange druecken loescht die Belegung.")
+                    Text("Nach dem Start: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 if model.choice == .chimp {
@@ -252,6 +263,12 @@ struct SettingsSheet: View {
                         }
                     }
                 }
+                Section("Sicherung der Einstellungen") {
+                    Button("Einstellungen und Belegungen sichern") { exporting = true }
+                    Button("Sicherung wiederherstellen") { importing = true }.disabled(model.isActive)
+                    Text("Enthält Pult, Adresse, Ports, Sektion sowie MIDI- und Tastatur-Belegungen als JSON-Datei. Wiederherstellen geht nur im getrennten Zustand.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                }
                 Section("Diagnose") {
                     ForEach(Array(model.diagnosis.enumerated()), id: \.offset) { _, d in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -262,10 +279,10 @@ struct SettingsSheet: View {
                     }
                     NavigationLink("Protokoll") { LogSheet() }
                 }
-                Section("Pult ueber mehrere Geraete") {
-                    Picker("Sektion dieses Geraets", selection: $model.section) {
+                Section("Pult über mehrere Geräte") {
+                    Picker("Sektion dieses Geräts", selection: $model.section) {
                         Text("Ganzes Pult").tag(PultSection?.none)
-                        ForEach(PultSection.allCases, id: \.self) { Text($0.title).tag(PultSection?.some($0)) }
+                        ForEach(PultSection.allCases, id: \.self) { Text(LocalizedStringKey($0.title)).tag(PultSection?.some($0)) }
                     }
                     if model.link.isActive {
                         Text(model.link.summary + (model.link.note.isEmpty ? "" : ": " + model.link.note))
@@ -277,12 +294,12 @@ struct SettingsSheet: View {
                         Button("Als Host starten") { model.link.start(as: .host, section: model.section ?? .left) }
                         Button("Host suchen und beitreten") { model.link.start(as: .client, section: model.section ?? .middle) }
                     }
-                    Text("Die Sektion gilt nur bei aktiver Kopplung, sonst zeigt dieses Geraet das ganze Pult. Drei Geraete im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.")
+                    Text("Die Sektion gilt nur bei aktiver Kopplung, sonst zeigt dieses Gerät das ganze Pult. Drei Geräte im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 Section("Erweitert") {
                     Toggle("Layout-Editor (Entwickler)", isOn: $model.layoutEditorEnabled).disabled(model.isActive)
-                    Text("Aus: feste Pult-Oberflaeche. An: frei anordenbares Layout.").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    Text("Aus: feste Pult-Oberfläche. An: frei anordenbares Layout.").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
             }
             .formStyle(.grouped)
@@ -291,6 +308,14 @@ struct SettingsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+        }
+        .fileExporter(isPresented: $exporting, document: SettingsFile(data: model.settingsBackupData() ?? Data()),
+                      contentType: .json, defaultFilename: "GrandOSC-Einstellungen") { _ in }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            guard case .success(let url) = result else { return }
+            let ok = url.startAccessingSecurityScopedResource()
+            defer { if ok { url.stopAccessingSecurityScopedResource() } }
+            if let d = try? Data(contentsOf: url) { model.restoreSettings(from: d) }
         }
         .frame(minWidth: 460, minHeight: 560)
         .presentationDetents([.large])
@@ -352,7 +377,7 @@ private struct PanelSwitch: View {
             Haptics.tap()
             if reduceMotion { action() } else { withAnimation(.spring(response: 0.28, dampingFraction: 0.85), action) }
         } label: {
-            Text(title).font(.system(size: sizeClass == .compact ? 11 : 12, weight: .semibold)).tracking(sizeClass == .compact ? 0 : 0.2)
+            Text(LocalizedStringKey(title)).font(.system(size: sizeClass == .compact ? 11 : 12, weight: .semibold)).tracking(sizeClass == .compact ? 0 : 0.2)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(on ? Color.white : Theme.textMuted)
                 .padding(.horizontal, sizeClass == .compact ? 3 : 14).frame(minWidth: sizeClass == .compact ? 0 : 64, minHeight: 28)

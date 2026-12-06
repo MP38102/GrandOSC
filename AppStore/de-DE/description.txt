@@ -1,0 +1,19 @@
+Eine echte Pult-Oberfläche für Dein Lichtpult, auf iPad, iPhone und Mac.
+
+GrandOSC macht Dein Gerät zur Fernbedienung für grandMA3, ETC Eos und Infinity Chimp. Fader, Executor-Tasten, Encoder und eine Befehlstastatur sprechen per OSC in Deinem lokalen Netzwerk mit dem Pult.
+
+WARUM GRANDOSC
+- Oberflächen nach dem Vorbild des Pults. Jedes Pult behält sein eigenes Layout, seine Beschriftung und seine Adressen.
+- Drei Geräte, ein Pult. Teile ein grandMA3 full-size auf bis zu drei iPads im selben WLAN auf.
+- Live-Rückmeldung. Faderstellungen und Executor-Namen kommen vom Pult zurück, wo es sie liefert.
+- Mac-Extras. Belege Tastaturtasten und MIDI-Controller per MIDI Learn auf jedes Element und öffne Executors, Programmer und Werkzeuge in eigenen Fenstern.
+- Demo-Modus. Probiere die ganze App ohne Pult aus. Er ist immer als Simulation gekennzeichnet.
+- Privat. Kein Konto, kein Tracking, keine Server.
+
+UNTERSTÜTZTE PULTE
+grandMA3 (Hardware und onPC), ETC-Eos-Familie, Infinity Chimp.
+
+GUT ZU WISSEN
+GrandOSC ist eine frühe Version und wurde gegen eingebaute Simulationen getestet. Die Pult-Adressen folgen der Herstellerdokumentation. Rückmeldungen aus echten Setups sind sehr willkommen.
+
+GrandOSC ist eine unabhängige App und steht in keiner Verbindung zu MA Lighting, ETC oder Avolites.
