@@ -50,10 +50,13 @@
 		A7E70B87EB66CF99E14CC688 /* GrandOSC.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GrandOSC.entitlements; sourceTree = "<group>"; };
 		B320B67B4975CBF0FB849768 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		BB6D623FF5D49313C829A6AF /* GrandOSC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrandOSC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B7861C775F67A95899BB72A9 /* LightingEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingEditor.swift; sourceTree = "<group>"; };
+		BD37A115AAE72B0555290B39 /* LightingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingView.swift; sourceTree = "<group>"; };
 		BD7DD2AED0319D5B243958AA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C50789FD1B1E44566D7B6620 /* PultLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PultLink.swift; sourceTree = "<group>"; };
 		DAF1AA740D719CE2DEE0EFE8 /* Info--iPhone.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info--iPhone.plist"; sourceTree = "<group>"; };
 		F2A5940DD1AFD11D5B4AF4FD /* AdapterChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdapterChoice.swift; sourceTree = "<group>"; };
+		FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -296,7 +299,9 @@
 				PRODUCT_BUNDLE_IDENTIFIER = app.grandosc.ios;
 				PRODUCT_NAME = GrandOSC;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 2;
 			};
 			name = Release;
 		};
@@ -491,7 +496,9 @@
 				PRODUCT_BUNDLE_IDENTIFIER = app.grandosc.ios;
 				PRODUCT_NAME = GrandOSC;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 2;
 			};
 			name = Debug;
 		};
