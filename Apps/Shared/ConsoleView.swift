@@ -205,7 +205,7 @@ struct SettingsSheet: View {
                 }
                 Section("Verbindung") {
                     Picker("Pult", selection: $model.choice) {
-                        ForEach(AdapterChoice.allCases) { Text($0.title).tag($0) }
+                        ForEach(AdapterChoice.allCases.filter { $0 == .grandma3 }) { Text($0.title).tag($0) }
                     }
                     .disabled(model.isActive)
                     if !model.demoMode {
