@@ -32,6 +32,8 @@ struct GrandOSCApp: App {
 struct RootView: View {
     @State private var showStartup = StartupGate.pending
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var wasInBackground = false
 
     var body: some View {
         ZStack {
@@ -42,6 +44,13 @@ struct RootView: View {
                     .zIndex(1)
             }
         }
+        #if os(iOS)
+        // Nach Sperre oder App-Wechsel ist der Socket meist tot: neu verbinden.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { wasInBackground = true }
+            if phase == .active, wasInBackground { wasInBackground = false; model.reconnect() }
+        }
+        #endif
         #if DEBUG && os(macOS)
         .task {
             // Nur fuer Doku-Screenshots: `-snapshot <pfad>` rendert die Ansicht in eine PNG-Datei und beendet die App (kein Bildschirmaufnahme-Recht noetig).

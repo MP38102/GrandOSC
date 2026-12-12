@@ -13,6 +13,7 @@ public final class SharedPortUDPTransport: OSCTransport, @unchecked Sendable {
     private let localPort: UInt16
     private let queue = DispatchQueue(label: "grandosc.udp.shared")
     private var descriptor: Int32 = -1
+    private let closed = DispatchGroup()
     private var source: DispatchSourceRead?
     private var target = sockaddr_in()
 
@@ -50,7 +51,9 @@ public final class SharedPortUDPTransport: OSCTransport, @unchecked Sendable {
         guard bound == 0 else {
             let code = errno
             close(fd)
-            throw TransportError.failed("Port \(localPort) nicht frei (\(code))")
+            let why = code == EADDRINUSE ? "ist belegt, vermutlich durch eine andere App (zum Beispiel TouchOSC)"
+                                         : String(cString: strerror(code))
+            throw TransportError.failed("Port \(localPort) \(why)")
         }
         _ = fcntl(fd, F_SETFL, O_NONBLOCK)
 
@@ -72,7 +75,9 @@ public final class SharedPortUDPTransport: OSCTransport, @unchecked Sendable {
                 if from.sin_addr.s_addr == expected { cont.yield(.received(Data(buffer[0..<count]))) }
             }
         }
-        reader.setCancelHandler { close(fd) }
+        let closed = closed
+        closed.enter()
+        reader.setCancelHandler { close(fd); closed.leave() }
         queue.sync {
             target = resolved
             descriptor = fd
@@ -92,7 +97,9 @@ public final class SharedPortUDPTransport: OSCTransport, @unchecked Sendable {
                     }
                 }
             }
-            guard sent == data.count else { throw TransportError.failed("Senden: \(errno)") }
+            guard sent == data.count else {
+                throw TransportError.failed("Senden fehlgeschlagen: \(String(cString: strerror(errno)))")
+            }
         }
     }
 
@@ -102,6 +109,8 @@ public final class SharedPortUDPTransport: OSCTransport, @unchecked Sendable {
             source?.cancel()
             source = nil
         }
+        // Erst zurueckkehren, wenn der Port wirklich frei ist, damit ein neuer Versuch ihn binden kann.
+        _ = closed.wait(timeout: .now() + 1)
         continuation.finish()
     }
 }

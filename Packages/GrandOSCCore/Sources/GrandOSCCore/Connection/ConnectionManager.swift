@@ -16,6 +16,9 @@ public struct TrafficStats: Equatable, Sendable {
 
 public actor ConnectionManager {
     public private(set) var traffic = TrafficStats()
+    /// Klartext des letzten Transportfehlers (Port belegt, Adresse unbekannt, Senden gescheitert).
+    /// Bleibt waehrend der Wiederholungen stehen, bis die Verbindung wieder steht.
+    public private(set) var lastFailure: String?
     public private(set) var state: ConnectionState = .disconnected
     public nonisolated let stateUpdates: AsyncStream<ConnectionState>
     public nonisolated let messages: AsyncStream<OSCMessage>
@@ -92,7 +95,7 @@ public actor ConnectionManager {
             try await transport.send(OSCCodec.encode(message))
             countSent(message.address)
         } catch {
-            handleTransportFailure(generation: generation)
+            handleTransportFailure(generation: generation, reason: error)
             throw error
         }
     }
@@ -109,6 +112,7 @@ public actor ConnectionManager {
         let new = machine.handle(event)
         guard new != old else { return }
         state = new
+        if new == .connected || new == .disconnected { lastFailure = nil }
         stateContinuation.yield(new)
         switch new {
         case .disconnected:
@@ -160,7 +164,7 @@ public actor ConnectionManager {
                 for m in hs { try await t.send(OSCCodec.encode(m)) }
                 await self?.transportReady(generation: gen)
             } catch {
-                await self?.handleTransportFailure(generation: gen)
+                await self?.handleTransportFailure(generation: gen, reason: error)
             }
         }
     }
@@ -173,21 +177,23 @@ public actor ConnectionManager {
     private func handle(_ event: TransportEvent, generation gen: Int) {
         guard gen == generation else { return }
         switch event {
-        case .failed:
-            handleTransportFailure(generation: gen)
+        case .failed(let text):
+            handleTransportFailure(generation: gen, reason: TransportError.failed(text))
         case .received(let data):
-            guard let msg = try? OSCCodec.decode(data) else { return }
-            lastReceivedAt = Date()
+            // Jedes Datagramm zaehlt, auch ein nicht lesbares: Es zeigt, dass etwas ankommt.
             traffic.received += 1
-            traffic.lastReceivedAddress = msg.address
-            messageContinuation.yield(msg)
+            guard let decoded = try? OSCCodec.decodePacket(data), let last = decoded.last else { return }
+            lastReceivedAt = Date()
+            traffic.lastReceivedAddress = last.address
+            for msg in decoded { messageContinuation.yield(msg) }
             if awaitsReply, state == .searching || state == .noReply { apply(.peerReplied) }
             armLiveness()
         }
     }
 
-    private func handleTransportFailure(generation gen: Int) {
+    private func handleTransportFailure(generation gen: Int, reason: any Error) {
         guard gen == generation else { return }
+        if case TransportError.failed(let text) = reason { lastFailure = text } else { lastFailure = "\(reason)" }
         apply(.transportFailed)
     }
 

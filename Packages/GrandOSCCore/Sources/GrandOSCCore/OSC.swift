@@ -60,6 +60,27 @@ public enum OSCCodec {
     }
 
     // MARK: Decode
+    /// Ein Datagramm: eine Nachricht oder ein `#bundle` (auch verschachtelt). Zeitstempel werden ignoriert.
+    public static func decodePacket(_ data: Data) throws -> [OSCMessage] {
+        try decodePacket(data, depth: 0)
+    }
+
+    private static func decodePacket(_ data: Data, depth: Int) throws -> [OSCMessage] {
+        let header = Data("#bundle\0".utf8)
+        guard data.starts(with: header) else { return [try decode(data)] }
+        let b = [UInt8](data)
+        guard depth < 4, b.count >= 16 else { throw OSCError.malformed }
+        var i = 16
+        var out: [OSCMessage] = []
+        while i < b.count {
+            let size = Int(try read32(b, &i))
+            guard size > 0, size <= b.count - i else { throw OSCError.malformed }
+            out += try decodePacket(Data(b[i..<i + size]), depth: depth + 1)
+            i += size
+        }
+        return out
+    }
+
     public static func decode(_ data: Data) throws -> OSCMessage {
         let b = [UInt8](data)
         var i = 0
