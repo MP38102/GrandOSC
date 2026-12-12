@@ -1042,50 +1042,50 @@
         }
       }
     },
-    "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+    "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+            "value": "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check IP address and port (Chimp default: 8000), console on the same network, enable OSC input on the Chimp, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
+            "value": "Check IP address and port (Chimp default: 8000), console on the same network, enable OSC input on the Chimp, check the firewall. Allow local network access in system settings (iPad, iPhone, and Mac from macOS 15)."
           }
         }
       }
     },
-    "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+    "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+            "value": "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check IP address and port (Eos: 3032), console on the same network, enable OSC input (TCP) on the console, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
+            "value": "Check IP address and port (Eos: 3032), console on the same network, enable OSC input (TCP) on the console, check the firewall. Allow local network access in system settings (iPad, iPhone, and Mac from macOS 15)."
           }
         }
       }
     },
-    "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+    "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+            "value": "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check IP address and port. For grandMA3 onPC this is the IP of the computer (not 127.0.0.1). In In & Out > OSC, create a line with Enable Input and Receive Command set to Yes and the same port. Allow the UDP port in the computer firewall. On iPad and iPhone, allow Local Network access in Settings."
+            "value": "Check IP address and port. For grandMA3 onPC this is the IP of the computer (not 127.0.0.1). In In & Out > OSC, create a line with Enable Input and Receive Command set to Yes and the same port. Allow the UDP port in the computer firewall. Allow local network access in system settings (iPad, iPhone, and Mac from macOS 15)."
           }
         }
       }
@@ -5218,18 +5218,18 @@
         }
       }
     },
-    "Gerät und Pult im selben Netz. Auf iPad und iPhone den Zugriff auf das lokale Netzwerk erlauben.": {
+    "Gerät und Pult im selben Netz. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gerät und Pult im selben Netz. Auf iPad und iPhone den Zugriff auf das lokale Netzwerk erlauben."
+            "value": "Gerät und Pult im selben Netz. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Device and desk on the same network. On iPad and iPhone, allow local network access."
+            "value": "Device and desk on the same network. Allow local network access (iPad, iPhone, and Mac from macOS 15)."
           }
         }
       }
@@ -5502,6 +5502,518 @@
           "stringUnit": {
             "state": "translated",
             "value": "A 1 should appear in the desk's command line. If not, change the number type and send again. Clear on the desk removes it."
+          }
+        }
+      }
+    },
+    "Nur IPv4-Adressen verwenden, zum Beispiel 192.168.0.10": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur IPv4-Adressen verwenden, zum Beispiel 192.168.0.10"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use IPv4 addresses only, for example 192.168.0.10"
+          }
+        }
+      }
+    },
+    "Pult nicht im Netz dieses Geräts (%@). Adresse und Netzmaske beider Seiten vergleichen. Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pult nicht im Netz dieses Geräts (%@). Adresse und Netzmaske beider Seiten vergleichen. Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk is not in this device's network (%@). Compare address and netmask on both sides. According to the manual the Chimp uses 2.x or 10.x with 255.0.0.0."
+          }
+        }
+      }
+    },
+    "Sperrt sich das iPad, endet die Verbindung. Die App verbindet beim Zurückkehren neu.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperrt sich das iPad, endet die Verbindung. Die App verbindet beim Zurückkehren neu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the iPad locks, the connection ends. The app reconnects when you return."
+          }
+        }
+      }
+    },
+    "grandMA3 Plugins": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grandMA3 Plugins"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grandMA3 plugins"
+          }
+        }
+      }
+    },
+    "Export fehlgeschlagen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed"
+          }
+        }
+      }
+    },
+    "1. Dateien nach gma3_library/datapools/plugins/GrandOSC kopieren. 2. Im Plugin-Pool je Feld Import. 3. Setup antippen und IP dieses Geräts eingeben. 4. Layout, dann Runtime antippen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Dateien nach gma3_library/datapools/plugins/GrandOSC kopieren. 2. Im Plugin-Pool je Feld Import. 3. Setup antippen und IP dieses Geräts eingeben. 4. Layout, dann Runtime antippen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Copy the files to gma3_library/datapools/plugins/GrandOSC. 2. Import each one in the plugin pool. 3. Tap Setup and enter this device's IP. 4. Tap Layout, then Runtime."
+          }
+        }
+      }
+    },
+    "Die Plugins sind noch an keinem grandMA3 gelaufen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Plugins sind noch an keinem grandMA3 gelaufen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The plugins have not run on any grandMA3 yet."
+          }
+        }
+      }
+    },
+    "Plugins exportieren": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugins exportieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export plugins"
+          }
+        }
+      }
+    },
+    "Control": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        }
+      }
+    },
+    "Faders + Encoder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders + Encoder"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders + encoders"
+          }
+        }
+      }
+    },
+    "Faders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders"
+          }
+        }
+      }
+    },
+    "Executors": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executors"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executors"
+          }
+        }
+      }
+    },
+    "Layout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout"
+          }
+        }
+      }
+    },
+    "Bereich": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area"
+          }
+        }
+      }
+    },
+    "Warte auf die Runtime": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf die Runtime"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the runtime"
+          }
+        }
+      }
+    },
+    "Pult sendet, Runtime antwortet noch nicht": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pult sendet, Runtime antwortet noch nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk is sending, runtime not answering yet"
+          }
+        }
+      }
+    },
+    "Befehlsverlauf zeigen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehlsverlauf zeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show command history"
+          }
+        }
+      }
+    },
+    "Noch keine Befehle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Befehle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No commands yet"
+          }
+        }
+      }
+    },
+    "Aufteilung verschieben": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufteilung verschieben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the divider"
+          }
+        }
+      }
+    },
+    "Farbschema": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbschema"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color theme"
+          }
+        }
+      }
+    },
+    "Farbschema der Pult-Oberfläche": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbschema der Pult-Oberfläche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color theme of the desk view"
+          }
+        }
+      }
+    },
+    "Gruppen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruppen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups"
+          }
+        }
+      }
+    },
+    "Phaser": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phaser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phasers"
+          }
+        }
+      }
+    },
+    "Layout %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout %@"
+          }
+        }
+      }
+    },
+    "Warte auf ein Layout vom Pult": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf ein Layout vom Pult"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for a layout from the desk"
+          }
+        }
+      }
+    },
+    "Dieses Layout ist leer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Layout ist leer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This layout is empty"
+          }
+        }
+      }
+    },
+    "Pult-Bereich": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pult-Bereich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk area"
+          }
+        }
+      }
+    },
+    "Executors des Pults als eigenes Fenster": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executors des Pults als eigenes Fenster"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk executors in own window"
+          }
+        }
+      }
+    },
+    "Layout als eigenes Fenster": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout als eigenes Fenster"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout in own window"
+          }
+        }
+      }
+    },
+    "IP-Adresse prüfen und am Pult das Runtime-Plugin starten. Ohne Plugin kommt keine Antwort. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse prüfen und am Pult das Runtime-Plugin starten. Ohne Plugin kommt keine Antwort. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the IP address and start the runtime plugin on the desk. Without it there is no answer. Allow local network access (iPad, iPhone, and Mac from macOS 15)."
+          }
+        }
+      }
+    },
+    "Am Pult die Plugins Setup, Layout und Runtime starten. Sie legen die OSC-Zeilen an.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Pult die Plugins Setup, Layout und Runtime starten. Sie legen die OSC-Zeilen an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the Setup, Layout and Runtime plugins on the desk. They create the OSC rows."
+          }
+        }
+      }
+    },
+    "Ports: an das Pult UDP %@, an die Runtime UDP %@, Empfang auf %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ports: an das Pult UDP %@, an die Runtime UDP %@, Empfang auf %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ports: to the desk UDP %1$@, to the runtime UDP %2$@, listening on %3$@."
           }
         }
       }
