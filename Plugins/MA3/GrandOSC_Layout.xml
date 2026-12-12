@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GMA3 DataVersion="0.8.84.0">
+    <UserPlugin Name="GrandOSC Layout" Version="1.0.0.0" Path="/GrandOSC">
+        <ComponentLua Name="GrandOSC_Layout" FileName="GrandOSC_Layout.lua" />
+    </UserPlugin>
+</GMA3>

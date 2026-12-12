@@ -134,6 +134,8 @@ public enum WidgetTarget: Codable, Equatable, Sendable {
         case value(Double)
         case pressed(Bool)
         case label(String)
+        case color(ConsoleColor?)
+        case executor(ExecutorState)
     }
 
     /// Ordnet eine Rueckmeldung dem Ziel zu. nil = betrifft dieses Ziel nicht.
@@ -151,6 +153,9 @@ public enum WidgetTarget: Codable, Equatable, Sendable {
             return .pressed(on)
         case (.namedKey(let name), .label(let c, let t)) where name.hasPrefix(c + "/"):
             return .label(t)
+        case (.fader(let p, let n), .executor(let e)) where e.id == ExecutorID(page: p, number: n),
+             (.key(let p, let n), .executor(let e)) where e.id == ExecutorID(page: p, number: n):
+            return .executor(e)
         default:
             return nil
         }

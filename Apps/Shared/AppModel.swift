@@ -20,7 +20,10 @@ final class AppModel {
     var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demoMode2") } }
 
     // MARK: Layout
-    private(set) var layout: ConsoleLayout
+    private(set) var layout: ConsoleLayout { didSet { widgetIndex = nil } }
+    /// Alles, was das Pult gemeldet hat (Executoren, Verlauf, Layout).
+    private(set) var consoleState = ConsoleState()
+    @ObservationIgnored private var widgetIndex: (page: Int?, index: WidgetIndex)?
     var selectedPageID: UUID
     var selectedWidgetID: UUID? {
         didSet { if selectedWidgetID == nil { inspectorOpen = false } }
@@ -508,6 +511,7 @@ final class AppModel {
         peerActivity = .never
         sentCount = 0; receivedCount = 0; unmatchedCount = 0
         confirmedValues.removeAll(); pressedStates.removeAll(); labels.removeAll()
+        consoleState = ConsoleState()
     }
 
     #if DEBUG
@@ -614,20 +618,34 @@ final class AppModel {
 
     private func apply(_ fb: ConsoleFeedback) {
         if fb != .heartbeat { receivedCount += 1 }
-        var handled = false
-        for page in layout.pages {
-            for w in page.widgets {
-                guard let u = target(of: w).update(for: fb) else { continue }
-                handled = true
-                switch u {
-                case .value(let v): confirmedValues[w.id] = v
-                case .pressed(let p): pressedStates[w.id] = p
-                case .label(let t): labels[w.id] = t
-                }
+        let changes = consoleState.apply(fb)
+        if changes.contains(.needsRefresh), let session {
+            Task { try? await session.perform(.runtime(.refresh)) }
+        }
+        var handled = fb.isFromRuntime
+        for (id, u) in index().updates(for: fb) {
+            handled = true
+            switch u {
+            case .value(let v): confirmedValues[id] = v
+            case .pressed(let p): pressedStates[id] = p
+            case .label(let t): labels[id] = t
+            case .executor(let e):
+                confirmedValues[id] = e.level
+                pressedStates[id] = e.active
+                labels[id] = e.assigned ? e.name : nil
+            case .color: break   // Darstellung folgt mit der neuen Oberflaeche.
             }
         }
         if !handled, fb != .heartbeat { unmatchedCount += 1 }
         if !handled, fb != .heartbeat { append(String(localized: "Rückmeldung: \(fb)")) }
+    }
+
+    private func index() -> WidgetIndex {
+        let page = link.isActive ? link.sharedPage : nil
+        if let c = widgetIndex, c.page == page { return c.index }
+        let index = WidgetIndex(layout.pages.flatMap(\.widgets).map { ($0.id, target(of: $0)) })
+        widgetIndex = (page, index)
+        return index
     }
 
     private func append(_ line: String) {

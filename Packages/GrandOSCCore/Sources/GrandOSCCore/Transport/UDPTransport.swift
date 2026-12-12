@@ -16,6 +16,17 @@ public protocol OSCTransport: Sendable {
 
 /// UDP-Client auf Network.framework: sendet an `host:port`, empfaengt optional auf `listenPort`.
 public final class UDPTransport: OSCTransport, @unchecked Sendable {
+    /// Zweites Ziel am selben Rechner: Pakete, die mit `addressPrefix` beginnen, gehen an diesen Port.
+    public struct Side: Sendable {
+        public var port: UInt16
+        public var addressPrefix: String
+        public init(port: UInt16, addressPrefix: String) {
+            self.port = port; self.addressPrefix = addressPrefix
+        }
+    }
+
+    private let side: Side?
+    private var sideConnection: NWConnection?
     public let events: AsyncStream<TransportEvent>
     private let continuation: AsyncStream<TransportEvent>.Continuation
     private let host: String
@@ -27,11 +38,12 @@ public final class UDPTransport: OSCTransport, @unchecked Sendable {
     private var forwardTask: Task<Void, Never>?
     public private(set) var actualListenPort: UInt16?
 
-    public init(host: String, port: UInt16, listenPort: UInt16? = nil) {
+    public init(host: String, port: UInt16, listenPort: UInt16? = nil, side: Side? = nil) {
+        self.side = side
         self.host = host
         self.port = port
         self.listenPort = listenPort
-        let (stream, cont) = AsyncStream<TransportEvent>.makeStream(bufferingPolicy: .bufferingNewest(256))
+        let (stream, cont) = AsyncStream<TransportEvent>.makeStream(bufferingPolicy: .bufferingNewest(8192))
         events = stream
         continuation = cont
     }
@@ -57,14 +69,28 @@ public final class UDPTransport: OSCTransport, @unchecked Sendable {
 
         let conn = NWConnection(host: NWEndpoint.Host(host), port: nwPort, using: .udp)
         queue.sync { connection = conn }
+        try await open(conn)
+        if let side {
+            guard let sidePort = NWEndpoint.Port(rawValue: side.port) else {
+                throw TransportError.failed("Ungueltiger Port \(side.port)")
+            }
+            let second = NWConnection(host: NWEndpoint.Host(host), port: sidePort, using: .udp)
+            queue.sync { sideConnection = second }
+            try await open(second)
+        }
+    }
+
+    private func open(_ conn: NWConnection) async throws {
         let cont = continuation
+        // Antworten gehen an den Quellport der sendenden Verbindung, daher hier ebenfalls empfangen.
+        let receiving = OnceFlag()
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             let once = OnceFlag()
             conn.stateUpdateHandler = { [self] state in
                 switch state {
                 case .ready:
                     if once.fire() { c.resume() }
-                    self.receiveLoop(on: conn)
+                    if receiving.fire() { self.readNext(conn) }
                 case .failed(let e):
                     if once.fire() { c.resume(throwing: TransportError.failed("\(e)")) } else { cont.yield(.failed("\(e)")) }
                 case .waiting(let e):
@@ -79,14 +105,6 @@ public final class UDPTransport: OSCTransport, @unchecked Sendable {
         }
     }
 
-    private let receiving = OnceFlag()
-
-    /// Antworten gehen an den Quellport der sendenden Verbindung, daher hier ebenfalls empfangen.
-    private func receiveLoop(on conn: NWConnection) {
-        guard receiving.fire() else { return }
-        readNext(conn)
-    }
-
     private func readNext(_ conn: NWConnection) {
         conn.receiveMessage { [weak self] data, _, _, error in
             guard let self else { return }
@@ -96,7 +114,10 @@ public final class UDPTransport: OSCTransport, @unchecked Sendable {
     }
 
     public func send(_ data: Data) async throws {
-        guard let conn = queue.sync(execute: { connection }) else { throw TransportError.notStarted }
+        let toSide = side.map { data.starts(with: Data($0.addressPrefix.utf8)) } ?? false
+        guard let conn = queue.sync(execute: { toSide ? sideConnection : connection }) else {
+            throw TransportError.notStarted
+        }
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             conn.send(content: data, completion: .contentProcessed { error in
                 if let error { c.resume(throwing: TransportError.failed("\(error)")) } else { c.resume() }
@@ -110,6 +131,8 @@ public final class UDPTransport: OSCTransport, @unchecked Sendable {
         queue.sync {
             connection?.cancel()
             connection = nil
+            sideConnection?.cancel()
+            sideConnection = nil
         }
         continuation.finish()
     }

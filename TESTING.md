@@ -86,3 +86,13 @@ Drehregler (Encoder, kleine Knoepfe) und Level-Rad haben eine eigene UIKit-Touch
 
 - Automatisiert: Winkel-Sprungkorrektur und Rastenzaehlung (`KnobMathTests`), 134 Tests gruen.
 - Simulator: Kreisgeste auf Encoder 3 dreht den Zeiger mit, Wischen am Rad laeuft. Nicht geprueft: Haptik, Mehrfinger-Betrieb, Gefuehl auf echtem iPad.
+
+## Nachtrag 2026-12-12: MA3 Runtime-Protokoll und Plugins
+
+| Was | Status |
+|---|---|
+| Protokoll (Adapter, Zustandsmodell, Widget-Index, Codec) | automatisiert, 143 Tests gruen |
+| Gesamtkette ueber zwei UDP-Ports im Loopback gegen `MockRuntime` | nur simuliert |
+| Lua-Plugins Setup, Runtime, Layout | nicht getestet. Kein Lua-Interpreter auf dem Mac, also auch keine Syntaxpruefung |
+| Test mit grandMA3 onPC 2.5.1.1 | offen. onPC startet, in der geladenen Show ist OSC aus, und die Freigabe zur Bedienung der Oberflaeche blieb unbeantwortet |
+| Runtime-Adapter in der App | nicht eingebaut, noch nicht waehlbar |

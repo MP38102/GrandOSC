@@ -11,7 +11,7 @@ public actor ConsoleSession {
     public init(adapter: any ConsoleAdapter, connection: ConnectionManager) {
         self.adapter = adapter
         self.connection = connection
-        let (s, c) = AsyncStream<ConsoleFeedback>.makeStream(bufferingPolicy: .bufferingNewest(256))
+        let (s, c) = AsyncStream<ConsoleFeedback>.makeStream(bufferingPolicy: .bufferingNewest(8192))
         feedback = s
         feedbackContinuation = c
     }
