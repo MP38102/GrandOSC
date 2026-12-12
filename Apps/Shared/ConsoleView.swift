@@ -215,10 +215,11 @@ struct SettingsSheet: View {
                     }
                 }
                 Section("Verbindung") {
+                    // Liste statt Menue: alle Pulte sind sichtbar und immer waehlbar. Ein Wechsel trennt die Verbindung.
                     Picker("Pult", selection: $model.choice) {
                         ForEach(AdapterChoice.allCases) { Text($0.title).tag($0) }
                     }
-                    .disabled(model.isActive)
+                    .pickerStyle(.inline)
                     if !model.demoMode {
                         LabeledContent("IP-Adresse") { TextField("192.168.0.10", text: $model.host).multilineTextAlignment(.trailing).disabled(model.isActive) }
                         LabeledContent("Sendeport") { TextField("8000", text: $model.portText).multilineTextAlignment(.trailing).disabled(model.isActive) }

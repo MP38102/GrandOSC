@@ -12,6 +12,7 @@ final class AppModel {
             portText = String(choice.defaultPort)
             listenPortText = choice.defaultListenPort.map(String.init) ?? ""
             reloadLayout()
+            disconnectForSwitch()
         }
     }
     var host: String { didSet { defaults.set(host, forKey: "host") } }
@@ -210,6 +211,16 @@ final class AppModel {
     }
 
     @ObservationIgnored private var reconnecting: Task<Void, Never>?
+
+    /// Pultwechsel bei laufender (oder wiederholt scheiternder) Verbindung: sauber trennen, auch die Wiederverbindung.
+    private func disconnectForSwitch() {
+        guard session != nil else { return }
+        let previous = reconnecting
+        reconnecting = Task {
+            await previous?.value
+            await disconnect()
+        }
+    }
 
     /// Trennt und verbindet neu. Mehrere Aufrufe laufen nacheinander, nie gleichzeitig.
     func reconnect() {
@@ -553,6 +564,8 @@ final class AppModel {
                 lastError = String(localized: "Mock-Pult startet nicht: \(error)")
                 return
             }
+            // Waehrend des Starts gewechselt oder schon verbunden: diesen Aufbau verwerfen.
+            guard session == nil, adapter.id == choice.makeAdapter(demo: demoMode).id else { await server.stop(); return }
             targetHost = "127.0.0.1"
             mock = server
             if case .udp = spec { spec = .udp(listenPort: nil) }   // Mock antwortet an den Absenderport
@@ -572,6 +585,7 @@ final class AppModel {
 
         tasks.append(Task { [weak self] in
             for await state in m.stateUpdates {
+                if Task.isCancelled { break }   // Nach dem Trennen darf kein alter Zustand mehr ankommen.
                 self?.connection = state
                 self?.append(String(localized: "Status: \(state)"))
             }
