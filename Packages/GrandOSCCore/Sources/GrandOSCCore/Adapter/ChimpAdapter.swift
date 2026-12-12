@@ -1,5 +1,44 @@
 import Foundation
 
+/// Was beim Chimp unbelegt ist und deshalb am Pult durchprobiert werden muss.
+public struct ChimpVariant: Codable, Equatable, Sendable {
+    public enum Ping: String, Codable, CaseIterable, Sendable {
+        /// `/ping` mit leerem Typ-Tag ",".
+        case emptyTypeTag
+        /// Nur die Adresse `/ping`.
+        case noTypeTag
+        case off
+    }
+
+    public var sendFromListenPort: Bool
+    public var ping: Ping
+    public var numberFormat: ChimpProfile.NumberFormat
+
+    public init(sendFromListenPort: Bool = true, ping: Ping = .emptyTypeTag,
+                numberFormat: ChimpProfile.NumberFormat = .float) {
+        self.sendFromListenPort = sendFromListenPort
+        self.ping = ping
+        self.numberFormat = numberFormat
+    }
+
+    /// Reihenfolge fuer "Naechste Variante". Zuerst alles, was die Anmeldung als Client beeinflussen kann.
+    public static let all: [ChimpVariant] = [
+        ChimpVariant(),
+        ChimpVariant(ping: .noTypeTag),
+        ChimpVariant(sendFromListenPort: false),
+        ChimpVariant(sendFromListenPort: false, ping: .noTypeTag),
+        ChimpVariant(numberFormat: .int),
+        ChimpVariant(sendFromListenPort: false, numberFormat: .int),
+        ChimpVariant(ping: .off),
+        ChimpVariant(ping: .off, numberFormat: .int),
+    ]
+
+    public var next: ChimpVariant {
+        guard let i = Self.all.firstIndex(of: self) else { return Self.all[0] }
+        return Self.all[(i + 1) % Self.all.count]
+    }
+}
+
 public struct ChimpProfile: Codable, Equatable, Sendable {
     public enum NumberFormat: String, Codable, Sendable { case float, int }
 
@@ -7,24 +46,34 @@ public struct ChimpProfile: Codable, Equatable, Sendable {
     public var numberFormat: NumberFormat
     /// Obergrenze des Faderwertes. Das Handbuch nennt "0 < 1000".
     public var faderMax: Double
-    /// Sendet `/ping` regelmaessig (TouchOSC-Einstellung "Send Ping", 60 s).
-    /// Nicht mehr ausgewertet: der Ping ist jetzt der Verbindungstest und laeuft immer.
+    /// Sendet `/ping` regelmaessig (TouchOSC-Einstellung "Send Ping", dort 60 s), damit die Konsole den Client fuehrt.
     public var sendPing: Bool
-    /// Abstand der Pings (zugleich Wiederholung bei der Suche nach dem Pult).
+    /// Abstand der Pings.
     public var pingInterval: TimeInterval
-    /// Sekunden ohne jede Nachricht vom Pult, bis die Verbindung als verloren gilt.
-    public var lostAfter: TimeInterval
+    /// Sekunden ohne Nachricht vom Pult, bis die Anzeige "laenger nichts empfangen" erscheint. Nie ein Verbindungsabbruch.
+    public var staleAfter: TimeInterval
     /// Port, auf dem die Konsole Clients anspricht (TouchOSC "OSC Port (incoming)"). Nur Voreinstellung fuer den Empfang.
     public var listenPort: UInt16
 
     public init(numberFormat: NumberFormat = .float, faderMax: Double = 1000, sendPing: Bool = true,
-                pingInterval: TimeInterval = 1.5, lostAfter: TimeInterval = 10, listenPort: UInt16 = 9000) {
+                pingInterval: TimeInterval = 5, staleAfter: TimeInterval = 15, listenPort: UInt16 = 9000) {
         self.numberFormat = numberFormat
         self.faderMax = faderMax
         self.sendPing = sendPing
         self.pingInterval = pingInterval
-        self.lostAfter = lostAfter
+        self.staleAfter = staleAfter
         self.listenPort = listenPort
+    }
+
+    /// Vom Empfangsport aus senden (ein Socket). Ob das Pult darauf achtet, ist offen.
+    public var sendFromListenPort = true
+    /// `/ping` ganz ohne Typ-Tag senden.
+    public var pingOmitsTypeTag = false
+
+    public init(variant: ChimpVariant) {
+        self.init(numberFormat: variant.numberFormat, sendPing: variant.ping != .off)
+        sendFromListenPort = variant.sendFromListenPort
+        pingOmitsTypeTag = variant.ping == .noTypeTag
     }
 
     public static let `default` = ChimpProfile()
@@ -49,17 +98,19 @@ public struct ChimpAdapter: ConsoleAdapter {
         self.profile = profile
     }
 
-    public var defaultTransport: TransportSpec { .udp(listenPort: profile.listenPort) }
-
-    /// UDP kennt keine Verbindung. Verbunden gilt erst, wenn das Pult auf `/ping` geantwortet (oder sonst etwas
-    /// gesendet) hat. Der Ping dient zugleich als Keep-alive fuer das Pult. Bleibt es `lostAfter` Sekunden still,
-    /// gilt die Verbindung als verloren.
-    public var liveness: LivenessPolicy {
-        .ping(message: OSCMessage("/ping"), interval: profile.pingInterval, timeout: profile.lostAfter)
+    public var defaultTransport: TransportSpec {
+        profile.sendFromListenPort ? .udpSharedPort(localPort: profile.listenPort) : .udp(listenPort: profile.listenPort)
     }
 
-    /// Der Ping aus `liveness` ersetzt das Keep-alive.
-    public var keepAlive: KeepAlive? { nil }
+    /// Das Handbuch nennt nur OSC-Eingang und keine Ping-Antwort. "Verbunden" heisst deshalb nur "sendebereit":
+    /// Es wird nie auf eine Antwort gewartet und Stille trennt nie. Was ankommt, wird als Aktivitaet angezeigt.
+    public var liveness: LivenessPolicy { .lastReceived(staleAfter: profile.staleAfter) }
+
+    /// `/ping` ohne Argumente, auf gut Glueck: ob die Konsole ihn braucht oder beantwortet, ist offen.
+    public var keepAlive: KeepAlive? {
+        profile.sendPing ? KeepAlive(message: OSCMessage("/ping"), interval: profile.pingInterval,
+                                     omitEmptyTypeTag: profile.pingOmitsTypeTag) : nil
+    }
 
     // MARK: Dokumentierte Pfade
 

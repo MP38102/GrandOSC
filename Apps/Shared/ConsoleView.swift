@@ -269,6 +269,30 @@ struct SettingsSheet: View {
                     Text("Enthält Pult, Adresse, Ports, Sektion sowie MIDI- und Tastatur-Belegungen als JSON-Datei. Wiederherstellen geht nur im getrennten Zustand.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
+                if model.choice == .chimp {
+                    Section("Chimp-Schnelltest") {
+                        Text(model.chimpVariantText).font(.system(size: 12, weight: .semibold))
+                        Button("Nächste Variante testen") { model.chimpVariant = model.chimpVariant.next }
+                        Text("Nach jedem Wechsel etwa 10 Sekunden warten und am Pult bei Clients Connected nachsehen.")
+                            .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                        Picker("Quellport", selection: $model.chimpVariant.sendFromListenPort) {
+                            Text("Empfangsport").tag(true)
+                            Text("Zufällig").tag(false)
+                        }
+                        Picker("Ping", selection: $model.chimpVariant.ping) {
+                            Text("Leeres Typ-Tag").tag(ChimpVariant.Ping.emptyTypeTag)
+                            Text("Ohne Typ-Tag").tag(ChimpVariant.Ping.noTypeTag)
+                            Text("Aus").tag(ChimpVariant.Ping.off)
+                        }
+                        Picker("Zahlentyp", selection: $model.chimpVariant.numberFormat) {
+                            Text("Float").tag(ChimpProfile.NumberFormat.float)
+                            Text("Int").tag(ChimpProfile.NumberFormat.int)
+                        }
+                        Button("Testtaste senden (Ziffer 1)") { model.sendChimpTest() }.disabled(!model.isConnected)
+                        Text("Am Pult sollte eine 1 in der Kommandozeile erscheinen. Wenn nicht, den Zahlentyp wechseln und erneut senden. Mit Clear am Pult löschst Du sie.")
+                            .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    }
+                }
                 Section("Diagnose") {
                     ForEach(Array(model.diagnosis.enumerated()), id: \.offset) { _, d in
                         HStack(alignment: .firstTextBaseline, spacing: 8) {

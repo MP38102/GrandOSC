@@ -164,9 +164,12 @@ public enum LivenessPolicy: Equatable, Sendable {
 public struct KeepAlive: Equatable, Sendable {
     public var message: OSCMessage
     public var interval: TimeInterval
-    public init(message: OSCMessage, interval: TimeInterval) {
+    /// Ohne Argumente auch ohne Typ-Tag senden.
+    public var omitEmptyTypeTag: Bool
+    public init(message: OSCMessage, interval: TimeInterval, omitEmptyTypeTag: Bool = false) {
         self.message = message
         self.interval = interval
+        self.omitEmptyTypeTag = omitEmptyTypeTag
     }
 }
 
@@ -176,10 +179,13 @@ public enum TransportSpec: Equatable, Sendable {
     case tcp(framing: OSCFraming)
     /// Zwei UDP-Ziele: OSC des Pults auf dem gewaehlten Port, Nachrichten unter `/gosc/` an `runtimePort`.
     case udpRuntime(listenPort: UInt16?, runtimePort: UInt16)
+    /// Ein Socket: von `localPort` senden und dort empfangen (0 = beliebiger Port).
+    case udpSharedPort(localPort: UInt16)
 
     public func makeTransport(host: String, port: UInt16) -> any OSCTransport {
         switch self {
         case .udp(let listen): UDPTransport(host: host, port: port, listenPort: listen)
+        case .udpSharedPort(let local): SharedPortUDPTransport(host: host, port: port, localPort: local)
         case .tcp(let framing): TCPTransport(host: host, port: port, framing: framing)
         case .udpRuntime(let listen, let runtime):
             UDPTransport(host: host, port: port, listenPort: listen,

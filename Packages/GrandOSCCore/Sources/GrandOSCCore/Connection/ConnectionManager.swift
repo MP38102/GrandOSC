@@ -5,7 +5,17 @@ public enum PeerActivity: Equatable, Sendable {
     case never, recent, stale
 }
 
+/// Zaehler echter Pakete fuer die Diagnose (inklusive Ping und Keep-alive).
+public struct TrafficStats: Equatable, Sendable {
+    public var sent = 0
+    public var received = 0
+    public var lastSentAddress: String?
+    public var lastReceivedAddress: String?
+    public init() {}
+}
+
 public actor ConnectionManager {
+    public private(set) var traffic = TrafficStats()
     public private(set) var state: ConnectionState = .disconnected
     public nonisolated let stateUpdates: AsyncStream<ConnectionState>
     public nonisolated let messages: AsyncStream<OSCMessage>
@@ -80,6 +90,7 @@ public actor ConnectionManager {
         guard state == .connected, let transport else { throw TransportError.notStarted }
         do {
             try await transport.send(OSCCodec.encode(message))
+            countSent(message.address)
         } catch {
             handleTransportFailure(generation: generation)
             throw error
@@ -87,6 +98,11 @@ public actor ConnectionManager {
     }
 
     // MARK: Intern
+
+    private func countSent(_ address: String) {
+        traffic.sent += 1
+        traffic.lastSentAddress = address
+    }
 
     private func apply(_ event: ConnectionEvent) {
         let old = machine.state
@@ -162,6 +178,8 @@ public actor ConnectionManager {
         case .received(let data):
             guard let msg = try? OSCCodec.decode(data) else { return }
             lastReceivedAt = Date()
+            traffic.received += 1
+            traffic.lastReceivedAddress = msg.address
             messageContinuation.yield(msg)
             if awaitsReply, state == .searching || state == .noReply { apply(.peerReplied) }
             armLiveness()
@@ -198,12 +216,12 @@ public actor ConnectionManager {
     /// Sendet die Keep-alive-Nachricht sofort und dann alle `interval` Sekunden.
     private func startKeepAlive() {
         guard let ka = keepAlive, state == .connected else { return }
-        let data = OSCCodec.encode(ka.message)
+        let data = OSCCodec.encode(ka.message, omitEmptyTypeTag: ka.omitEmptyTypeTag)
         keepAliveTask?.cancel()
         keepAliveTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self, let t = await transport else { return }
-                try? await t.send(data)
+                if (try? await t.send(data)) != nil { await countSent(ka.message.address) }
                 try? await Task.sleep(for: .seconds(ka.interval))
             }
         }
@@ -219,7 +237,7 @@ public actor ConnectionManager {
         pingTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self, let t = await transport else { return }
-                try? await t.send(data)
+                if (try? await t.send(data)) != nil { await countSent(message.address) }
                 try? await Task.sleep(for: .seconds(interval))
                 if Task.isCancelled { return }
                 guard await pingTick(started: started, lostAfter: timeout) else { return }
