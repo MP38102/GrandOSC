@@ -22,7 +22,20 @@ final class AppModel {
     // MARK: Layout
     private(set) var layout: ConsoleLayout { didSet { widgetIndex = nil } }
     /// Alles, was das Pult gemeldet hat (Executoren, Verlauf, Layout).
-    private(set) var consoleState = ConsoleState()
+    /// Nicht beobachtet: Ansichten lesen die einzelnen `desk...`-Werte, damit nur Betroffenes neu zeichnet.
+    @ObservationIgnored private(set) var consoleState = ConsoleState()
+    private(set) var deskPhase = RuntimePhase.waitingForRuntime
+    private(set) var deskPage = 1
+    private(set) var deskPageName = ""
+    private(set) var deskExecutors: [ExecutorID: ExecutorState] = [:]
+    private(set) var deskHistory: [String] = []
+    private(set) var deskPrompt = ""
+    private(set) var deskSlots: [SlotKind: [Int: SlotInfo]] = [:]
+    private(set) var deskLayout: LayoutGrid?
+    var deskWorkspace = DeskWorkspace(rawValue: UserDefaults.standard.string(forKey: "deskWorkspace") ?? "") ?? .control {
+        didSet { UserDefaults.standard.set(deskWorkspace.rawValue, forKey: "deskWorkspace") }
+    }
+    var deskCommand = CommandBuffer()
     @ObservationIgnored private var widgetIndex: (page: Int?, index: WidgetIndex)?
     var selectedPageID: UUID
     var selectedWidgetID: UUID? {
@@ -317,6 +330,9 @@ final class AppModel {
     /// Ports und Firewall-Hinweise je Pult. Nur Hinweise aus docs/PROTOCOLS.md, nichts davon ist am Pult geprueft.
     var portHints: [String] {
         switch choice {
+        case .grandma3Runtime:
+            return [String(localized: "Am Pult die Plugins Setup, Layout und Runtime starten. Sie legen die OSC-Zeilen an."),
+                    String(localized: "Ports: an das Pult UDP \(portText), an die Runtime UDP \(String(GrandMA3RuntimeAdapter.defaultRuntimePort)), Empfang auf \(listenPortText).")]
         case .chimp:
             let l = listenPortText.isEmpty ? "9000" : listenPortText
             return [String(localized: "Chimp: Senden an UDP \(portText). Rückmeldungen kommen auf UDP \(l) herein, dort muss die Firewall dieses Geräts eingehend offen sein."),
@@ -471,6 +487,8 @@ final class AppModel {
 
     static func noReplyHint(for choice: AdapterChoice) -> String {
         switch choice {
+        case .grandma3Runtime:
+            String(localized: "IP-Adresse prüfen und am Pult das Runtime-Plugin starten. Ohne Plugin kommt keine Antwort. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).")
         case .chimp:
             String(localized: "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).")
         case .eos:
@@ -521,7 +539,11 @@ final class AppModel {
     func connect() async {
         guard session == nil else { return }
         lastError = nil
-        let adapter = choice.makeAdapter(demo: demoMode, chimp: chimpVariant)
+        var adapter = choice.makeAdapter(demo: demoMode, chimp: chimpVariant)
+        if var runtime = adapter as? GrandMA3RuntimeAdapter {
+            runtime.receivePort = demoMode ? nil : (UInt16(listenPortText) ?? GrandMA3RuntimeAdapter.defaultReceivePort)
+            adapter = runtime
+        }
         var targetHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
         var targetPort = UInt16(portText) ?? 0
         var spec = adapter.defaultTransport
@@ -534,10 +556,12 @@ final class AppModel {
             targetHost = "127.0.0.1"
             mock = server
             if case .udp = spec { spec = .udp(listenPort: nil) }   // Mock antwortet an den Absenderport
+            if case .udpRuntime = spec { spec = .udpRuntime(listenPort: nil, runtimePort: targetPort) }
             if case .udpSharedPort = spec { spec = .udp(listenPort: nil) }
         } else {
             guard targetPort != 0, !targetHost.isEmpty else { lastError = String(localized: "Host und Port angeben"); return }
             if case .udp = spec { spec = .udp(listenPort: UInt16(listenPortText)) }
+            if case .udpRuntime(let fallback, let runtime) = spec { spec = .udpRuntime(listenPort: UInt16(listenPortText) ?? fallback, runtimePort: runtime) }
             if case .udpSharedPort(let fallback) = spec { spec = .udpSharedPort(localPort: UInt16(listenPortText) ?? fallback) }
         }
         let h = targetHost, p = targetPort, sp = spec
@@ -579,12 +603,48 @@ final class AppModel {
         sentCount = 0; receivedCount = 0; unmatchedCount = 0
         confirmedValues.removeAll(); pressedStates.removeAll(); labels.removeAll()
         consoleState = ConsoleState()
+        publishDesk([.phase, .page, .history, .prompt, .layout] + SlotKind.allCases.map { .slots($0) })
+    }
+
+    // MARK: Pult-Oberflaeche mit Runtime-Plugin
+
+    /// Aktion der Pult-Oberflaeche. Ohne Verbindung nur ein Hinweis.
+    func desk(_ action: ConsoleAction) { send(action) }
+
+    /// Ziffern und Schluesselwoerter sammeln, "Please" sendet die Zeile.
+    func deskPlease() {
+        guard !deskCommand.isEmpty else { return }
+        send(.command(deskCommand.text))
+        if isConnected { deskCommand.clear() }
+    }
+
+    private func publishDesk(_ changes: some Sequence<StateChange>) {
+        var executors = false, cells = false
+        for c in changes {
+            switch c {
+            case .phase: deskPhase = consoleState.phase
+            case .page:
+                deskPage = consoleState.page; deskPageName = consoleState.pageName
+                executors = true
+            case .executor: executors = true
+            case .history: deskHistory = consoleState.history
+            case .prompt: deskPrompt = consoleState.prompt
+            case .slots: deskSlots = consoleState.slots
+            case .layout, .cell: cells = true
+            case .needsRefresh: break
+            }
+        }
+        if executors { deskExecutors = consoleState.executors }
+        if cells { deskLayout = consoleState.layout }
     }
 
     #if DEBUG
     /// Nur fuer Screenshots: Start mit `-showcase` verbindet die Demo und setzt einige Fader und aktive Tasten.
     func showcase() async {
         demoMode = true
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-desk") { choice = .grandma3Runtime }
+        if let i = args.firstIndex(of: "-workspace"), i + 1 < args.count, let w = DeskWorkspace(rawValue: args[i + 1]) { deskWorkspace = w }
         await connect()
         try? await Task.sleep(nanoseconds: 1_500_000_000)
         let faders = allWidgets.filter { $0.kind == .fader }
@@ -699,6 +759,7 @@ final class AppModel {
     private func apply(_ fb: ConsoleFeedback) {
         if fb != .heartbeat { receivedCount += 1 }
         let changes = consoleState.apply(fb)
+        publishDesk(changes)
         if changes.contains(.needsRefresh), let session {
             Task { try? await session.perform(.runtime(.refresh)) }
         }

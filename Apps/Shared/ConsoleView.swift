@@ -249,6 +249,8 @@ struct SettingsSheet: View {
                     Text("Nach dem Start: Tippe ein Element an, dann drücke eine Taste oder sende MIDI. Langes Drücken löscht die Belegung.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
+                if model.choice == .grandma3Runtime { PluginSection() }
+                Section("Farbschema der Pult-Oberfläche") { ThemePicker() }
                 if model.choice == .chimp {
                     Section("Werkzeuge") {
                         NavigationLink("Tap-Tempo, Pan und Tilt, Merkmale, Farbe") { ToolsView() }

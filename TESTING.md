@@ -101,3 +101,12 @@ Drehregler (Encoder, kleine Knoepfe) und Level-Rad haben eine eigene UIKit-Touch
 ## Chimp-Haertung (2026-12-12)
 
 Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Port wird benannt und nach dem Trennen sicher freigegeben, OSC-Bundles werden entpackt, Druecken und Loslassen bleiben in Reihenfolge, Hinweise zu Netz, Sperre und macOS-Freigabe. Status: automatisiert (Loopback und reine Logik). Neuverbinden nach der Geraetesperre und alles am echten Chimp: **nicht getestet**.
+
+## Pult-Oberflaeche fuer die grandMA3 Plugins (2026-12-12)
+
+| Bereich | Status |
+|---|---|
+| Layout-Geometrie und Wisch-Auswahl (Rechentest) | automatisiert |
+| Control, Faders + Encoder, Faders, Executors, Layout, Wischauswahl gegen das Mock-Pult (iPad-Simulator hoch und quer) | nur simuliert |
+| iPhone-Ansicht, Mac-Fenster (nur gebaut), Plugin-Export, Farbschemata, Aufteilungsgriff | nicht getestet |
+| Befehle gegen echtes grandMA3, auch `FaderMaster Master 2.1 At`, `Attribute "..." At + n` und die Lua-Plugins | nicht getestet (Syntax angenommen) |

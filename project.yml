@@ -26,7 +26,7 @@ targets:
       path: Apps/macOS/Info.plist
       properties:
         NSBonjourServices: ["_grandosc-pult._tcp", "_grandosc-pult._udp"]
-    sources: [Apps/Shared, Apps/macOS, Apps/Assets.xcassets, AppStore/Privacy/PrivacyInfo.xcprivacy]
+    sources: [Apps/Shared, Apps/macOS, Apps/Assets.xcassets, AppStore/Privacy/PrivacyInfo.xcprivacy, {path: Plugins/MA3, type: folder, buildPhase: resources}]
     dependencies:
       - package: GrandOSCCore
     settings:
@@ -52,7 +52,7 @@ targets:
         # Dateien-App: genau ein Ordner "GrandOSC" (Documents der App), darin nur Unterordner Layouts (mit Backups)
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
-    sources: [Apps/Shared, Apps/iOS, Apps/Assets.xcassets, AppStore/Privacy/PrivacyInfo.xcprivacy]
+    sources: [Apps/Shared, Apps/iOS, Apps/Assets.xcassets, AppStore/Privacy/PrivacyInfo.xcprivacy, {path: Plugins/MA3, type: folder, buildPhase: resources}]
     dependencies:
       - package: GrandOSCCore
     settings:

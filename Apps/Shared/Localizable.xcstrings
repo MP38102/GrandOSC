@@ -5553,6 +5553,470 @@
           }
         }
       }
+    },
+    "grandMA3 Plugins": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grandMA3 Plugins"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grandMA3 plugins"
+          }
+        }
+      }
+    },
+    "Export fehlgeschlagen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export fehlgeschlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed"
+          }
+        }
+      }
+    },
+    "1. Dateien nach gma3_library/datapools/plugins/GrandOSC kopieren. 2. Im Plugin-Pool je Feld Import. 3. Setup antippen und IP dieses Geräts eingeben. 4. Layout, dann Runtime antippen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Dateien nach gma3_library/datapools/plugins/GrandOSC kopieren. 2. Im Plugin-Pool je Feld Import. 3. Setup antippen und IP dieses Geräts eingeben. 4. Layout, dann Runtime antippen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Copy the files to gma3_library/datapools/plugins/GrandOSC. 2. Import each one in the plugin pool. 3. Tap Setup and enter this device's IP. 4. Tap Layout, then Runtime."
+          }
+        }
+      }
+    },
+    "Die Plugins sind noch an keinem grandMA3 gelaufen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Plugins sind noch an keinem grandMA3 gelaufen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The plugins have not run on any grandMA3 yet."
+          }
+        }
+      }
+    },
+    "Plugins exportieren": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugins exportieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export plugins"
+          }
+        }
+      }
+    },
+    "Control": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        }
+      }
+    },
+    "Faders + Encoder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders + Encoder"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders + encoders"
+          }
+        }
+      }
+    },
+    "Faders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders"
+          }
+        }
+      }
+    },
+    "Executors": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executors"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executors"
+          }
+        }
+      }
+    },
+    "Layout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout"
+          }
+        }
+      }
+    },
+    "Bereich": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area"
+          }
+        }
+      }
+    },
+    "Warte auf die Runtime": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf die Runtime"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the runtime"
+          }
+        }
+      }
+    },
+    "Pult sendet, Runtime antwortet noch nicht": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pult sendet, Runtime antwortet noch nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk is sending, runtime not answering yet"
+          }
+        }
+      }
+    },
+    "Befehlsverlauf zeigen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehlsverlauf zeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show command history"
+          }
+        }
+      }
+    },
+    "Noch keine Befehle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Befehle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No commands yet"
+          }
+        }
+      }
+    },
+    "Aufteilung verschieben": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufteilung verschieben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the divider"
+          }
+        }
+      }
+    },
+    "Farbschema": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbschema"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color theme"
+          }
+        }
+      }
+    },
+    "Farbschema der Pult-Oberfläche": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbschema der Pult-Oberfläche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color theme of the desk view"
+          }
+        }
+      }
+    },
+    "Gruppen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruppen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups"
+          }
+        }
+      }
+    },
+    "Phaser": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phaser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phasers"
+          }
+        }
+      }
+    },
+    "Layout %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout %@"
+          }
+        }
+      }
+    },
+    "Warte auf ein Layout vom Pult": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf ein Layout vom Pult"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for a layout from the desk"
+          }
+        }
+      }
+    },
+    "Dieses Layout ist leer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Layout ist leer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This layout is empty"
+          }
+        }
+      }
+    },
+    "Pult-Bereich": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pult-Bereich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk area"
+          }
+        }
+      }
+    },
+    "Executors des Pults als eigenes Fenster": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executors des Pults als eigenes Fenster"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk executors in own window"
+          }
+        }
+      }
+    },
+    "Layout als eigenes Fenster": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout als eigenes Fenster"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout in own window"
+          }
+        }
+      }
+    },
+    "IP-Adresse prüfen und am Pult das Runtime-Plugin starten. Ohne Plugin kommt keine Antwort. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IP-Adresse prüfen und am Pult das Runtime-Plugin starten. Ohne Plugin kommt keine Antwort. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the IP address and start the runtime plugin on the desk. Without it there is no answer. Allow local network access (iPad, iPhone, and Mac from macOS 15)."
+          }
+        }
+      }
+    },
+    "Am Pult die Plugins Setup, Layout und Runtime starten. Sie legen die OSC-Zeilen an.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Pult die Plugins Setup, Layout und Runtime starten. Sie legen die OSC-Zeilen an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the Setup, Layout and Runtime plugins on the desk. They create the OSC rows."
+          }
+        }
+      }
+    },
+    "Ports: an das Pult UDP %@, an die Runtime UDP %@, Empfang auf %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ports: an das Pult UDP %@, an die Runtime UDP %@, Empfang auf %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ports: to the desk UDP %1$@, to the runtime UDP %2$@, listening on %3$@."
+          }
+        }
+      }
     }
   }
 }
