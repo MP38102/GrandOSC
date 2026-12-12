@@ -183,6 +183,8 @@ final class AppModel {
 
     private(set) var connection: ConnectionState = .disconnected
     private(set) var peerActivity: PeerActivity = .never
+    /// Klartext, warum Aufbau oder Senden scheitert (Port belegt, Adresse unbekannt).
+    private(set) var transportFailure: String?
     private(set) var traffic = TrafficStats()
     /// Sende-Variante fuer den Chimp. Das Handbuch laesst Quellport, Ping und Zahlentyp offen.
     var chimpVariant = UserDefaults.standard.data(forKey: "chimpVariant")
@@ -190,7 +192,20 @@ final class AppModel {
         didSet {
             guard oldValue != chimpVariant else { return }
             UserDefaults.standard.set(try? JSONEncoder().encode(chimpVariant), forKey: "chimpVariant")
-            if isActive, choice == .chimp { Task { await disconnect(); await connect() } }
+            if isActive, choice == .chimp { reconnect() }
+        }
+    }
+
+    @ObservationIgnored private var reconnecting: Task<Void, Never>?
+
+    /// Trennt und verbindet neu. Mehrere Aufrufe laufen nacheinander, nie gleichzeitig.
+    func reconnect() {
+        let previous = reconnecting
+        reconnecting = Task {
+            await previous?.value
+            guard isActive else { return }
+            await disconnect()
+            await connect()
         }
     }
 
@@ -260,6 +275,13 @@ final class AppModel {
         r.append((!h.isEmpty, h.isEmpty ? String(localized: "Host fehlt") : String(localized: "Host: \(h)")))
         let port = UInt16(portText)
         r.append((port != nil && port != 0, port == nil || port == 0 ? String(localized: "Port fehlt oder ist ungültig") : String(localized: "Port: \(portText)")))
+        if let failure = transportFailure { r.append((false, failure)) }
+        if h.contains(":") {
+            r.append((false, String(localized: "Nur IPv4-Adressen verwenden, zum Beispiel 192.168.0.10")))
+        } else if LocalNetwork.reachesDirectly(h, from: LocalNetwork.interfaces()) == false {
+            let own = LocalNetwork.interfaces().map { "\($0.address) / \($0.netmask)" }.joined(separator: ", ")
+            r.append((false, String(localized: "Pult nicht im Netz dieses Geräts (\(own)). Adresse und Netzmaske beider Seiten vergleichen. Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0.")))
+        }
         switch connection {
         case .disconnected: r.append((nil, String(localized: "Nicht verbunden")))
         case .connecting(let n): r.append((nil, String(localized: "Verbinde, Versuch \(n). Gleiches Netzwerk? Firewall am Pult oder Rechner?")))
@@ -299,7 +321,8 @@ final class AppModel {
             let l = listenPortText.isEmpty ? "9000" : listenPortText
             return [String(localized: "Chimp: Senden an UDP \(portText). Rückmeldungen kommen auf UDP \(l) herein, dort muss die Firewall dieses Geräts eingehend offen sein."),
                     String(localized: "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Clients Connected muss dieses Gerät zeigen. Show Current OSC Input zeigt, was ankommt."),
-                    String(localized: "Gerät und Pult im selben Netz. Auf iPad und iPhone den Zugriff auf das lokale Netzwerk erlauben.")]
+                    String(localized: "Sperrt sich das iPad, endet die Verbindung. Die App verbindet beim Zurückkehren neu."),
+                    String(localized: "Gerät und Pult im selben Netz. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).")]
         case .eos:
             return [String(localized: "Eos: TCP \(portText) (Standard 3032). Pult und Gerät im selben Netz, Firewall am Rechner mit Eos-Software prüfen."),
                     String(localized: "Am Pult: Show Control, OSC, TCP aktivieren. Der Ping alle paar Sekunden zeigt, ob das Pult antwortet.")]
@@ -444,16 +467,16 @@ final class AppModel {
     /// Zustand fuer die UI: Timeout ohne Antwort, es wird weiter gepingt.
     var hasNoReply: Bool { connection == .noReply }
     /// Hilfreicher Hinweistext, nur bei Keine Antwort vom Pult, sonst nil.
-    var statusHint: String? { hasNoReply ? Self.noReplyHint(for: choice) : nil }
+    var statusHint: String? { transportFailure ?? (hasNoReply ? Self.noReplyHint(for: choice) : nil) }
 
     static func noReplyHint(for choice: AdapterChoice) -> String {
         switch choice {
         case .chimp:
-            String(localized: "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.")
+            String(localized: "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).")
         case .eos:
-            String(localized: "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.")
+            String(localized: "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).")
         case .grandma3:
-            String(localized: "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.")
+            String(localized: "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).")
         }
     }
 
@@ -536,6 +559,7 @@ final class AppModel {
             while !Task.isCancelled {
                 if let a = await self?.manager?.peerActivity() { self?.peerActivity = a }
                 if let t = await self?.manager?.traffic, t != self?.traffic { self?.traffic = t }
+                if let m = self?.manager { let failure = await m.lastFailure; if failure != self?.transportFailure { self?.transportFailure = failure } }
                 try? await Task.sleep(for: .seconds(1))
             }
         })
@@ -551,6 +575,7 @@ final class AppModel {
         connection = .disconnected
         peerActivity = .never
         traffic = TrafficStats()
+        transportFailure = nil
         sentCount = 0; receivedCount = 0; unmatchedCount = 0
         confirmedValues.removeAll(); pressedStates.removeAll(); labels.removeAll()
         consoleState = ConsoleState()
@@ -666,10 +691,8 @@ final class AppModel {
         }
         lastError = nil
         sentCount += 1
-        Task { [weak self] in
-            do { try await session.perform(action) } catch {
-                self?.lastError = String(localized: "Senden fehlgeschlagen: \(error)")
-            }
+        session.submit(action) { [weak self] error in
+            Task { @MainActor in self?.lastError = String(localized: "Senden fehlgeschlagen: \(error)") }
         }
     }
 

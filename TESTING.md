@@ -97,3 +97,7 @@ Drehregler (Encoder, kleine Knoepfe) und Level-Rad haben eine eigene UIKit-Touch
 | Lua-Plugins Setup, Runtime, Layout | nicht getestet. Kein Lua-Interpreter auf dem Mac, also auch keine Syntaxpruefung |
 | Test mit grandMA3 onPC 2.5.1.1 | offen. onPC startet, in der geladenen Show ist OSC aus, und die Freigabe zur Bedienung der Oberflaeche blieb unbeantwortet |
 | Runtime-Adapter in der App | nicht eingebaut, noch nicht waehlbar |
+
+## Chimp-Haertung (2026-12-12)
+
+Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Port wird benannt und nach dem Trennen sicher freigegeben, OSC-Bundles werden entpackt, Druecken und Loslassen bleiben in Reihenfolge, Hinweise zu Netz, Sperre und macOS-Freigabe. Status: automatisiert (Loopback und reine Logik). Neuverbinden nach der Geraetesperre und alles am echten Chimp: **nicht getestet**.

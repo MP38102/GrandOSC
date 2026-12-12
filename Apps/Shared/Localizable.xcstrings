@@ -1042,50 +1042,50 @@
         }
       }
     },
-    "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+    "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+            "value": "IP-Adresse und Port prüfen (Chimp: Standard 8000), Pult im selben Netz, am Chimp den OSC-Eingang aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check IP address and port (Chimp default: 8000), console on the same network, enable OSC input on the Chimp, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
+            "value": "Check IP address and port (Chimp default: 8000), console on the same network, enable OSC input on the Chimp, check the firewall. Allow local network access in system settings (iPad, iPhone, and Mac from macOS 15)."
           }
         }
       }
     },
-    "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+    "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+            "value": "IP-Adresse und Port prüfen (Eos: 3032), Pult im selben Netz, am Pult OSC-Eingang (TCP) aktivieren, Firewall prüfen. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check IP address and port (Eos: 3032), console on the same network, enable OSC input (TCP) on the console, check the firewall. On iPad and iPhone, allow Local Network access in Settings."
+            "value": "Check IP address and port (Eos: 3032), console on the same network, enable OSC input (TCP) on the console, check the firewall. Allow local network access in system settings (iPad, iPhone, and Mac from macOS 15)."
           }
         }
       }
     },
-    "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben.": {
+    "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. Auf iPad und iPhone unter Einstellungen den Zugriff auf das lokale Netzwerk erlauben."
+            "value": "IP-Adresse und Port prüfen. Bei grandMA3 onPC ist das die IP des Rechners (nicht 127.0.0.1). In In & Out > OSC eine Zeile mit Enable Input und Receive Command auf Yes und demselben Port anlegen. UDP-Port in der Firewall des Rechners freigeben. In den Systemeinstellungen den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check IP address and port. For grandMA3 onPC this is the IP of the computer (not 127.0.0.1). In In & Out > OSC, create a line with Enable Input and Receive Command set to Yes and the same port. Allow the UDP port in the computer firewall. On iPad and iPhone, allow Local Network access in Settings."
+            "value": "Check IP address and port. For grandMA3 onPC this is the IP of the computer (not 127.0.0.1). In In & Out > OSC, create a line with Enable Input and Receive Command set to Yes and the same port. Allow the UDP port in the computer firewall. Allow local network access in system settings (iPad, iPhone, and Mac from macOS 15)."
           }
         }
       }
@@ -5218,18 +5218,18 @@
         }
       }
     },
-    "Gerät und Pult im selben Netz. Auf iPad und iPhone den Zugriff auf das lokale Netzwerk erlauben.": {
+    "Gerät und Pult im selben Netz. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gerät und Pult im selben Netz. Auf iPad und iPhone den Zugriff auf das lokale Netzwerk erlauben."
+            "value": "Gerät und Pult im selben Netz. Den Zugriff auf das lokale Netzwerk erlauben (iPad, iPhone und Mac ab macOS 15)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Device and desk on the same network. On iPad and iPhone, allow local network access."
+            "value": "Device and desk on the same network. Allow local network access (iPad, iPhone, and Mac from macOS 15)."
           }
         }
       }
@@ -5502,6 +5502,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "A 1 should appear in the desk's command line. If not, change the number type and send again. Clear on the desk removes it."
+          }
+        }
+      }
+    },
+    "Nur IPv4-Adressen verwenden, zum Beispiel 192.168.0.10": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur IPv4-Adressen verwenden, zum Beispiel 192.168.0.10"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use IPv4 addresses only, for example 192.168.0.10"
+          }
+        }
+      }
+    },
+    "Pult nicht im Netz dieses Geräts (%@). Adresse und Netzmaske beider Seiten vergleichen. Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pult nicht im Netz dieses Geräts (%@). Adresse und Netzmaske beider Seiten vergleichen. Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk is not in this device's network (%@). Compare address and netmask on both sides. According to the manual the Chimp uses 2.x or 10.x with 255.0.0.0."
+          }
+        }
+      }
+    },
+    "Sperrt sich das iPad, endet die Verbindung. Die App verbindet beim Zurückkehren neu.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperrt sich das iPad, endet die Verbindung. Die App verbindet beim Zurückkehren neu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the iPad locks, the connection ends. The app reconnects when you return."
           }
         }
       }
