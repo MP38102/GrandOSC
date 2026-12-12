@@ -21,7 +21,7 @@ Entscheidung: Swift 6 + SwiftUI, nativ. Begruendung: CoreMIDI, Network.framework
 - Noch nicht in der Oberflaeche waehlbar.
 
 ## Verbindung: Bedeutung von "connected"
-`connected` heisst "Transport bereit", nicht "Pult antwortet". Der Adapter waehlt die Liveness: `none`, `lastReceived` (nur Anzeige, MA3), `silenceIsLoss` (Stille gilt als Verlust), `ping` (aktiver Ping mit Timeout, Eos). Zusaetzlich kann ein Adapter ein Keep-alive senden (Chimp `/ping`), das keine Antwort braucht. Bei TCP meldet der Transport Abbrueche selbst.
+`connected` heisst "Transport bereit", nicht "Pult antwortet". Der Adapter waehlt die Liveness: `none`, `lastReceived` (nur Anzeige, MA3), `silenceIsLoss` (Stille gilt als Verlust), `ping` (aktiver Ping mit Timeout, Eos). Zusaetzlich kann ein Adapter ein Keep-alive senden (Chimp `/ping`), das keine Antwort braucht. Der Chimp-Adapter nutzt `lastReceived` und sendet ueber `SharedPortUDPTransport` (ein Socket fuer Senden und Empfangen). Bei TCP meldet der Transport Abbrueche selbst.
 
 ## Capabilities
 Jeder Adapter meldet, was er kann (Fader, Tasten, Encoder, Feedback). Widgets zeigen nur Verfuegbares; OSC-Verbindung heisst nie automatisch "alles geht".

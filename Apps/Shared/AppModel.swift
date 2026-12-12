@@ -183,7 +183,29 @@ final class AppModel {
 
     private(set) var connection: ConnectionState = .disconnected
     private(set) var peerActivity: PeerActivity = .never
-    /// Zaehler seit dem Verbinden: gesendete Aktionen, empfangene Rueckmeldungen (ohne Heartbeat), davon nicht zugeordnete.
+    private(set) var traffic = TrafficStats()
+    /// Sende-Variante fuer den Chimp. Das Handbuch laesst Quellport, Ping und Zahlentyp offen.
+    var chimpVariant = UserDefaults.standard.data(forKey: "chimpVariant")
+        .flatMap { try? JSONDecoder().decode(ChimpVariant.self, from: $0) } ?? ChimpVariant() {
+        didSet {
+            guard oldValue != chimpVariant else { return }
+            UserDefaults.standard.set(try? JSONEncoder().encode(chimpVariant), forKey: "chimpVariant")
+            if isActive, choice == .chimp { Task { await disconnect(); await connect() } }
+        }
+    }
+
+    /// Lesbare Beschreibung dessen, was gerade gesendet wird.
+    var chimpVariantText: String {
+        let v = chimpVariant
+        let number = (ChimpVariant.all.firstIndex(of: v)).map { "\($0 + 1)/\(ChimpVariant.all.count)" } ?? "-"
+        let source = v.sendFromListenPort ? String(localized: "Quellport \(listenPortText)") : String(localized: "Quellport zufällig")
+        let ping: String = switch v.ping {
+        case .emptyTypeTag: String(localized: "Ping mit leerem Typ-Tag")
+        case .noTypeTag: String(localized: "Ping ohne Typ-Tag")
+        case .off: String(localized: "Ping aus")
+        }
+        return String(localized: "Variante \(number): \(source), \(ping), \(v.numberFormat == .float ? "Float" : "Int")")
+    }
     private(set) var sentCount = 0
     private(set) var receivedCount = 0
     private(set) var unmatchedCount = 0
@@ -245,7 +267,15 @@ final class AppModel {
         case .noReply:
             r.append((false, String(localized: "Keine Antwort vom Pult")))
             r.append((nil, Self.noReplyHint(for: choice)))
+        case .lost where choice == .chimp:
+            r.append((false, String(localized: "Senden nicht möglich. Netzwerk und IP prüfen, und ob eine andere App (zum Beispiel TouchOSC) den Port \(listenPortText) belegt.")))
         case .lost: r.append((false, String(localized: "Verbindung verloren. Am Pult prüfen: OSC-Eingang aktiv, Port gleich, Gerät im selben WLAN")))
+        case .connected where choice == .chimp:
+            r.append((nil, String(localized: "Entscheidend ist am Pult unter OSC Connection die Zeile Clients Connected. Die App selbst kann nicht sehen, ob etwas ankommt.")))
+            r.append((nil, chimpVariantText))
+            r.append((nil, String(localized: "Ziel: \(h):\(portText), Empfang auf \(listenPortText)")))
+            r.append((nil, String(localized: "Pakete gesendet: \(traffic.sent), zuletzt \(traffic.lastSentAddress ?? "-")")))
+            r.append((traffic.received > 0 ? true : nil, String(localized: "Pakete empfangen: \(traffic.received), zuletzt \(traffic.lastReceivedAddress ?? "-")")))
         case .connected:
             r.append((true, String(localized: "Transport steht")))
             switch peerActivity {
@@ -254,7 +284,7 @@ final class AppModel {
             case .stale: r.append((false, String(localized: "Lange nichts vom Pult empfangen")))
             }
         }
-        if isConnected {
+        if isConnected, choice != .chimp {
             r.append((nil, String(localized: "Gesendet: \(sentCount), empfangen: \(receivedCount)") + (unmatchedCount > 0 ? String(localized: ", davon keinem Element zugeordnet: \(unmatchedCount)") : "")))
         }
         r.append(contentsOf: portHints.map { (Bool?.none, $0) })
@@ -268,7 +298,8 @@ final class AppModel {
         case .chimp:
             let l = listenPortText.isEmpty ? "9000" : listenPortText
             return [String(localized: "Chimp: Senden an UDP \(portText). Rückmeldungen kommen auf UDP \(l) herein, dort muss die Firewall dieses Geräts eingehend offen sein."),
-                    String(localized: "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Bei Clients Connected sollte dieses Gerät erscheinen.")]
+                    String(localized: "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Clients Connected muss dieses Gerät zeigen. Show Current OSC Input zeigt, was ankommt."),
+                    String(localized: "Gerät und Pult im selben Netz. Auf iPad und iPhone den Zugriff auf das lokale Netzwerk erlauben.")]
         case .eos:
             return [String(localized: "Eos: TCP \(portText) (Standard 3032). Pult und Gerät im selben Netz, Firewall am Rechner mit Eos-Software prüfen."),
                     String(localized: "Am Pult: Show Control, OSC, TCP aktivieren. Der Ping alle paar Sekunden zeigt, ob das Pult antwortet.")]
@@ -434,6 +465,13 @@ final class AppModel {
         case .noReply: return String(localized: "Keine Antwort vom Pult")
         case .lost(let s, _): return String(localized: "Verbindung verloren, neuer Versuch in \(Int(s.rounded())) s")
         case .connected:
+            if choice == .chimp, !demoMode {
+                switch peerActivity {
+                case .never: return String(localized: "Sendet an Chimp, keine Rückmeldung")
+                case .recent: return String(localized: "Chimp antwortet")
+                case .stale: return String(localized: "Sendet an Chimp, länger keine Rückmeldung")
+                }
+            }
             let base = demoMode ? String(localized: "Mock-Pult verbunden") : String(localized: "\(choice.title) verbunden")
             switch choice.makeAdapter(demo: demoMode).liveness {
             case .lastReceived:
@@ -453,14 +491,14 @@ final class AppModel {
         case .disconnected: Theme.textMuted
         case .connecting, .searching: Theme.warning
         case .noReply, .lost: Theme.error
-        case .connected: peerActivity == .stale ? Theme.warning : Theme.ok
+        case .connected: peerActivity == .stale || (choice == .chimp && !demoMode && peerActivity == .never) ? Theme.warning : Theme.ok
         }
     }
 
     func connect() async {
         guard session == nil else { return }
         lastError = nil
-        let adapter = choice.makeAdapter(demo: demoMode)
+        let adapter = choice.makeAdapter(demo: demoMode, chimp: chimpVariant)
         var targetHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
         var targetPort = UInt16(portText) ?? 0
         var spec = adapter.defaultTransport
@@ -473,9 +511,11 @@ final class AppModel {
             targetHost = "127.0.0.1"
             mock = server
             if case .udp = spec { spec = .udp(listenPort: nil) }   // Mock antwortet an den Absenderport
+            if case .udpSharedPort = spec { spec = .udp(listenPort: nil) }
         } else {
             guard targetPort != 0, !targetHost.isEmpty else { lastError = String(localized: "Host und Port angeben"); return }
             if case .udp = spec { spec = .udp(listenPort: UInt16(listenPortText)) }
+            if case .udpSharedPort(let fallback) = spec { spec = .udpSharedPort(localPort: UInt16(listenPortText) ?? fallback) }
         }
         let h = targetHost, p = targetPort, sp = spec
         let m = ConnectionManager(adapter: adapter) { sp.makeTransport(host: h, port: p) }
@@ -495,6 +535,7 @@ final class AppModel {
         tasks.append(Task { [weak self] in
             while !Task.isCancelled {
                 if let a = await self?.manager?.peerActivity() { self?.peerActivity = a }
+                if let t = await self?.manager?.traffic, t != self?.traffic { self?.traffic = t }
                 try? await Task.sleep(for: .seconds(1))
             }
         })
@@ -509,6 +550,7 @@ final class AppModel {
         session = nil; manager = nil; mock = nil
         connection = .disconnected
         peerActivity = .never
+        traffic = TrafficStats()
         sentCount = 0; receivedCount = 0; unmatchedCount = 0
         confirmedValues.removeAll(); pressedStates.removeAll(); labels.removeAll()
         consoleState = ConsoleState()
@@ -600,6 +642,21 @@ final class AppModel {
         guard !editMode, delta != 0 else { return }
         lastTurn[w.id] = delta
         if let a = w.target.action(turn: delta) { send(a) }
+    }
+
+    /// Testtaste fuer den Chimp: Ziffer 1 druecken und loslassen. Am Pult erscheint sie in der Kommandozeile.
+    func sendChimpTest() {
+        guard let session, isConnected, choice == .chimp else { return }
+        Task { [weak self] in
+            do {
+                try await session.perform(.namedKey(name: "programmer/keypad/1", pressed: true))
+                try await Task.sleep(for: .milliseconds(100))
+                try await session.perform(.namedKey(name: "programmer/keypad/1", pressed: false))
+                self?.lastError = nil
+            } catch {
+                self?.lastError = String(localized: "Senden fehlgeschlagen: \(error)")
+            }
+        }
     }
 
     private func send(_ action: ConsoleAction) {

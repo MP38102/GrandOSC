@@ -29,11 +29,11 @@ enum AdapterChoice: String, CaseIterable, Identifiable {
 
     var usesTCP: Bool { self == .eos }
 
-    func makeAdapter(demo: Bool) -> any ConsoleAdapter {
+    func makeAdapter(demo: Bool, chimp: ChimpVariant = ChimpVariant()) -> any ConsoleAdapter {
         switch self {
         case .grandma3: GrandMA3Adapter(profile: demo ? .simulationDemo : .default)
         case .eos: EosAdapter(profile: EosProfile(pingInterval: 5, pingTimeout: 12))
-        case .chimp: ChimpAdapter()
+        case .chimp: ChimpAdapter(profile: ChimpProfile(variant: chimp))
         }
     }
 

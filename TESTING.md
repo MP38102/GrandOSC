@@ -13,6 +13,7 @@ Stand 2026-12-05. Keine Hardware und kein onPC bisher getestet. Package: 84 auto
 | grandMA3-Adapter (Adressen, Skalierung, Prefix, Objekt-Rueckmeldung sis/sif/sii, Bindings, kein erfundenes Echo) | automatisiert | reine Logik. Geprueft: der Adapter erzeugt, was die Doku beschreibt. Nicht geprueft: dass ein Pult es annimmt. |
 | Eos-Adapter (cmd mit #, key, fader, Handshake, ping, Feedback) | automatisiert + nur simuliert | reine Logik plus Loopback-Test ueber TCP gegen Eos-Mock (beide Framings, Timeout -> lost) |
 | Chimp-Adapter (dokumentierte Pfade, namedKey/namedFader/Encoder, Keep-alive /ping, Capabilities) | automatisiert + nur simuliert | reine Logik, Mock-Test. Datentyp und Faderbereich am echten Chimp unbekannt. |
+| Chimp-Verbindung ohne Antwort, Sende-Varianten, gemeinsamer Port 9000, OSC-Bytes | automatisiert + nur simuliert | Loopback-Mitschnitt. Am echten Pult nach dem Fix **nicht getestet**; davor (2026-12-12) kam laut Nutzer nichts an |
 | Layout-Modell (Platzierung, Kollisionen, Verschieben, Skalieren, Seiten, Validierung, JSON-Roundtrip, Versionspruefung, kaputte Datei, Verkleinern beim Hinzufuegen) | automatisiert | `LayoutTests` |
 | Widget-Ziele und Rueckmeldung auf Widgets | automatisiert | reine Logik |
 | Gesamtkette Session -> Transport -> Mock-Pult -> Rueckmeldung (MA3 UDP, Eos TCP, Chimp UDP) | nur simuliert | Loopback gegen `MockConsoleServer` |

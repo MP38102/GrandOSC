@@ -22,7 +22,8 @@ public enum OSCError: Error, Equatable {
 
 public enum OSCCodec {
     // MARK: Encode
-    public static func encode(_ m: OSCMessage) -> Data {
+    /// - Parameter omitEmptyTypeTag: Bei Nachrichten ohne Argumente auch das leere Typ-Tag "," weglassen.
+    public static func encode(_ m: OSCMessage, omitEmptyTypeTag: Bool = false) -> Data {
         var d = Data()
         appendString(m.address, to: &d)
         var tags = ","
@@ -34,6 +35,7 @@ public enum OSCCodec {
             case .bool(let b): tags += b ? "T" : "F"
             }
         }
+        if omitEmptyTypeTag && m.arguments.isEmpty { return d }
         appendString(tags, to: &d)
         for a in m.arguments {
             switch a {

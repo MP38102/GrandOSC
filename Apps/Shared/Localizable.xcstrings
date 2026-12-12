@@ -5025,6 +5025,486 @@
           }
         }
       }
+    },
+    "Quellport %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellport %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source port %@"
+          }
+        }
+      }
+    },
+    "Quellport zufällig": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellport zufällig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Random source port"
+          }
+        }
+      }
+    },
+    "Ping mit leerem Typ-Tag": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping mit leerem Typ-Tag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping with empty type tag"
+          }
+        }
+      }
+    },
+    "Ping ohne Typ-Tag": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping ohne Typ-Tag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping without type tag"
+          }
+        }
+      }
+    },
+    "Ping aus": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping off"
+          }
+        }
+      }
+    },
+    "Variante %@: %@, %@, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variante %@: %@, %@, %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variant %1$@: %2$@, %3$@, %4$@"
+          }
+        }
+      }
+    },
+    "Senden nicht möglich. Netzwerk und IP prüfen, und ob eine andere App (zum Beispiel TouchOSC) den Port %@ belegt.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden nicht möglich. Netzwerk und IP prüfen, und ob eine andere App (zum Beispiel TouchOSC) den Port %@ belegt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot send. Check network and IP, and whether another app (for example TouchOSC) is using port %@."
+          }
+        }
+      }
+    },
+    "Entscheidend ist am Pult unter OSC Connection die Zeile Clients Connected. Die App selbst kann nicht sehen, ob etwas ankommt.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entscheidend ist am Pult unter OSC Connection die Zeile Clients Connected. Die App selbst kann nicht sehen, ob etwas ankommt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What counts is the Clients Connected line under OSC Connection on the desk. The app itself cannot see whether anything arrives."
+          }
+        }
+      }
+    },
+    "Ziel: %@:%@, Empfang auf %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel: %@:%@, Empfang auf %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target: %1$@:%2$@, listening on %3$@"
+          }
+        }
+      }
+    },
+    "Pakete gesendet: %lld, zuletzt %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakete gesendet: %lld, zuletzt %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packets sent: %1$lld, last %2$@"
+          }
+        }
+      }
+    },
+    "Pakete empfangen: %lld, zuletzt %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakete empfangen: %lld, zuletzt %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packets received: %1$lld, last %2$@"
+          }
+        }
+      }
+    },
+    "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Clients Connected muss dieses Gerät zeigen. Show Current OSC Input zeigt, was ankommt.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input. Clients Connected muss dieses Gerät zeigen. Show Current OSC Input zeigt, was ankommt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the desk: Setup, Input Output, OSC Connection, Enable OSC Input. Clients Connected must show this device. Show Current OSC Input shows what arrives."
+          }
+        }
+      }
+    },
+    "Gerät und Pult im selben Netz. Auf iPad und iPhone den Zugriff auf das lokale Netzwerk erlauben.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät und Pult im selben Netz. Auf iPad und iPhone den Zugriff auf das lokale Netzwerk erlauben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device and desk on the same network. On iPad and iPhone, allow local network access."
+          }
+        }
+      }
+    },
+    "Sendet an Chimp, keine Rückmeldung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet an Chimp, keine Rückmeldung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending to Chimp, no feedback"
+          }
+        }
+      }
+    },
+    "Chimp antwortet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chimp antwortet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chimp is replying"
+          }
+        }
+      }
+    },
+    "Sendet an Chimp, länger keine Rückmeldung": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet an Chimp, länger keine Rückmeldung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending to Chimp, no feedback for a while"
+          }
+        }
+      }
+    },
+    "Chimp-Schnelltest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chimp-Schnelltest"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chimp quick test"
+          }
+        }
+      }
+    },
+    "Nächste Variante testen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Variante testen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try next variant"
+          }
+        }
+      }
+    },
+    "Nach jedem Wechsel etwa 10 Sekunden warten und am Pult bei Clients Connected nachsehen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach jedem Wechsel etwa 10 Sekunden warten und am Pult bei Clients Connected nachsehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After each change wait about 10 seconds and check Clients Connected on the desk."
+          }
+        }
+      }
+    },
+    "Quellport": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellport"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source port"
+          }
+        }
+      }
+    },
+    "Zufällig": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zufällig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Random"
+          }
+        }
+      }
+    },
+    "Ping": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ping"
+          }
+        }
+      }
+    },
+    "Leeres Typ-Tag": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leeres Typ-Tag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty type tag"
+          }
+        }
+      }
+    },
+    "Ohne Typ-Tag": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Typ-Tag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No type tag"
+          }
+        }
+      }
+    },
+    "Aus": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
+    "Zahlentyp": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlentyp"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Number type"
+          }
+        }
+      }
+    },
+    "Float": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Float"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Float"
+          }
+        }
+      }
+    },
+    "Int": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Int"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Int"
+          }
+        }
+      }
+    },
+    "Testtaste senden (Ziffer 1)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testtaste senden (Ziffer 1)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send test key (digit 1)"
+          }
+        }
+      }
+    },
+    "Am Pult sollte eine 1 in der Kommandozeile erscheinen. Wenn nicht, den Zahlentyp wechseln und erneut senden. Mit Clear am Pult löschst Du sie.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Pult sollte eine 1 in der Kommandozeile erscheinen. Wenn nicht, den Zahlentyp wechseln und erneut senden. Mit Clear am Pult löschst Du sie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A 1 should appear in the desk's command line. If not, change the number type and send again. Clear on the desk removes it."
+          }
+        }
+      }
     }
   }
 }

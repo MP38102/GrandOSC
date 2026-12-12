@@ -135,6 +135,18 @@ Quelle: lokal gelesenes Handbuch "55014_FULL_MANUAL_GB_V2-05.pdf", Kapitel 14.8 
 
 **Nicht vorhanden [gesichert]:** Es gibt keinen OSC-Befehl, der eine Kommandozeile als Text entgegennimmt. Die Kommandozeile kann nur ueber Keypad-Tasten bedient und als Text (`commandline/content`) gelesen werden. Es gibt keine Ping-Antwort in der Tabelle.
 
+**Fehler am echten Pult (2026-12-12, vom Nutzer gemeldet):** Chimp mit der neuesten Software, IP richtig, Netzwerkfreigabe erteilt: in der App tat sich nichts, am Pult erschien kein Client.
+- **Ursache im Code, behoben:** Die App wartete auf eine Ping-Antwort, die das Handbuch nicht kennt, und sendete ohne Antwort keine Befehle. Jetzt ist sie sofort sendebereit, Schweigen trennt nicht.
+- **[offen]** Warum "Clients Connected" leer blieb. Ohne Pult nicht klaerbar. Die App hat deshalb acht Sende-Varianten zum Durchschalten (Menue Pult, "Chimp-Schnelltest"):
+
+| Einstellung | Vorgabe | Alternativen |
+|---|---|---|
+| Quellport | der Empfangsport 9000 (ein Socket fuer Senden und Empfangen) | zufaellig |
+| `/ping` (alle 5 s) | mit leerem Typ-Tag `,` | ohne Typ-Tag, aus |
+| Zahlentyp | Float | Int |
+
+Entscheidend ist am Pult die Zeile "Clients Connected", danach "Show Current OSC Input".
+
 **Offen [wichtig]:**
 - Datentyp der Argumente (Int oder Float). Fuer Tasten und Werte nennt das Handbuch nur Wertebereiche. TouchOSC sendet ueblicherweise Floats.
 - Bedeutung von "0 < 1000" beim Fader: vermutlich 0 bis 1000, nicht verifiziert.

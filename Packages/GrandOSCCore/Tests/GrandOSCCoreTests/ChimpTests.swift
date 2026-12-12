@@ -55,13 +55,14 @@ private let chimp = ChimpAdapter()
     #expect(chimp.capabilities.contains([.faders, .keys, .encoders, .feedback]))
     #expect(throws: AdapterError.unsupported) { try chimp.messages(for: .command("Go")) }
     #expect(chimp.defaultPort == 8000)
-    #expect(chimp.defaultTransport == .udp(listenPort: 9000))
+    #expect(chimp.defaultTransport == .udpSharedPort(localPort: 9000))
 }
 
-@Test func chimpLivenessIsPingWithReply() {
-    #expect(chimp.keepAlive == nil)
-    #expect(chimp.liveness == .ping(message: OSCMessage("/ping"), interval: 1.5, timeout: 10))
-    #expect(chimp.feedback(from: OSCMessage("/ping")) == .heartbeat)
+@Test func chimpNeverDisconnectsOnSilence() {
+    let chimp = ChimpAdapter()
+    #expect(chimp.liveness == .lastReceived(staleAfter: 15))
+    #expect(chimp.keepAlive == KeepAlive(message: OSCMessage("/ping"), interval: 5))
+    #expect(ChimpAdapter(profile: ChimpProfile(sendPing: false)).keepAlive == nil)
 }
 
 @Test func chimpFeedbackParsing() {
@@ -124,52 +125,79 @@ private func chimpWait(_ timeout: Double = 4, _ cond: @escaping @Sendable () asy
     return false
 }
 
-// Echter UDP-Loopback ohne Gegenstelle: UDP meldet keinen Fehler, trotzdem darf nie "connected" erscheinen.
-@Test func chimpNoReplyNeverConnected() async throws {
+// SIMULATION: ein Pult, das nie antwortet. Trotzdem sofort sendebereit, nie "verloren", Befehle gehen raus.
+@Test func chimpSilentConsoleStillSendsAndStaysConnected() async throws {
     let silent = MockConsoleServer(kind: .udp, responder: MockResponders.chimp())
     await silent.setResponding(false)
     let port = try await silent.start()
-    let adapter = ChimpAdapter(profile: ChimpProfile(pingInterval: 0.05))
-    let mgr = ConnectionManager(adapter: adapter, noReplyAfter: 0.3) { UDPTransport(host: "127.0.0.1", port: port) }
-    await mgr.connect()
-    #expect(await chimpWait { await mgr.state == .searching })
-    #expect(await chimpWait { await mgr.state == .noReply })
-    try await Task.sleep(for: .milliseconds(300))
-    #expect(await mgr.state == .noReply)
-    #expect(await mgr.state != .connected)
-    #expect(await silent.received.contains { $0.address == "/ping" })   // es wird weiter gepingt
-    // Pult wacht auf: Antwort fuehrt zu connected
-    await silent.setResponding(true)
+    let adapter = ChimpAdapter(profile: ChimpProfile(pingInterval: 0.05, staleAfter: 0.2))
+    let mgr = ConnectionManager(adapter: adapter, noReplyAfter: 0.1) { UDPTransport(host: "127.0.0.1", port: port) }
+    let session = ConsoleSession(adapter: adapter, connection: mgr)
+    await session.start()
     #expect(await chimpWait { await mgr.state == .connected })
-    await mgr.disconnect()
+    try await Task.sleep(for: .milliseconds(500))
+    #expect(await mgr.state == .connected)
+    #expect(await mgr.peerActivity() == .never)
+
+    try await session.perform(.namedKey(name: "programmer/keypad/1", pressed: true))
+    #expect(await chimpWait { await silent.received.contains(OSCMessage("/chimp/programmer/keypad/1", [.float(1)])) })
+    #expect(await silent.received.filter { $0.address == "/ping" }.count >= 2)
+    let traffic = await mgr.traffic
+    #expect(traffic.sent >= 3)
+    #expect(traffic.received == 0)
+    await session.stop()
     await silent.stop()
 }
 
-@Test func chimpReplyConnects() async throws {
+@Test func chimpReplyCountsAsActivity() async throws {
     let server = MockConsoleServer(kind: .udp, responder: MockResponders.chimp())
     let port = try await server.start()
     let adapter = ChimpAdapter(profile: ChimpProfile(pingInterval: 0.05))
     let mgr = ConnectionManager(adapter: adapter) { UDPTransport(host: "127.0.0.1", port: port) }
     await mgr.connect()
-    #expect(await chimpWait { await mgr.state == .connected })
+    #expect(await chimpWait { await mgr.peerActivity() == .recent })
+    #expect(await mgr.traffic.lastReceivedAddress == "/ping")
     await mgr.disconnect()
     await server.stop()
 }
 
-@Test func chimpSilenceAfterConnectedIsLost() async throws {
-    let server = MockConsoleServer(kind: .udp, responder: MockResponders.chimp())
-    let port = try await server.start()
-    let adapter = ChimpAdapter(profile: ChimpProfile(pingInterval: 0.05, lostAfter: 0.4))
-    let mgr = ConnectionManager(adapter: adapter, backoff: Backoff(base: 5, factor: 1, maximum: 5)) {
-        UDPTransport(host: "127.0.0.1", port: port)
-    }
-    await mgr.connect()
-    #expect(await chimpWait { await mgr.state == .connected })
-    await server.setResponding(false)
-    #expect(await chimpWait {
-        if case .lost = await mgr.state { return true }
-        return false
-    })
-    await mgr.disconnect()
-    await server.stop()
+@Test func chimpIntegerFormatSendsInts() throws {
+    let adapter = ChimpAdapter(profile: ChimpProfile(numberFormat: .int))
+    #expect(try adapter.messages(for: .namedKey(name: "programmer/keypad/1", pressed: true))
+            == [OSCMessage("/chimp/programmer/keypad/1", [.int(1)])])
+}
+
+@Test func oscReferenceBytes() {
+    #expect([UInt8](OSCCodec.encode(OSCMessage("/ping"))) == Array("/ping\0\0\0,\0\0\0".utf8))
+    #expect([UInt8](OSCCodec.encode(OSCMessage("/ping"), omitEmptyTypeTag: true)) == Array("/ping\0\0\0".utf8))
+    #expect([UInt8](OSCCodec.encode(OSCMessage("/chimp/fader/1/value", [.float(500)])))
+            == Array("/chimp/fader/1/value\0\0\0\0,f\0\0".utf8) + [0x43, 0xFA, 0, 0])
+}
+
+@Test func chimpVariantsCycle() {
+    #expect(ChimpVariant.all.count == 8)
+    var v = ChimpVariant()
+    for _ in ChimpVariant.all { v = v.next }
+    #expect(v == ChimpVariant())
+    #expect(ChimpAdapter(profile: ChimpProfile(variant: ChimpVariant(ping: .off))).keepAlive == nil)
+    #expect(ChimpAdapter(profile: ChimpProfile(variant: ChimpVariant(sendFromListenPort: false))).defaultTransport
+            == .udp(listenPort: 9000))
+    #expect(ChimpAdapter().defaultTransport == .udpSharedPort(localPort: 9000))
+}
+
+/// Echter UDP-Loopback: die Gegenstelle sieht genau den lokalen Port als Absender und kann dorthin antworten.
+@Test func sharedPortSendsFromListenPort() async throws {
+    let listener = UDPListener()
+    let port = try await listener.start(loopbackOnly: true)
+    let local = UInt16.random(in: 40000...60000)
+    let transport = SharedPortUDPTransport(host: "127.0.0.1", port: port, localPort: local)
+    try await transport.start()
+    try await transport.send(OSCCodec.encode(OSCMessage("/ping")))
+    var datagrams = listener.datagrams.makeAsyncIterator()
+    let got = await datagrams.next()
+    got?.reply(Data("zurueck".utf8))
+    var events = transport.events.makeAsyncIterator()
+    #expect(await events.next() == .received(Data("zurueck".utf8)))
+    transport.stop()
+    listener.stop()
 }
