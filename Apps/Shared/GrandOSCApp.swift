@@ -68,13 +68,13 @@ struct RootView: View {
             let args = ProcessInfo.processInfo.arguments
             guard let i = args.firstIndex(of: "-snapshot"), i + 1 < args.count else { return }
             try? await Task.sleep(nanoseconds: 7_000_000_000)
-            let renderer = ImageRenderer(content: RootSnapshot().environment(model).environment(theme).preferredColorScheme(.dark)
-                .frame(width: 1420, height: 900).background(Theme.background))
-            renderer.scale = 2
-            if let img = renderer.nsImage, let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
-               let png = rep.representation(using: .png, properties: [:]) {
-                let out = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(URL(fileURLWithPath: args[i + 1]).lastPathComponent)
-                try? png.write(to: out); NSLog("snapshot: %@", out.path)
+            // Echtes Fenster (samt Blatt oder Popover) in PNG zeichnen. Braucht kein Bildschirmaufnahme-Recht.
+            let name = URL(fileURLWithPath: args[i + 1]).deletingPathExtension().lastPathComponent
+            for (n, window) in NSApp.windows.filter({ $0.isVisible && $0.contentView != nil }).enumerated() {
+                guard let view = window.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+                view.cacheDisplay(in: view.bounds, to: rep)
+                let out = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("\(name)-\(n).png")
+                try? rep.representation(using: .png, properties: [:])?.write(to: out); NSLog("snapshot: %@", out.path)
             }
             NSApp.terminate(nil)
         }
@@ -123,15 +123,6 @@ struct WindowCommands: Commands {
             Button(LocalizedStringKey(model.mappingMode ? "Mapping beenden" : "Mapping starten")) { model.mappingMode.toggle() }
                 .keyboardShortcut("m", modifiers: [.command, .option])
         }
-    }
-}
-#endif
-
-#if DEBUG && os(macOS)
-private struct RootSnapshot: View {
-    @Environment(AppModel.self) private var model
-    var body: some View {
-        if model.choice == .grandma3Runtime { DeskView() } else { ConsoleView() }
     }
 }
 #endif

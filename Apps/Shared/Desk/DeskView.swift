@@ -17,8 +17,13 @@ extension DeskWorkspace {
 struct DeskView: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
-    @State private var showSettings = false
-    @State private var showHistory = false
+    @State private var showSettings = DeskView.launchFlag("-sheet")
+    @State private var showHistory = DeskView.launchFlag("-history")
+    #if os(macOS)
+    @AppStorage("deskExecutorPanel") private var executorPanel = false
+    @AppStorage("deskLayoutPanel") private var layoutPanel = false
+    @Environment(\.openWindow) private var openWindow
+    #endif
     /// Anteil der Fader an der Hoehe im Bereich Control, per Griff verschiebbar.
     @AppStorage("deskSplit") private var split = 0.62
 
@@ -27,11 +32,17 @@ struct DeskView: View {
         VStack(spacing: 8) {
             header
             if model.demoMode { SimulationBanner() }
-            Picker("Bereich", selection: $model.deskWorkspace) {
-                ForEach(DeskWorkspace.allCases, id: \.self) { Text($0.title).tag($0) }
+            HStack {
+                Picker("Bereich", selection: $model.deskWorkspace) {
+                    ForEach(DeskWorkspace.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented).labelsHidden()
+                #if os(macOS)
+                Toggle("Executors-Panel", isOn: $executorPanel).toggleStyle(.button)
+                Toggle("Layout-Panel", isOn: $layoutPanel).toggleStyle(.button)
+                #endif
             }
-            .pickerStyle(.segmented).labelsHidden()
-            DeskContent(workspace: model.deskWorkspace, split: $split)
+            content
             if let e = model.lastError { Text(verbatim: e).font(.system(size: 12)).foregroundStyle(Theme.error) }
         }
         .padding(8)
@@ -39,6 +50,42 @@ struct DeskView: View {
         .foregroundStyle(theme.palette.legend)
         .sheet(isPresented: $showSettings) { SettingsSheet() }
     }
+
+    /// Nur fuer Screenshots: Dialoge direkt beim Start zeigen.
+    static func launchFlag(_ name: String) -> Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains(name)
+        #else
+        false
+        #endif
+    }
+
+    #if os(macOS)
+    /// Bis zu drei Bereiche nebeneinander, Breite per Trennlinie ziehen, jedes Zusatz-Panel auch als eigenes Fenster.
+    private var content: some View {
+        HSplitView {
+            DeskContent(workspace: model.deskWorkspace, split: $split).frame(minWidth: 420).padding(.trailing, 4)
+            if executorPanel { panel(.executors, shown: $executorPanel) }
+            if layoutPanel { panel(.layout, shown: $layoutPanel) }
+        }
+    }
+
+    private func panel(_ workspace: DeskWorkspace, shown: Binding<Bool>) -> some View {
+        VStack(spacing: 4) {
+            HStack {
+                Text(workspace.title).font(.system(size: 11, weight: .semibold))
+                Spacer()
+                Button("Abdocken") { openWindow(id: "desk", value: workspace.rawValue); shown.wrappedValue = false }
+                Button { shown.wrappedValue = false } label: { Image(systemName: "xmark") }
+                    .accessibilityLabel(Text("Panel schließen"))
+            }
+            DeskContent(workspace: workspace, split: .constant(0.6))
+        }
+        .frame(minWidth: 320).padding(.horizontal, 4)
+    }
+    #else
+    private var content: some View { DeskContent(workspace: model.deskWorkspace, split: $split) }
+    #endif
 
     private var phase: LocalizedStringKey {
         guard model.isActive else { return "Getrennt" }

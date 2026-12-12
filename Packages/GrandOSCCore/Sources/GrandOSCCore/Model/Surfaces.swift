@@ -215,87 +215,77 @@ private struct SurfaceBuilder {
         for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 102, y: 50 + r * 8, step: 9, w: 8) }
     }
 
-    /// MA3-Pult in einem Stueck wie im Zielbild: links 10 Executor-Spalten, Mitte Master, rechts Encoder und Programmer.
-    /// Raster 470 x 234, eine Zelle entspricht 5 Pixeln des Zielbilds (2350 x 1170). Mittelpunkte in Bildpixeln,
-    /// Groessen in 10-Pixel-Einheiten (6 = 65 Pixel breite Taste).
+    /// MA3-Pult in einem Stueck, eigene Anordnung auf einem gleichmaessigen Raster (470 x 234):
+    /// links Encoder und Programmer mit Ziffernblock, in der Mitte die Master, rechts 10 Executor-Spalten.
     mutating func ma3Console() {
         newPage("Pult", cols: 470, rows: 234)
-        func put(_ kind: WidgetKind, _ title: String, _ target: WidgetTarget, _ cx: Double, _ cy: Double, _ w: Int, _ h: Int) {
-            let cw = w * 2 + (w >= 6 ? 1 : 0), ch = h * 2 + (h >= 6 ? 1 : 0)
-            let col = Int((cx / 5 - 1 - Double(cw) / 2).rounded())
-            let row = Int(((cy - 50) / 5 - Double(ch) / 2).rounded())
-            add(kind, title, target, col, row, cw, ch)
+        func key(_ t: String, _ c: String?, _ col: Int, _ row: Int, _ w: Int = 13, _ h: Int = 13) {
+            add(.button, t, keyTarget(t, c), col, row, w, h)
         }
-        func key(_ t: String, _ c: String?, _ cx: Double, _ cy: Double, _ w: Int = 6, _ h: Int = 6) {
-            put(.button, t, keyTarget(t, c), cx, cy, w, h)
+        /// Spalte im Programmer-Raster (15 Zellen je Taste).
+        func x(_ column: Int) -> Int { 4 + 15 * column }
+        add(.label, "@cmdline", .none, 4, 2, 462, 16)
+
+        // Encoder und Drehknoepfe
+        for i in 0..<5 {
+            add(.encoder, "~Enc \(i + 1)", encoderTarget(i + 1), 8 + i * 44, 20, 32, 32)
+            add(.encoder, "~Dot E\(i + 1)", .none, 2 + i * 44, 48, 6, 6)
         }
-        func knob(_ n: String, _ cx: Double, _ cy: Double, _ t: WidgetTarget = .none, _ d: Int = 5) {
-            put(.encoder, "~Knob \(n)", t, cx, cy, d, d)
-        }
-        // Kommandozeile oben
-        add(.label, "@cmdline", .none, 60, 2, 200, 16)
-        // Executoren: 10 Spalten in zwei Fuenfergruppen
-        let ex: [Double] = [97, 180, 263, 347, 431, 533, 617, 700, 784, 867]
-        for (i, cx) in ex.enumerated() {
-            let k = i + 1
-            knob("A\(k)", cx, 263)
-            put(.button, "≡", execKey(0, k), cx, 337, 6, 6)
-            knob("B\(k)", cx, 444)
-            put(.button, "≡", execKey(1, k), cx, 518, 6, 6)
-            put(.fader, "~\(k)" + (k == 5 ? "*" : ""), execFader(k), cx, 776, 6, 29)
-            put(.button, "▬", execKey(2, k), cx, 1037, 6, 6)
-            put(.button, "▬", execKey(3, k), cx, 1137, 6, 6)
-        }
-        // Mitte links
-        key("Prev", "Prev", 1007, 210, 7); key("Next", "Next", 1088, 210, 7)
-        key("Set", nil, 1007, 277, 7); key("Up", nil, 1088, 277, 7)
-        key("SelFix", nil, 1007, 343, 7); key("Down", nil, 1088, 343, 7)
-        knob("L1", 1007, 444); knob("L2", 1088, 444)
-        key("I", nil, 1017, 524, 5, 5); key("I", nil, 1078, 524, 5, 5)
-        put(.fader, "~M1*", masterTarget(1), 1018, 757, 5, 31)
-        put(.fader, "~M2", masterTarget(2), 1078, 757, 5, 31)
-        key("Pause", "Pause", 1048, 1002, 15, 6); key("Go -", "GoBack", 1048, 1073, 15, 6); key("Go +", "Go+", 1048, 1144, 15, 6)
-        // Encoder oben rechts
-        let ec: [Double] = [1271, 1497, 1722, 1948, 2173]
-        for (i, cx) in ec.enumerated() {
-            put(.encoder, "~Enc \(i + 1)", encoderTarget(i + 1), cx, 262, 19, 19)
-            put(.encoder, "~Dot E\(i + 1)", .none, cx - 114, 356, 3, 3)
-        }
-        // Programmer: linke Spalte und Zweierblock
-        for (i, t) in ["Hightl", "Solo", "Freeze", "Prvw", "Blind"].enumerated() {
-            let cmd = ["Highlight", "Solo", "Freeze", "Preview", "Blind"][i]
-            key(t, cmd, 1233, [478.0, 546, 612, 680, 747][i], 6, 6)
+        for i in 0..<9 { add(.encoder, "~Knob K\(i + 1)", .none, x(i), 60, 12, 12) }
+
+        // X-Tasten
+        let xs = ["X1\nClone", "X2\nLink", "X3\nGrid", "X4\nLayout", "X5\nStep", "X6\nTC", "X7\nView", "X8\nDMX"]
+        let xs2 = ["X9", "X10", "X11", "X12", "X13\nPhaser", "X14\nMacro", "X15\nPage", "X16\nExec"]
+        for i in 0..<8 { key(xs[i], nil, x(i), 75); key(xs2[i], nil, x(i), 90) }
+        key("Xkeys", nil, x(9), 75); key("Menu", nil, x(10), 75); key("List", nil, x(9), 90)
+
+        // Funktionstasten
+        for (i, k) in [("Hightl", "Highlight"), ("Solo", "Solo"), ("Freeze", "Freeze"), ("Prvw", "Preview"), ("Blind", "Blind")].enumerated() {
+            key(k.0, k.1, x(i), 106)
         }
         let pairs: [(String, String?)] = [("On", "On"), ("Off", "Off"), ("Move", "Move"), ("Copy", "Copy"), ("Delete", "Delete"),
                                           ("Align", "Align"), ("Stomp", nil), ("Help", "Help"), ("Select", "Select"), ("Goto", "Goto")]
-        let rowY: [Double] = [478, 546, 612, 680, 747]
-        for (i, k) in pairs.enumerated() { key(k.0, k.1, i % 2 == 0 ? 1346 : 1413, rowY[i / 2], 6, 6) }
-        // X-Tasten und Knopfreihe
-        let xc: [Double] = [1527, 1594, 1660, 1729, 1816, 1883, 1950, 2018]
-        let xs = ["X1\nClone", "X2\nLink", "X3\nGrid", "X4\nLayout", "X5\nStep", "X6\nTC", "X7\nView", "X8\nDMX"]
-        let xs2 = ["X9", "X10", "X11", "X12", "X13\nPhaser", "X14\nMacro", "X15\nPage", "X16\nExec"]
-        for i in 0..<8 {
-            knob("K\(i + 1)", xc[i], 468)
-            key(xs[i], nil, xc[i], 546); key(xs2[i], nil, xc[i], 634)
+        for (i, k) in pairs.enumerated() { key(k.0, k.1, x(i), 121) }
+        for (i, t) in ["Pause\nFix", "Go-\nTop", "Go+\nTemp", "Shift", "Learn\nRate1", "<<<\nBlack", ">>>\nFlash"].enumerated() {
+            key(t, nil, x(i), 136)
         }
-        knob("K9", 2220, 468)
-        key("Xkeys", nil, 2106, 546); key("Menu", nil, 2220, 546); key("List", nil, 2106, 634)
-        key("Pause\nFix", nil, 1527, 747); key("Go-\nTop", nil, 1594, 747); key("Go+\nTemp", nil, 1660, 747)
-        key("Shift", nil, 1773, 747)
-        key("Learn\nRate1", nil, 2037, 747); key("<<<\nBlack", nil, 2124, 747); key(">>>\nFlash", nil, 2210, 747)
-        // unten
-        key("U1", nil, 1233, 860); key("U2", nil, 1233, 928)
-        key("Page+", nil, 1233, 1062); key("Page-", nil, 1233, 1129)
-        key("Fixture", "Fixture", 1343, 860); key("Channel", "Channel", 1433, 860); key("Group", "Group", 1524, 860)
-        key("Preset", "Preset", 1343, 950); key("Sequ", "Sequence", 1433, 950); key("Cue", "Cue", 1524, 950)
-        key("Edit", "Edit", 1343, 1041); key("Assign", "Assign", 1433, 1041); key("Time", "Time", 1524, 1041)
-        key("Update", "Update", 1343, 1129); key("Store", "Store", 1516, 1129)
+
+        // Unterer Block: Seiten, Objekte, Bearbeiten, Ziffern
+        for (i, t) in ["U1", "U2", "Page+", "Page-"].enumerated() { key(t, nil, x(0), 166 + i * 15) }
+        let objects: [[String]] = [["Fixture", "Channel", "Group"], ["Preset", "Sequ", "Cue"], ["Edit", "Assign", "Time"]]
+        for (r, line) in objects.enumerated() {
+            for (c, t) in line.enumerated() { key(t, t == "Sequ" ? "Sequence" : t, x(2 + c), 166 + r * 15) }
+        }
+        key("Update", "Update", x(2), 211); key("Store", "Store", x(4), 211)
+        key("Oops", "Oops", x(6), 166); key("Esc", nil, x(6), 196); key("Clear", "Clear", x(6), 211)
         let num: [[String]] = [["7", "8", "9", "+"], ["4", "5", "6", "Thru"], ["1", "2", "3", "-"], ["0", ".", "If", "At"]]
-        let nx: [Double] = [1637, 1706, 1772, 1839], ny: [Double] = [860, 928, 995, 1062]
-        for (r, line) in num.enumerated() { for (c, t) in line.enumerated() { key(t, nil, nx[c], ny[r]) } }
-        key("Shift", nil, 1637, 1129); key("/*", nil, 1706, 1129); key("Please", nil, 1839, 1129)
-        key("Oops", "Oops", 1951, 860); key("Esc", nil, 1951, 1041); key("Clear", "Clear", 1951, 1129); key("Full", nil, 2057, 1129)
-        put(.fader, "~Level*", adapterID == "grandma3" ? .attribute("", step: 2) : .none, 2232, 980, 8, 25)
+        for (r, line) in num.enumerated() { for (c, t) in line.enumerated() { key(t, nil, x(8 + c), 151 + r * 15) } }
+        key("Shift", nil, x(8), 211); key("/*", nil, x(9), 211); key("Please", nil, x(11), 211)
+        key("Full", nil, x(12), 196)
+        add(.fader, "~Level*", adapterID == "grandma3" ? .attribute("", step: 2) : .none, 214, 106, 10, 118)
+
+        // Master
+        key("Prev", "Prev", 230, 20, 13, 13); key("Next", "Next", 244, 20)
+        key("Set", nil, 230, 35); key("Up", nil, 244, 35)
+        key("SelFix", nil, 230, 50); key("Down", nil, 244, 50)
+        add(.encoder, "~Knob L1", .none, 230, 66, 12, 12); add(.encoder, "~Knob L2", .none, 245, 66, 12, 12)
+        key("I", nil, 232, 80, 10, 10); key("I", nil, 246, 80, 10, 10)
+        add(.fader, "~M1*", masterTarget(1), 231, 93, 12, 104)
+        add(.fader, "~M2", masterTarget(2), 245, 93, 12, 104)
+        key("Pause", "Pause", 230, 200, 27, 10); key("Go -", "GoBack", 230, 211, 27, 10); key("Go +", "Go+", 230, 222, 27, 10)
+
+        // Executoren: 10 Spalten in zwei Fuenfergruppen
+        for i in 0..<10 {
+            let k = i + 1
+            let col = 262 + i * 20 + (i >= 5 ? 6 : 0)
+            add(.encoder, "~Knob A\(k)", .none, col + 3, 21, 14, 14)
+            add(.button, "≡", execKey(0, k), col + 3, 37, 14, 13)
+            add(.encoder, "~Knob B\(k)", .none, col + 3, 53, 14, 14)
+            add(.button, "≡", execKey(1, k), col + 3, 69, 14, 13)
+            add(.fader, "~\(k)" + (k == 5 ? "*" : ""), execFader(k), col + 1, 86, 18, 112)
+            add(.button, "▬", execKey(2, k), col + 3, 201, 14, 13)
+            add(.button, "▬", execKey(3, k), col + 3, 217, 14, 13)
+        }
     }
 
     // MARK: Playback

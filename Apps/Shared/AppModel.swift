@@ -647,6 +647,10 @@ final class AppModel {
         if let i = args.firstIndex(of: "-workspace"), i + 1 < args.count, let w = DeskWorkspace(rawValue: args[i + 1]) { deskWorkspace = w }
         await connect()
         try? await Task.sleep(nanoseconds: 1_500_000_000)
+        if args.contains("-select") {
+            send(.playback(page: 1, number: 202, command: .go))
+            send(.selectFixtures((0..<4).flatMap { row in (0..<4).map { String(212 + row * 10 + $0) } }))
+        }
         let faders = allWidgets.filter { $0.kind == .fader }
         let levels = [0.72, 0.0, 0.5, 0.0, 0.88, 0.0, 0.34, 0.0, 0.0, 0.6]
         for (i, w) in faders.enumerated() { faderValues[w.id] = levels[i % levels.count] }
