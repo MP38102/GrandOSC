@@ -49,7 +49,7 @@ public final class UDPListener: @unchecked Sendable {
     private var peers: [ObjectIdentifier: NWConnection] = [:]
 
     public init() {
-        let (stream, cont) = AsyncStream<UDPDatagram>.makeStream(bufferingPolicy: .bufferingNewest(256))
+        let (stream, cont) = AsyncStream<UDPDatagram>.makeStream(bufferingPolicy: .bufferingNewest(8192))
         datagrams = stream
         continuation = cont
     }

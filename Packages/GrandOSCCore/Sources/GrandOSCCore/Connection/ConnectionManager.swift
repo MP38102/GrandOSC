@@ -51,7 +51,7 @@ public actor ConnectionManager {
         let (s, sc) = AsyncStream<ConnectionState>.makeStream(bufferingPolicy: .bufferingNewest(32))
         stateUpdates = s
         stateContinuation = sc
-        let (m, mc) = AsyncStream<OSCMessage>.makeStream(bufferingPolicy: .bufferingNewest(512))
+        let (m, mc) = AsyncStream<OSCMessage>.makeStream(bufferingPolicy: .bufferingNewest(8192))
         messages = m
         messageContinuation = mc
     }

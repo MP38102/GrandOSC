@@ -74,6 +74,13 @@ public enum OSCCodec {
                 case "s": args.append(.string(try readString(b, &i)))
                 case "T": args.append(.bool(true))
                 case "F": args.append(.bool(false))
+                // Typen, die das Pult senden kann, die die App aber nicht braucht: ueberspringen.
+                case "N", "I": break
+                case "t", "h", "d": _ = try read32(b, &i); _ = try read32(b, &i)
+                case "b":
+                    let size = Int(try read32(b, &i))
+                    guard size >= 0, size <= b.count - i else { throw OSCError.malformed }
+                    i = min(i + (size + 3) & ~3, b.count)
                 default: throw OSCError.malformed
                 }
             }

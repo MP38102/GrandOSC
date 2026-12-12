@@ -13,6 +13,13 @@ Entscheidung: Swift 6 + SwiftUI, nativ. Begruendung: CoreMIDI, Network.framework
   - `ConsoleSession` verbindet ConnectionManager und Adapter (Aktion rein, Rueckmeldung raus).
 - Apps: `Apps/Shared` (SwiftUI): `AppModel` (@Observable, Einstellungen, Layout, Edit/Live), `CanvasView` (Raster, Verschieben, Skalieren), `WidgetViews`, `InspectorView`, `ConsoleView`. Zwei Ziele in `project.yml` (xcodegen): GrandOSC-macOS und GrandOSC-iOS (eine universelle App fuer iPhone und iPad, Bundle-ID `app.grandosc.ios`). Einstellungen liegen in einem Sheet (Zahnrad in der Leiste), die Startanimation in `StartupView`. Auf iOS liegen Layouts und Sicherungen in `Documents/Layouts` (Dateien-App zeigt einen Ordner GrandOSC). Bundle-IDs `app.grandosc.*` sind Platzhalter, Team zum Signieren in Xcode setzen.
 
+## grandMA3 mit Runtime-Plugin (2026-12-12)
+- `GrandMA3RuntimeAdapter` neben dem bisherigen `GrandMA3Adapter`: Befehle wie bisher, dazu das eigene Protokoll unter `/gosc/` (docs/PROTOCOLS.md). `TransportSpec.udpRuntime` sendet an zwei Ports.
+- Plugins (Lua) in `Plugins/MA3`: Setup, Runtime, Layout.
+- `Model/ConsoleState`: herstellerneutraler Zustand (Executoren, Verlauf, Layout, Verbindungsfolge). `apply` meldet, was sich geaendert hat. `Model/WidgetIndex` ersetzt den Durchlauf ueber alle Widgets je Rueckmeldung.
+- `Simulation/MockRuntime`: SIMULATION der Plugins fuer Tests.
+- Noch nicht in der Oberflaeche waehlbar.
+
 ## Verbindung: Bedeutung von "connected"
 `connected` heisst "Transport bereit", nicht "Pult antwortet". Der Adapter waehlt die Liveness: `none`, `lastReceived` (nur Anzeige, MA3), `silenceIsLoss` (Stille gilt als Verlust), `ping` (aktiver Ping mit Timeout, Eos). Zusaetzlich kann ein Adapter ein Keep-alive senden (Chimp `/ping`), das keine Antwort braucht. Bei TCP meldet der Transport Abbrueche selbst.
 

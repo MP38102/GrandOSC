@@ -184,3 +184,72 @@ Quelle: https://help2.malighting.com/Page/grandMA2/remote_control_msc/en/3.3
 - Kein Hardwaretest, keine Mitschnitte.
 - Onyx-OSC-Mapping-PDF und MagicQ-OSC-Seite waren nicht lesbar. Das Chimp-Kapitel wurde nachgetragen (lokales Handbuch).
 - Eos-Cue-Feedbackadressen (active/pending) nicht verifiziert.
+
+## GrandOSC Runtime-Protokoll (Version 1, eigenes Protokoll)
+
+Fuer grandMA3 mit den Plugins in `Plugins/MA3`. Selbst entworfen, nicht von einem anderen Produkt uebernommen. **Teststatus: nur gegen das simulierte Mock-Pult geprueft, die Lua-Plugins sind an keinem MA3 gelaufen.**
+
+### Wege
+
+| Weg | Port (Vorgabe) | Inhalt |
+|---|---|---|
+| App -> OSC des Pults | UDP 8005 | `/cmd`, `/PageN/FaderNNN`, `/PageN/KeyNNN` (wie oben) |
+| App -> Runtime-Plugin | UDP 8006 | alles unter `/gosc/` |
+| Pult und Runtime -> App | UDP 8009 | Befehlsecho und alles unter `/gosc/` |
+
+Texte sind UTF-8 (in der Runtime auf 64 Byte gekuerzt), Farben `int` 0xRRGGBB oder -1, Pegel `float` 0 bis 1. Ein Datagramm ist eine OSC-Nachricht, keine Bundles.
+
+### App an Runtime
+
+| Adresse | Typen | Bedeutung |
+|---|---|---|
+| `/gosc/hello` | ii | Protokollversion, Empfangsport (0 = Absenderport). Zugleich Ping, alle 2 s |
+| `/gosc/refresh` | | Momentaufnahme anfordern |
+| `/gosc/page` | i | Executor-Seite, 0 = der Seite des Pults folgen |
+| `/gosc/layout` | i | Layout-Platz 1 bis 8 laden |
+| `/gosc/bye` | | abmelden |
+
+Ohne vorheriges `hello` ignoriert die Runtime alles. Nach 15 s ohne Gruss vergisst sie den Empfaenger. Es gibt keine Anmeldung: Wer den Port im Netz erreicht, kann mitlesen, wie auch beim OSC des Pults. Nur in einem eigenen Lichtnetz verwenden.
+
+### Runtime an App
+
+| Adresse | Typen | Inhalt |
+|---|---|---|
+| `/gosc/pong` | iis | Protokollversion, Sitzungsnummer (neu bei jedem Start), Plugin-Version |
+| `/gosc/snapshot/begin` | i | Nummer der Momentaufnahme |
+| `/gosc/snapshot/end` | ii | Nummer, Anzahl der gezaehlten Nachrichten (alles ausser `cells`, `prompt`). Kommt weniger an, fordert die App `refresh` an |
+| `/gosc/page` | is | Seite, Name |
+| `/gosc/exec` | iiisifs | Seite, Executor, Flags (1 belegt, 2 laeuft), Name, Farbe, Master-Pegel, Cue. Executoren 101-115, 201-215, 301-315, 401-415 |
+| `/gosc/layoutslot`, `/gosc/group`, `/gosc/preset` | isi | Platz 1 bis 8, Name (leer = frei), Farbe. Presets aus Pool 21 |
+| `/gosc/grid/begin` | iisi | Platz, Layout-Nummer, Name, Zellenzahl |
+| `/gosc/grid/cells` | (isiiii)... | Index, Kennung, x, y, Breite, Hoehe |
+| `/gosc/grid/end` | i | Platz |
+| `/gosc/cells` | (iifi)... | Index, Farbe, Dimmer (-1 = unbekannt), Flags (1 ausgewaehlt) |
+| `/gosc/prompt` | s | Prompt |
+| `/gosc/error` | s | Fehlertext |
+
+Nach dem ersten `hello` und nach jedem `refresh` folgt eine Momentaufnahme in Schueben, danach nur noch Aenderungen.
+
+### Befehle der App
+
+Go+, Go-, Pause: `/cmd` `Go+ Page p.n`. Auswahl: `SelectFixtures Fixture a + Fixture b` (hoechstens 20 je Zeile), `SelectFixtures Group n`. Phaser-Preset: `At Preset 21.n`. Fader und Tasten ueber die OSC-Adressen des Pults.
+
+### Verbindungsfolge in der App
+
+"Waiting for Runtime" (nichts empfangen) -> "OSC feedback received" (Pult sendet, Runtime noch nicht) -> "Connected" (`pong` oder Runtime-Daten). Im Kern: `ConsoleState.phase`.
+
+### Plugins installieren
+
+1. Alle sechs Dateien aus `Plugins/MA3` nach `~/MALightingTechnology/gma3_library/datapools/plugins/GrandOSC/` kopieren (Konsole: gleicher Ordner auf USB-Stick).
+2. In MA3 im Plugin-Pool drei leere Felder bearbeiten, jeweils Import: `GrandOSC_Setup.xml`, `GrandOSC_Runtime.xml`, `GrandOSC_Layout.xml`.
+3. Setup antippen: IP des Geraets mit der App, Ports 8005, 8009, 8006. Es legt die OSC-Zeilen "GrandOSC Input" und "GrandOSC Echo" an und schaltet Enable Input und Output ein. In Menu -> In & Out -> OSC pruefen; die Ports duerfen mit vorhandenen Zeilen nicht kollidieren.
+4. Layout antippen, dann Runtime antippen. Runtime noch einmal antippen beendet sie. Nach dem Laden eines Shows beide erneut starten.
+
+### Offen (am Pult zu klaeren)
+
+- Laesst sich `require("socket")` in einem Benutzer-Plugin nutzen? MA3 liefert LuaSocket mit und nutzt es in eigenen Plugins.
+- Teilen sich zwei Plugins globale Variablen (Layout meldet sich bei der Runtime)?
+- Eigenschaftsnamen der Layout-Elemente (`PosX`, `PositionW`, `Object`), `Page:Children()`, `CurrentChild`.
+- Format des Befehlsechos. Angenommen: `/cmd` mit Text.
+- Ob `Store OSC "Name"` die Zeile anlegt und benennt.
+- Live-Farbe und Dimmer je Fixture werden nicht gelesen, nur die Appearance-Farbe.

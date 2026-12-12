@@ -91,7 +91,7 @@ public struct EosAdapter: ConsoleAdapter {
             case .tapTempo, .feature:
                 throw AdapterError.unsupported
             }
-        case .key, .namedFader, .encoder:
+        case .key, .namedFader, .encoder, .playback, .selectFixtures, .recallGroup, .recallPreset, .runtime:
             throw AdapterError.unsupported   // Eos: Tasten nur ueber Namen, Fader ueber Bank/Index
         }
     }

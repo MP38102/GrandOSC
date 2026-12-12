@@ -11,6 +11,8 @@ public struct ConsoleCapabilities: OptionSet, Sendable {
     public static let feedback = ConsoleCapabilities(rawValue: 1 << 4)
     /// Pult liefert eine echte Antwort auf Ping (Protokoll-Liveness).
     public static let ping = ConsoleCapabilities(rawValue: 1 << 5)
+    /// Ein Plugin auf dem Pult liefert Namen, Farben, Pegel und Layouts.
+    public static let runtime = ConsoleCapabilities(rawValue: 1 << 6)
 }
 
 /// Herstelleruebergreifende Aktionen der Oberflaeche. Werte der Fader sind normiert 0...1.
@@ -26,6 +28,15 @@ public enum ConsoleAction: Equatable, Sendable {
     case encoder(index: Int, delta: Int)
     /// Programmer-Werkzeuge. Jeder Adapter entscheidet je Werkzeug, ob es einen belegten Pfad gibt (sonst `unsupported`).
     case tool(ToolAction)
+    /// Wiedergabetaste eines Executors (Go+, Go-, Pause).
+    case playback(page: Int, number: Int, command: PlaybackCommand)
+    /// Fixtures nach Kennung auswaehlen (z. B. "201" oder "1.4.1").
+    case selectFixtures([String])
+    case recallGroup(Int)
+    /// Phaser-Preset nach Platz.
+    case recallPreset(Int)
+    /// Anfrage an das Runtime-Plugin.
+    case runtime(RuntimeRequest)
 
     var requiredCapability: ConsoleCapabilities {
         switch self {
@@ -34,8 +45,21 @@ public enum ConsoleAction: Equatable, Sendable {
         case .key, .namedKey: .keys
         case .encoder: .encoders
         case .tool: []
+        case .playback, .selectFixtures, .recallGroup, .recallPreset: .commandLine
+        case .runtime: .runtime
         }
     }
+}
+
+public enum PlaybackCommand: Equatable, Sendable { case go, goBack, pause }
+
+public enum RuntimeRequest: Equatable, Sendable {
+    /// Momentaufnahme neu anfordern.
+    case refresh
+    /// Executor-Seite wechseln. 0 = der Seite des Pults folgen.
+    case setPage(Int)
+    case loadLayout(slot: Int)
+    case goodbye
 }
 
 /// Programmer-Werkzeuge der App. Werte normiert 0...1, Merkmalnamen wie in der Chimp-Anleitung (intensity, position, color, gobo ...).
@@ -81,7 +105,40 @@ public enum ConsoleFeedback: Equatable, Sendable {
     /// Antwort auf Ping.
     case heartbeat
     case consoleText(String)
+    // Daten eines Runtime-Plugins.
+    /// Antwort der Runtime. `session` aendert sich bei jedem Neustart des Plugins.
+    case runtimeReady(session: Int, version: String)
+    case executorPage(number: Int, name: String)
+    case executor(ExecutorState)
+    /// Zeile des Befehlsverlaufs.
+    case history(String)
+    case prompt(String)
+    case slot(SlotKind, SlotInfo)
+    case layoutBegin(LayoutInfo)
+    case layoutCells([LayoutCell])
+    case layoutEnd(slot: Int)
+    case cellStates([CellState])
+    case snapshotBegin(id: Int)
+    case snapshotEnd(id: Int, count: Int)
+    case runtimeError(String)
     case unrecognized(OSCMessage)
+
+    /// Stammt die Meldung vom Runtime-Plugin?
+    public var isFromRuntime: Bool {
+        switch self {
+        case .runtimeReady, .executorPage, .executor, .prompt, .slot, .layoutBegin, .layoutCells, .layoutEnd,
+             .cellStates, .snapshotBegin, .snapshotEnd, .runtimeError: true
+        default: false
+        }
+    }
+
+    /// Zaehlt die Meldung zur Vollstaendigkeit einer Momentaufnahme?
+    var countsForSnapshot: Bool {
+        switch self {
+        case .executorPage, .executor, .slot, .layoutBegin, .layoutCells, .layoutEnd: true
+        default: false
+        }
+    }
 }
 
 public enum AdapterError: Error, Equatable {
@@ -117,11 +174,16 @@ public struct KeepAlive: Equatable, Sendable {
 public enum TransportSpec: Equatable, Sendable {
     case udp(listenPort: UInt16?)
     case tcp(framing: OSCFraming)
+    /// Zwei UDP-Ziele: OSC des Pults auf dem gewaehlten Port, Nachrichten unter `/gosc/` an `runtimePort`.
+    case udpRuntime(listenPort: UInt16?, runtimePort: UInt16)
 
     public func makeTransport(host: String, port: UInt16) -> any OSCTransport {
         switch self {
         case .udp(let listen): UDPTransport(host: host, port: port, listenPort: listen)
         case .tcp(let framing): TCPTransport(host: host, port: port, framing: framing)
+        case .udpRuntime(let listen, let runtime):
+            UDPTransport(host: host, port: port, listenPort: listen,
+                         side: .init(port: runtime, addressPrefix: "/gosc/"))
         }
     }
 }

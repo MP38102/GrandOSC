@@ -52,6 +52,8 @@ public struct GrandMA3Profile: Codable, Equatable, Sendable {
 /// Feedback: `/13.13.1.6.X` mit Typen `sis`, `sif`, `sii` (Playback-Objekte). Es gibt kein Echo der Eingangsadressen.
 /// Es werden keine Bundles gesendet. Keine Ping-Funktion, daher nur "Zuletzt empfangen" als Heuristik.
 public struct GrandMA3Adapter: ConsoleAdapter {
+    /// Preset-Pool der Phaser-Presets ("All 1"). Gleicher Wert wie im Runtime-Plugin.
+    public static let phaserPresetPool = 21
     public let id = "grandma3"
     public let displayName = "grandMA3 (OSC)"
     public let capabilities: ConsoleCapabilities = [.commandLine, .faders, .keys, .feedback]
@@ -92,7 +94,29 @@ public struct GrandMA3Adapter: ConsoleAdapter {
             case .tapTempo, .feature:
                 throw AdapterError.unsupported
             }
-        case .namedKey, .namedFader, .encoder:
+        case .playback(let page, let number, let command):
+            try validate(page: page, number: number)
+            let keyword = switch command {
+            case .go: "Go+"
+            case .goBack: "Go-"
+            case .pause: "Pause"
+            }
+            return try messages(for: .command("\(keyword) Page \(page).\(number)"))
+        case .selectFixtures(let ids):
+            // Nur Ziffern und Punkte, damit nichts anderes in die Kommandozeile gelangt.
+            guard !ids.isEmpty, ids.allSatisfy({ !$0.isEmpty && $0.allSatisfy { $0.isASCII && ($0.isNumber || $0 == ".") } })
+            else { throw AdapterError.invalidArgument("Ungueltige Fixture-Kennung") }
+            return try stride(from: 0, to: ids.count, by: 20).flatMap { start in
+                let chunk = ids[start..<min(start + 20, ids.count)].map { "Fixture " + $0 }.joined(separator: " + ")
+                return try messages(for: .command("SelectFixtures " + chunk))
+            }
+        case .recallGroup(let n):
+            guard n >= 1 else { throw AdapterError.invalidArgument("Gruppe muss >= 1 sein") }
+            return try messages(for: .command("SelectFixtures Group \(n)"))
+        case .recallPreset(let slot):
+            guard slot >= 1 else { throw AdapterError.invalidArgument("Preset muss >= 1 sein") }
+            return try messages(for: .command("At Preset \(Self.phaserPresetPool).\(slot)"))
+        case .namedKey, .namedFader, .encoder, .runtime:
             throw AdapterError.unsupported
         }
     }

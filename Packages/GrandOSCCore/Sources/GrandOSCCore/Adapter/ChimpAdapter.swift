@@ -138,7 +138,7 @@ public struct ChimpAdapter: ConsoleAdapter {
             case 3: return try messages(for: .namedKey(name: "virtual_executor/\(number)/flash", pressed: pressed))
             default: throw AdapterError.invalidArgument("Chimp: Seite 1 bis 3")
             }
-        case .command:
+        case .command, .playback, .selectFixtures, .recallGroup, .recallPreset, .runtime:
             throw AdapterError.unsupported
         case .tool(let t):
             switch t {
