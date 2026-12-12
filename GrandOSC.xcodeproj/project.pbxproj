@@ -10,9 +10,12 @@
 		0050FC843EFC5144E8AB3C73 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C4B807829BA008CEC0E454 /* AppModel.swift */; };
 		0342DD460B873707457E8DFD /* ConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */; };
 		074FB5179933397B03BA73A7 /* GrandOSCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */; };
+		09C444ADA0BE96572A399326 /* ThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F49D02579E08DCE980845FF1 /* ThemeStore.swift */; };
 		0BA2FB26730514964DC4C4B3 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */; };
 		0C33363A8F711E5712539B85 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590857AE03878D471E3A1D2E /* ToolsView.swift */; };
 		0F0DB32C1054FF0492C61440 /* PultLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50789FD1B1E44566D7B6620 /* PultLink.swift */; };
+		104EEA17EFBC4C38119FD21F /* LayoutWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DED9763F0A9C9284D9CC8E1 /* LayoutWindow.swift */; };
+		13FCFCA7CCD68EDB6B2CB75C /* DeskControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA5CD9FCDACC9332AC65432 /* DeskControls.swift */; };
 		168D69C0AC49C77B63985D1A /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C4B807829BA008CEC0E454 /* AppModel.swift */; };
 		19193227394C2A8E1200B59C /* ConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */; };
 		1E5BF294AD0533F5EABD1174 /* AdapterChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A5940DD1AFD11D5B4AF4FD /* AdapterChoice.swift */; };
@@ -20,22 +23,31 @@
 		332AC3074EBCBED0512028E8 /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71B267E8C297CF8626EFB2C /* CanvasView.swift */; };
 		3A7472A706F5CBC7B2C8F3C8 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */; };
 		3C0187074F6D0E5990D6568F /* PultLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50789FD1B1E44566D7B6620 /* PultLink.swift */; };
+		3F16D5DC3C9221AA9D86345C /* DeskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E03B273EBFEE9E9C5CCDA2 /* DeskView.swift */; };
 		3FDC74884DA1C31EADF4C64A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4F9229369592F2EFFDAFCB25 /* Localizable.xcstrings */; };
 		3FF9D2F81A2ADDDDCB67BB87 /* StartupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 128A55B2B2E48F148670D9CE /* StartupView.swift */; };
 		4143141BC55B347F5F8E6C6E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4F9229369592F2EFFDAFCB25 /* Localizable.xcstrings */; };
+		485D3C312E8A7D85A6A35227 /* ThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F49D02579E08DCE980845FF1 /* ThemeStore.swift */; };
 		4B233A01358F770DFE8809F8 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */; };
 		4D2B4743DF3417DA3963643E /* GrandOSCCore in Frameworks */ = {isa = PBXBuildFile; productRef = 479FE04B9ECE181F06C49A2D /* GrandOSCCore */; };
 		4DBEA599DB3F5BD20C2C6C76 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B320B67B4975CBF0FB849768 /* Theme.swift */; };
+		64A2B1D8C0BC49BB66B0B9A2 /* MA3 in Resources */ = {isa = PBXBuildFile; fileRef = 2CE1B0DFCEFEBE109F9C0622 /* MA3 */; };
 		658116CCB8293AF70BF05FD8 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B320B67B4975CBF0FB849768 /* Theme.swift */; };
 		696ABD73E23F5234ED81C6F6 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5AB50733D778BD05E90C7E5B /* InfoPlist.xcstrings */; };
 		6971AEE7FD88A650EDAD72AD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A7886E5779F00836F96D86C /* Assets.xcassets */; };
+		6BCAB971F3DE241CC16280C4 /* MA3 in Resources */ = {isa = PBXBuildFile; fileRef = 2CE1B0DFCEFEBE109F9C0622 /* MA3 */; };
+		6C490C734AA054151CEC1053 /* PluginSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F84C8AF56DD91EAB06BE1E8 /* PluginSection.swift */; };
+		7A202D975B3A9CC3ECD680A9 /* DeskPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBDF4709AD71C05A6FD1FFC /* DeskPanels.swift */; };
 		7A36D1734D7A50C47F4E64FE /* LightingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7861C775F67A95899BB72A9 /* LightingEditor.swift */; };
+		7D325FD91D1D342924DA5D7D /* DeskPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBDF4709AD71C05A6FD1FFC /* DeskPanels.swift */; };
+		8F7F8C8DDAE00C10D5A6346B /* DeskControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA5CD9FCDACC9332AC65432 /* DeskControls.swift */; };
 		A035649310BB15DBBA392655 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */; };
 		A1FD0822FC71E2FC49FEBF54 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590857AE03878D471E3A1D2E /* ToolsView.swift */; };
 		A344EACCE03C85BCBF2A60DA /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71B267E8C297CF8626EFB2C /* CanvasView.swift */; };
 		A5E74AD27F710D3294D2F5B9 /* LightingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23AB0948D9724787B20B2CD5 /* LightingStage.swift */; };
 		A9A52F2C16C5D6EB8621F662 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */; };
 		AC6755EF247AD029705D69C0 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5AB50733D778BD05E90C7E5B /* InfoPlist.xcstrings */; };
+		AFF8980FF53E3E8A2CD9F9E2 /* DeskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E03B273EBFEE9E9C5CCDA2 /* DeskView.swift */; };
 		C205EDC9448AF7ADF581E9AC /* AdapterChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A5940DD1AFD11D5B4AF4FD /* AdapterChoice.swift */; };
 		C7A649B114646513D437DCEA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */; };
 		CBC28F978F723483FE173436 /* LightingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD37A115AAE72B0555290B39 /* LightingView.swift */; };
@@ -44,7 +56,9 @@
 		D83188298E0595329A45CC29 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A7886E5779F00836F96D86C /* Assets.xcassets */; };
 		DCBC9802BE36EB5AA109790F /* LightingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 978671B458DDA03EB64807BE /* LightingModel.swift */; };
 		E73488CC7910E07F94E388C5 /* LightingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23AB0948D9724787B20B2CD5 /* LightingStage.swift */; };
+		EA98786ED9E4B7E273BF8A9C /* PluginSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F84C8AF56DD91EAB06BE1E8 /* PluginSection.swift */; };
 		EB54133DAD77B6F1D912E6D3 /* LightingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7861C775F67A95899BB72A9 /* LightingEditor.swift */; };
+		EEFD4584168FA406F0C00038 /* LayoutWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DED9763F0A9C9284D9CC8E1 /* LayoutWindow.swift */; };
 		F4715FD1C777D50462943D74 /* GrandOSCCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6D6A5DA4021DB7BA31FFD6BB /* GrandOSCCore */; };
 		F6B79692D3F4A350EF537C49 /* KnobViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D81A0A0C75201ACBC64D312 /* KnobViews.swift */; };
 		F9724099C53DE71434E35A99 /* StartupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 128A55B2B2E48F148670D9CE /* StartupView.swift */; };
@@ -55,17 +69,22 @@
 		128A55B2B2E48F148670D9CE /* StartupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupView.swift; sourceTree = "<group>"; };
 		23AB0948D9724787B20B2CD5 /* LightingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingStage.swift; sourceTree = "<group>"; };
 		278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrandOSCApp.swift; sourceTree = "<group>"; };
+		2CE1B0DFCEFEBE109F9C0622 /* MA3 */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MA3; path = Plugins/MA3; sourceTree = SOURCE_ROOT; };
+		2DED9763F0A9C9284D9CC8E1 /* LayoutWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutWindow.swift; sourceTree = "<group>"; };
 		31A0AA8BFD72782AADE6F7F8 /* GrandOSC-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "GrandOSC-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3CB5EFEFAB48F492B708F1AA /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
 		3D81A0A0C75201ACBC64D312 /* KnobViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnobViews.swift; sourceTree = "<group>"; };
 		3DD2F8549EA6C6AA5C0169D3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3FA5CD9FCDACC9332AC65432 /* DeskControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeskControls.swift; sourceTree = "<group>"; };
 		4F9229369592F2EFFDAFCB25 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		4FCB5914AD9A5014B955FDE1 /* GrandOSCCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrandOSCCore; path = Packages/GrandOSCCore; sourceTree = SOURCE_ROOT; };
 		53AFACB8BC0BCEC81DD19000 /* ConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleView.swift; sourceTree = "<group>"; };
 		590857AE03878D471E3A1D2E /* ToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsView.swift; sourceTree = "<group>"; };
 		5AB50733D778BD05E90C7E5B /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
+		5FBDF4709AD71C05A6FD1FFC /* DeskPanels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeskPanels.swift; sourceTree = "<group>"; };
 		8A7886E5779F00836F96D86C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8F84C8AF56DD91EAB06BE1E8 /* PluginSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginSection.swift; sourceTree = "<group>"; };
 		978671B458DDA03EB64807BE /* LightingModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingModel.swift; sourceTree = "<group>"; };
 		A4C4B807829BA008CEC0E454 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		A71B267E8C297CF8626EFB2C /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasView.swift; sourceTree = "<group>"; };
@@ -76,7 +95,9 @@
 		BD37A115AAE72B0555290B39 /* LightingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingView.swift; sourceTree = "<group>"; };
 		BD7DD2AED0319D5B243958AA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C50789FD1B1E44566D7B6620 /* PultLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PultLink.swift; sourceTree = "<group>"; };
+		E9E03B273EBFEE9E9C5CCDA2 /* DeskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeskView.swift; sourceTree = "<group>"; };
 		F2A5940DD1AFD11D5B4AF4FD /* AdapterChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdapterChoice.swift; sourceTree = "<group>"; };
+		F49D02579E08DCE980845FF1 /* ThemeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeStore.swift; sourceTree = "<group>"; };
 		FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -146,8 +167,22 @@
 				B320B67B4975CBF0FB849768 /* Theme.swift */,
 				590857AE03878D471E3A1D2E /* ToolsView.swift */,
 				5BF9A0E4644B3843B3DDE291 /* WidgetViews.swift */,
+				4A80B0FDFB20BC99BAB53B6D /* Desk */,
 			);
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		4A80B0FDFB20BC99BAB53B6D /* Desk */ = {
+			isa = PBXGroup;
+			children = (
+				3FA5CD9FCDACC9332AC65432 /* DeskControls.swift */,
+				5FBDF4709AD71C05A6FD1FFC /* DeskPanels.swift */,
+				E9E03B273EBFEE9E9C5CCDA2 /* DeskView.swift */,
+				2DED9763F0A9C9284D9CC8E1 /* LayoutWindow.swift */,
+				8F84C8AF56DD91EAB06BE1E8 /* PluginSection.swift */,
+				F49D02579E08DCE980845FF1 /* ThemeStore.swift */,
+			);
+			path = Desk;
 			sourceTree = "<group>";
 		};
 		6C93FE19948A96BBA1921AAD /* Apps */ = {
@@ -159,6 +194,14 @@
 				462C0CF8C48A91CF897E7110 /* Shared */,
 			);
 			path = Apps;
+			sourceTree = "<group>";
+		};
+		7D82B0281625FD62AA7F8879 /* Plugins */ = {
+			isa = PBXGroup;
+			children = (
+				2CE1B0DFCEFEBE109F9C0622 /* MA3 */,
+			);
+			path = Plugins;
 			sourceTree = "<group>";
 		};
 		98C81EC2B20C2B5AECBFCA47 /* AppStore */ = {
@@ -175,6 +218,7 @@
 				6C93FE19948A96BBA1921AAD /* Apps */,
 				98C81EC2B20C2B5AECBFCA47 /* AppStore */,
 				203ECB61FD8EFB714D3EA416 /* Packages */,
+				7D82B0281625FD62AA7F8879 /* Plugins */,
 				3CF1154CB1A802D5F735E0AF /* Products */,
 			);
 			sourceTree = "<group>";
@@ -282,6 +326,7 @@
 				6971AEE7FD88A650EDAD72AD /* Assets.xcassets in Resources */,
 				696ABD73E23F5234ED81C6F6 /* InfoPlist.xcstrings in Resources */,
 				3FDC74884DA1C31EADF4C64A /* Localizable.xcstrings in Resources */,
+				64A2B1D8C0BC49BB66B0B9A2 /* MA3 in Resources */,
 				A9A52F2C16C5D6EB8621F662 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -293,6 +338,7 @@
 				D83188298E0595329A45CC29 /* Assets.xcassets in Resources */,
 				AC6755EF247AD029705D69C0 /* InfoPlist.xcstrings in Resources */,
 				4143141BC55B347F5F8E6C6E /* Localizable.xcstrings in Resources */,
+				6BCAB971F3DE241CC16280C4 /* MA3 in Resources */,
 				C7A649B114646513D437DCEA /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -308,16 +354,22 @@
 				168D69C0AC49C77B63985D1A /* AppModel.swift in Sources */,
 				332AC3074EBCBED0512028E8 /* CanvasView.swift in Sources */,
 				0342DD460B873707457E8DFD /* ConsoleView.swift in Sources */,
+				8F7F8C8DDAE00C10D5A6346B /* DeskControls.swift in Sources */,
+				7D325FD91D1D342924DA5D7D /* DeskPanels.swift in Sources */,
+				AFF8980FF53E3E8A2CD9F9E2 /* DeskView.swift in Sources */,
 				074FB5179933397B03BA73A7 /* GrandOSCApp.swift in Sources */,
 				4B233A01358F770DFE8809F8 /* InspectorView.swift in Sources */,
 				D0AC33D73C37D4A4B7D2593A /* KnobViews.swift in Sources */,
+				104EEA17EFBC4C38119FD21F /* LayoutWindow.swift in Sources */,
 				7A36D1734D7A50C47F4E64FE /* LightingEditor.swift in Sources */,
 				D3C01CDB10DB7C5ED406D186 /* LightingModel.swift in Sources */,
 				A5E74AD27F710D3294D2F5B9 /* LightingStage.swift in Sources */,
 				CBC28F978F723483FE173436 /* LightingView.swift in Sources */,
+				EA98786ED9E4B7E273BF8A9C /* PluginSection.swift in Sources */,
 				0F0DB32C1054FF0492C61440 /* PultLink.swift in Sources */,
 				F9724099C53DE71434E35A99 /* StartupView.swift in Sources */,
 				658116CCB8293AF70BF05FD8 /* Theme.swift in Sources */,
+				09C444ADA0BE96572A399326 /* ThemeStore.swift in Sources */,
 				0C33363A8F711E5712539B85 /* ToolsView.swift in Sources */,
 				0BA2FB26730514964DC4C4B3 /* WidgetViews.swift in Sources */,
 			);
@@ -331,16 +383,22 @@
 				0050FC843EFC5144E8AB3C73 /* AppModel.swift in Sources */,
 				A344EACCE03C85BCBF2A60DA /* CanvasView.swift in Sources */,
 				19193227394C2A8E1200B59C /* ConsoleView.swift in Sources */,
+				13FCFCA7CCD68EDB6B2CB75C /* DeskControls.swift in Sources */,
+				7A202D975B3A9CC3ECD680A9 /* DeskPanels.swift in Sources */,
+				3F16D5DC3C9221AA9D86345C /* DeskView.swift in Sources */,
 				2797D2A18D6EAC752820E5BF /* GrandOSCApp.swift in Sources */,
 				3A7472A706F5CBC7B2C8F3C8 /* InspectorView.swift in Sources */,
 				F6B79692D3F4A350EF537C49 /* KnobViews.swift in Sources */,
+				EEFD4584168FA406F0C00038 /* LayoutWindow.swift in Sources */,
 				EB54133DAD77B6F1D912E6D3 /* LightingEditor.swift in Sources */,
 				DCBC9802BE36EB5AA109790F /* LightingModel.swift in Sources */,
 				E73488CC7910E07F94E388C5 /* LightingStage.swift in Sources */,
 				FFBA190696BEDBAB4943330D /* LightingView.swift in Sources */,
+				6C490C734AA054151CEC1053 /* PluginSection.swift in Sources */,
 				3C0187074F6D0E5990D6568F /* PultLink.swift in Sources */,
 				3FF9D2F81A2ADDDDCB67BB87 /* StartupView.swift in Sources */,
 				4DBEA599DB3F5BD20C2C6C76 /* Theme.swift in Sources */,
+				485D3C312E8A7D85A6A35227 /* ThemeStore.swift in Sources */,
 				A1FD0822FC71E2FC49FEBF54 /* ToolsView.swift in Sources */,
 				A035649310BB15DBBA392655 /* WidgetViews.swift in Sources */,
 			);
