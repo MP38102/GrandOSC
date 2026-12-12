@@ -110,3 +110,5 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 | Control, Faders + Encoder, Faders, Executors, Layout, Wischauswahl gegen das Mock-Pult (iPad-Simulator hoch und quer) | nur simuliert |
 | iPhone-Ansicht, Mac-Fenster (nur gebaut), Plugin-Export, Farbschemata, Aufteilungsgriff | nicht getestet |
 | Befehle gegen echtes grandMA3, auch `FaderMaster Master 2.1 At`, `Attribute "..." At + n` und die Lua-Plugins | nicht getestet (Syntax angenommen) |
+
+- 2026-12-12: Pultwahl als sichtbare Liste, auch bei laufender Verbindung waehlbar, ein Wechsel trennt. Nur im iPad-Simulator bedient (Wechsel von grandMA3 (Plugins) zu Chimp), iPhone und Mac nur gebaut.
