@@ -3,6 +3,8 @@ import GrandOSCCore
 
 /// Masse des Designsystems (DESIGN.md).
 enum Metric {
+    /// Unter dieser Inhaltshoehe wird nebeneinander statt uebereinander gebaut.
+    static let flat: CGFloat = 400
     static let gap: CGFloat = 8
     static let radius: CGFloat = 10
     static let touch: CGFloat = 48

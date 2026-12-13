@@ -15,6 +15,7 @@ Eine Oberflaeche fuer grandMA3 und Infinity Chimp. Kein Plugin noetig.
 - Masse: Abstand 8, Radius 10, Trefferflaeche mindestens 44 pt. SF Rounded ueber Textstile (Dynamic Type bis Stufe accessibility1), Ziffern monospaced.
 - Farbe traegt Folge: Befehlswoerter mit Rahmen in Akzent, Loeschendes rot (Rahmen und Schrift), Ziffern neutral. Symbole aus SF Symbols.
 - Ohne Verbindung ist die Ansicht gedaempft und gesperrt, in der Mitte steht der naechste Schritt.
+- Flache Ansicht (Inhalt unter 400 pt, iPhone quer): Playback stellt Go, Zurueck, Pause und Taste neben den Fader, Fader zeigt eine Reihe mit allen 30 ueber Bank-Tasten.
 - Bausteine: `PadKey`, `LevelFader`, `Knob`, `TapeLabel`. Gefuellt heisst aktiv oder Hauptaktion.
 
 ## Fader-Uebernahme (Sicherheit)

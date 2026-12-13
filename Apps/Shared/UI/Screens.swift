@@ -45,40 +45,64 @@ struct PlaybackScreen: View {
     @Environment(ThemeStore.self) private var theme
 
     var body: some View {
-        HStack(spacing: Metric.gap * 2) {
-            BankedRow(count: 10, trailing: 1) { column($0) }
-            VStack(spacing: Metric.gap) {
-                TapeLabel(id: "m:1", fallback: "Master", tint: theme.palette.legend)
-                LevelFader(id: "m:1", tint: theme.palette.accent)
+        GeometryReader { g in
+            // Flach (iPhone quer, kleines Fenster): Tasten neben den Fader statt darueber, sonst bliebe kein Faderweg.
+            let flat = g.size.height < Metric.flat
+            HStack(spacing: Metric.gap * 2) {
+                BankedRow(count: 10, trailing: 1, minWidth: flat ? 112 : 64) { column($0, flat: flat) }
+                VStack(spacing: Metric.gap) {
+                    TapeLabel(id: "m:1", fallback: "Master", tint: theme.palette.legend)
+                    LevelFader(id: "m:1", tint: theme.palette.accent)
+                }
+                .frame(width: 64)
             }
-            .frame(width: 64)
         }
     }
 
-    private func column(_ i: Int) -> some View {
+    private func column(_ i: Int, flat: Bool) -> some View {
         let n = model.choice == .chimp ? i + 1 : 201 + i
         let color = groupColor(i, theme)
         return VStack(spacing: Metric.gap) {
             TapeLabel(id: "f:\(n)", fallback: "\(n)", tint: color)
-            PadKey(title: "Go", tint: color, lit: model.lit.contains("g:\(n)"),
-                   onDown: { if model.learning { model.learn("g:\(n)") } else { model.transport(.go, number: n) } })
-                .overlay { LearnMark(id: "g:\(n)") }
-                .frame(height: 56)
-            HStack(spacing: 4) {
-                if model.choice == .grandma3 {
-                    PadKey(title: String(localized: "Go zurück"), symbol: "backward.fill", tint: color, onDown: { model.transport(.back, number: n) })
+            if flat {
+                HStack(spacing: 4) {
+                    LevelFader(id: "f:\(n)", tint: color)
+                    VStack(spacing: 4) {
+                        go(n, color)
+                        transport(n, color)
+                        key(n, color)
+                    }
                 }
-                PadKey(title: String(localized: "Pause"), symbol: "pause.fill", tint: color, onDown: { model.transport(.pause, number: n) })
+            } else {
+                go(n, color).frame(height: 56)
+                transport(n, color).frame(height: Metric.touch)
+                LevelFader(id: "f:\(n)", tint: color)
+                key(n, color).frame(height: 64)
             }
-            .frame(height: Metric.touch)
-            LevelFader(id: "f:\(n)", tint: color)
-            // grandMA3: Taste des Executors darunter (101 bis 110), Funktion wie am Pult belegt. Chimp: Flash.
-            PadKey(title: model.choice == .grandma3 ? "\(n - 100)" : "Flash", tint: color,
-                   onDown: { if model.learning { model.learn("k:\(n)") } else { model.flash(number: n, down: true) } },
-                   onUp: { if !model.learning { model.flash(number: n, down: false) } })
-                .overlay { LearnMark(id: "k:\(n)") }
-                .frame(height: 64)
         }
+    }
+
+    private func go(_ n: Int, _ color: Color) -> some View {
+        PadKey(title: "Go", tint: color, lit: model.lit.contains("g:\(n)"),
+               onDown: { if model.learning { model.learn("g:\(n)") } else { model.transport(.go, number: n) } })
+            .overlay { LearnMark(id: "g:\(n)") }
+    }
+
+    private func transport(_ n: Int, _ color: Color) -> some View {
+        HStack(spacing: 4) {
+            if model.choice == .grandma3 {
+                PadKey(title: String(localized: "Go zurück"), symbol: "backward.fill", tint: color, onDown: { model.transport(.back, number: n) })
+            }
+            PadKey(title: String(localized: "Pause"), symbol: "pause.fill", tint: color, onDown: { model.transport(.pause, number: n) })
+        }
+    }
+
+    /// grandMA3: Taste des Executors darunter (101 bis 110), Funktion wie am Pult belegt. Chimp: Flash.
+    private func key(_ n: Int, _ color: Color) -> some View {
+        PadKey(title: model.choice == .grandma3 ? "\(n - 100)" : "Flash", tint: color,
+               onDown: { if model.learning { model.learn("k:\(n)") } else { model.flash(number: n, down: true) } },
+               onUp: { if !model.learning { model.flash(number: n, down: false) } })
+            .overlay { LearnMark(id: "k:\(n)") }
     }
 }
 
@@ -87,19 +111,27 @@ struct FaderScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
 
+    private var starts: [Int] { model.choice == .chimp ? [1, 16] : [201, 301] }
+
     var body: some View {
-        VStack(spacing: Metric.gap * 2) {
-            row(first: model.choice == .chimp ? 1 : 201)
-            row(first: model.choice == .chimp ? 16 : 301)
+        GeometryReader { g in
+            if g.size.height < Metric.flat {
+                // Flach: eine Reihe, die zweite ueber die Bank-Tasten.
+                BankedRow(count: 30, trailing: 0, minWidth: 46) { i in column(starts[i / 15] + i % 15, i % 15) }
+            } else {
+                VStack(spacing: Metric.gap * 2) {
+                    ForEach(starts, id: \.self) { first in
+                        BankedRow(count: 15, trailing: 0, minWidth: 46) { i in column(first + i, i) }
+                    }
+                }
+            }
         }
     }
 
-    private func row(first: Int) -> some View {
-        BankedRow(count: 15, trailing: 0, minWidth: 46) { i in
-            VStack(spacing: 6) {
-                TapeLabel(id: "f:\(first + i)", fallback: "\(first + i)", tint: groupColor(i, theme))
-                LevelFader(id: "f:\(first + i)", tint: groupColor(i, theme))
-            }
+    private func column(_ number: Int, _ index: Int) -> some View {
+        VStack(spacing: 6) {
+            TapeLabel(id: "f:\(number)", fallback: "\(number)", tint: groupColor(index, theme))
+            LevelFader(id: "f:\(number)", tint: groupColor(index, theme))
         }
     }
 }
