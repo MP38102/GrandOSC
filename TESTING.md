@@ -133,3 +133,8 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 | Logik (unbekannt, Pickup, Relativ, Rampe) | Automatisiert | 4 Tests in `FaderTakeoverTests`. |
 | iPad hoch: Ziehen am unbekannten Master sendet nichts, Halten fragt nach, Pickup greift erst am Wert | Nur simuliert | Von Hand im Demo-Modus bedient. |
 | Relativ-Modus, Rampe, MIDI, Seitenwechsel und Reconnect in der App, echtes Pult | Nicht getestet | |
+
+## Classic-Variante (2026-12-13)
+- Targets `GrandOSCClassic-iOS` und `GrandOSCClassic-macOS`: beide gebaut; Kern-Tests (156) gruen.
+- Nur simuliert (iPad-Simulator): Chimp- und grandMA3-Ansicht im Demo-Modus. Chimp ohne Demo gegen lokalen UDP-Empfaenger: Ping, Ziffer 1 und Fader-Go kommen an, Absenderport 9000.
+- Nicht getestet: echtes Chimp-Pult, grandMA3 onPC mit dieser Variante, Mac-App gestartet.
