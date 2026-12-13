@@ -34,3 +34,6 @@ Zielsystem fuer den ersten echten Test (Hardware oder onPC verfuegbar?).
 - Ein Pult ueber drei Geraete: Sektion links, Mitte, rechts je Geraet, Kopplung per MultipeerConnectivity (Host oder Beitritt). Nur Pult-Seite und Belegung werden geteilt, nicht die Bedienung.
 - Mac: Mapping-Modus (Taste oder MIDI auf ein Element legen, MIDI Learn, Belegung wird gespeichert), Werkzeuge (Tap-Tempo, Pan/Tilt-Feld, Merkmal-Tasten, Farbwahl), zusaetzliche Fenster fuer Executors, Programmer und Werkzeuge. Eigene DMX-Engine "Licht" seit 2026-12-06 (docs/DASLIGHT.md).
 - Ehrlichkeit: Werkzeuge senden nur, wo der Adapter einen dokumentierten Pfad hat (derzeit Chimp). Tempo und Farbe senden nirgends. Elemente ohne Pultziel sind gedaempft und nicht bedienbar.
+
+## Stand der Oberflaeche (2026-12-13)
+Eine Oberflaeche fuer grandMA3 (reines OSC, ohne Plugin) und Infinity Chimp, siehe DESIGN.md. ETC Eos ist nicht mehr waehlbar. Aus der Oberflaeche entfernt: alter Layout-Editor, Mehrgeraete-Kopplung, Sicherungen, Werkzeuge (Tap-Tempo, XY, Farbe). Abschnitte weiter oben, die das beschreiben, sind ueberholt.

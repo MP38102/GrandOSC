@@ -14,21 +14,9 @@ struct GrandOSCApp: App {
                 .preferredColorScheme(.dark)
         }
         #if os(macOS)
-        .defaultSize(width: 1500, height: 740)
+        .defaultSize(width: 1280, height: 820)
         #endif
         #if os(macOS)
-        WindowGroup("Panel", id: "panel", for: String.self) { $name in
-            PanelWindow(pageName: name ?? "")
-                .environment(model)
-                .environment(theme)
-                .preferredColorScheme(.dark)
-        }
-        WindowGroup("Pult-Bereich", id: "desk", for: String.self) { $name in
-            DeskWindow(workspace: DeskWorkspace(rawValue: name ?? "") ?? .layout)
-                .environment(model)
-                .environment(theme)
-                .preferredColorScheme(.dark)
-        }
         Window("Licht", id: "light") {
             LightingView().frame(minWidth: 560, minHeight: 560)
                 .preferredColorScheme(.dark)
@@ -48,7 +36,7 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            if model.choice == .grandma3Runtime { DeskView() } else { ConsoleView() }
+            Shell()
             if showStartup {
                 StartupView { showStartup = false; StartupGate.pending = false }
                     .transition(.opacity)
@@ -88,40 +76,18 @@ enum StartupGate {
 }
 
 #if os(macOS)
-/// Eine Pult-Seite als eigenes Fenster, etwa Executors links und Programmer auf dem zweiten Bildschirm.
-struct PanelWindow: View {
-    @Environment(AppModel.self) private var model
-    let pageName: String
-    var body: some View {
-        if let page = model.layout.pages.first(where: { $0.name == pageName }) {
-            PanelSection(pageID: page.id).padding(6)
-                .frame(minWidth: 700, minHeight: 400)
-                .background(Theme.background)
-                .navigationTitle(pageName)
-        } else {
-            Text("Seite nicht vorhanden").foregroundStyle(Theme.textMuted)
-        }
-    }
-}
-
 struct WindowCommands: Commands {
     let model: AppModel
     @Environment(\.openWindow) private var openWindow
     var body: some Commands {
-        CommandMenu("Fenster öffnen") {
-            Button("Executors als eigenes Fenster") { openWindow(id: "panel", value: "Executors") }
-                .keyboardShortcut("1", modifiers: [.command, .option])
-            Button("Programmer als eigenes Fenster") { openWindow(id: "panel", value: "Programmer") }
-                .keyboardShortcut("2", modifiers: [.command, .option])
-            Button("Executors des Pults als eigenes Fenster") { openWindow(id: "desk", value: DeskWorkspace.executors.rawValue) }
-            Button("Layout als eigenes Fenster") { openWindow(id: "desk", value: DeskWorkspace.layout.rawValue) }
+        CommandMenu("Pult") {
+            ForEach(Array(Screen.allCases.enumerated()), id: \.element) { i, screen in
+                Button(screen.title) { model.screen = screen }
+                    .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
+            }
+            Divider()
             Button("Licht (eigene DMX-Engine)") { openWindow(id: "light") }
                 .keyboardShortcut("l", modifiers: [.command, .option])
-            Divider()
-            Button(LocalizedStringKey(model.showAllPanels ? "Ansicht: Getrennt" : "Ansicht: Gesamtpult")) { model.showAllPanels.toggle() }
-                .keyboardShortcut("g", modifiers: [.command, .option])
-            Button(LocalizedStringKey(model.mappingMode ? "Mapping beenden" : "Mapping starten")) { model.mappingMode.toggle() }
-                .keyboardShortcut("m", modifiers: [.command, .option])
         }
     }
 }

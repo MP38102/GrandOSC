@@ -44,6 +44,5 @@ Eos, Titan, MagicQ, Onyx, grandMA2: Recherche in docs/PROTOCOLS.md. Eos-Adapter 
 ## Lichtengine (2026-12-06)
 `Packages/GrandOSCCore/Sources/GrandOSCCore/Lighting`: `Patch` mit Profilen, `LightingEngine` (reine Logik, Zeit von aussen: Szenen, Chaser, Effekte, Super Scenes, Master, Blackout, Flash, Solo, Gruppen), `BeatClock`, `DMXPackets` (Art-Net, sACN), `NetworkDMXOutput`, `LightingRunner` (Takt 40 Hz). Apps: `LightingModel`, `LightingView` (Mac-Fenster Licht, iPad ueber Werkzeuge). Getrennt vom `ConsoleAdapter`: die Engine sendet nie OSC an das Pult. Details und Grenzen: docs/DASLIGHT.md.
 
-## Pult-Oberflaeche mit Runtime (Apps/Shared/Desk)
-
-Bei der Wahl "grandMA3 (Plugins)" zeigt die App `DeskView` statt `ConsoleView`. Die Ansichten lesen nur herstellerneutrale Werte (`ConsoleState`) und senden `ConsoleAction`. `AppModel` spiegelt `ConsoleState` in einzelne beobachtete Werte, damit nur Betroffenes neu zeichnet. `LayoutGeometry` im Kern rechnet die Wisch-Auswahl.
+## App-Oberflaeche (Apps/Shared/UI, ab 2026-12-13)
+`Shell` mit fuenf Ansichten (`Screens.swift`), Bausteine in `Controls.swift`, Zustand in `AppModel`. Zur Wahl stehen `GrandMA3Adapter` und `ChimpAdapter`. Runtime- und Eos-Adapter, Layout- und Sync-Code liegen noch im Kern, die App nutzt sie nicht.

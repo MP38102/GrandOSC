@@ -2,7 +2,7 @@
 
 **A fast, native remote for your lighting console. Runs on iPad, iPhone and Mac.**
 
-GrandOSC puts a real console surface on a touchscreen: faders, executor buttons, encoders and a command keypad, wired to your desk over OSC. It speaks to grandMA3 (hardware and onPC), ETC Eos and Infinity Chimp, and it is built in Swift and SwiftUI, so it feels like it belongs on your device.
+GrandOSC puts a real console surface on a touchscreen: faders, executor buttons, encoders and a command keypad, wired to your desk over OSC. It speaks to grandMA3 (hardware and onPC) and Infinity Chimp, and it is built in Swift and SwiftUI, so it feels like it belongs on your device.
 
 <p align="center">
   <img src="docs/readme/ipad-ma3-programmer.png" alt="GrandOSC on iPad showing a grandMA3 programmer surface" width="49%">
@@ -11,7 +11,7 @@ GrandOSC puts a real console surface on a touchscreen: faders, executor buttons,
 
 ## Why you might want it
 
-- **One app, several desks.** Pick grandMA3, ETC Eos or Infinity Chimp. Every desk keeps its own surface, labels and addresses, so the app never pretends one console is another.
+- **One app, several desks.** Pick grandMA3 or Infinity Chimp. Same surface, and every desk keeps its own names and ports.
 - **A surface that looks like a desk.** Short faders with level strips, square keys, encoders with light rings, a numeric keypad. No generic widget soup.
 - **Three iPads, one console.** Split a grandMA3 full-size across up to three devices on the same Wi-Fi. They share the active page and stay in sync.
 - **Feedback where the desk offers it.** Fader positions, executor names and key states come back and show on the surface.
@@ -25,7 +25,6 @@ GrandOSC puts a real console surface on a touchscreen: faders, executor buttons,
 | Console | Protocol | Status |
 |---|---|---|
 | grandMA3 (hardware, onPC) | OSC over UDP | Commands, faders, keys, playback feedback |
-| ETC Eos family | OSC over TCP | Commands, keys, faders, ping |
 | Infinity Chimp (300.G2 manual) | OSC over UDP | Keys, faders, encoders, keep-alive |
 
 ## Honest status
@@ -61,4 +60,4 @@ The shared core is a Swift package (`Packages/GrandOSCCore`): OSC codec, UDP and
 
 ## Not affiliated
 
-GrandOSC is an independent project. grandMA3 is a trademark of MA Lighting, Eos of ETC, Chimp of Avolites. It does not contain any code or artwork from them.
+GrandOSC is an independent project. grandMA3 is a trademark of MA Lighting, Chimp of Avolites. It does not contain any code or artwork from them.
