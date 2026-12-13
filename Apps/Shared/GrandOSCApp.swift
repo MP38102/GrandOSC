@@ -55,7 +55,13 @@ struct RootView: View {
             // Nur fuer Doku-Screenshots: `-snapshot <pfad>` rendert die Ansicht in eine PNG-Datei und beendet die App (kein Bildschirmaufnahme-Recht noetig).
             let args = ProcessInfo.processInfo.arguments
             guard let i = args.firstIndex(of: "-snapshot"), i + 1 < args.count else { return }
-            try? await Task.sleep(nanoseconds: 7_000_000_000)
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            // `-size 700x500` prueft ein kleines Fenster.
+            if let j = args.firstIndex(of: "-size"), j + 1 < args.count {
+                let v = args[j + 1].split(separator: "x").compactMap { Double($0) }
+                if v.count == 2 { NSApp.windows.first { $0.isVisible }?.setContentSize(NSSize(width: v[0], height: v[1])) }
+            }
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
             // Echtes Fenster (samt Blatt oder Popover) in PNG zeichnen. Braucht kein Bildschirmaufnahme-Recht.
             let name = URL(fileURLWithPath: args[i + 1]).deletingPathExtension().lastPathComponent
             for (n, window) in NSApp.windows.filter({ $0.isVisible && $0.contentView != nil }).enumerated() {
