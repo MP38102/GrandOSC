@@ -37,3 +37,6 @@ Zielsystem fuer den ersten echten Test (Hardware oder onPC verfuegbar?).
 
 ## Stand der Oberflaeche (2026-12-13)
 Eine Oberflaeche fuer grandMA3 (reines OSC, ohne Plugin) und Infinity Chimp, siehe DESIGN.md. ETC Eos ist nicht mehr waehlbar. Aus der Oberflaeche entfernt: alter Layout-Editor, Mehrgeraete-Kopplung, Sicherungen, Werkzeuge (Tap-Tempo, XY, Farbe). Abschnitte weiter oben, die das beschreiben, sind ueberholt.
+
+## Classic-Variante (2026-12-13)
+Zweite App "GrandOSC Classic" (eigene Bundle-ID) mit der Chimp- und der grandMA3-Ansicht vom Stand vor der einheitlichen Oberflaeche, ohne ETC Eos und ohne Plugins. UI eingefroren unter `Apps/Classic/`, Kern (`GrandOSCCore`) gemeinsam. Die grandMA3-Ansicht ist fuer Querformat gedacht.
