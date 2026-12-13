@@ -223,5 +223,7 @@ struct Shell: View {
         }
         .defaultScrollAnchor(.bottom)
         .frame(minWidth: 320, idealWidth: 460, minHeight: 240, idealHeight: 380)
+        // Auch auf dem iPhone als kleines Fenster an der Uhr, nicht als leeres Vollbild.
+        .presentationCompactAdaptation(.popover)
     }
 }

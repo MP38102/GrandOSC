@@ -28,6 +28,8 @@ public enum LocalNetwork {
     /// Liegt `host` in einem der Netze? nil, wenn `host` keine IPv4-Adresse ist oder keine Netze bekannt sind.
     public static func reachesDirectly(_ host: String, from interfaces: [Interface]) -> Bool? {
         guard let target = value(host), !interfaces.isEmpty else { return nil }
+        // Dieses Geraet selbst (onPC auf demselben Rechner).
+        if host.hasPrefix("127.") { return true }
         return interfaces.contains {
             guard let a = value($0.address), let m = value($0.netmask) else { return false }
             return a & m == target & m

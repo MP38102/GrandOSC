@@ -126,7 +126,9 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 |---|---|---|
 | Befehle, Executor-Fader, Tasten, Grand Master, Encoder Dimmer/Pan/Tilt | Hardware (onPC) | Als OSC-Pakete wie die App sie sendet, aus einem Testskript. Tabelle in docs/PROTOCOLS.md. |
 | Rueckmeldung Grand Master, Sequenz-Status | Automatisiert | Paketform aus onPC-Mitschnitt. |
-| Die App selbst (iPad) gegen onPC oder echtes Pult | Nicht getestet | |
+| App (iPhone-Simulator) gegen onPC: Tastenfeld, Gruppen, Dimmer-Preset, Macro, Clear, Go, Go zurueck, Seitenwechsel, Fader | Hardware (onPC) | Preset-Aufruf war falsch, repariert (`At Preset`) und am onPC bestaetigt. |
+| Highlight, Blind | Nicht getestet | Pult nimmt den Befehl an, Wirkung nicht belegt. |
+| App auf echtem Geraet, echtes Pult, Rueckmeldung in der App | Nicht getestet | |
 
 ## Fader-Uebernahme (2026-12-13)
 | Gegenstand | Status | Notiz |

@@ -267,7 +267,8 @@ struct PoolScreen: View {
         let p = Self.pools[pool]
         let object = pool == 0 ? "Group \(n)" : p.preset == 0 ? "Macro \(n)" : "Preset \(p.preset).\(n)"
         if store { model.run("Store \(object)"); store = false }
-        else { model.run(p.name == "Macros" ? "Go+ \(object)" : object) }
+        // "Preset x.y" allein waehlt nur dessen Fixtures aus, erst "At" wendet es an (an onPC 2.5.1.1 belegt).
+        else { model.run(p.name == "Macros" ? "Go+ \(object)" : p.preset == 0 ? object : "At \(object)") }
     }
 }
 
