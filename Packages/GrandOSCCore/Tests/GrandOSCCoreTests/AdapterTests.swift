@@ -141,3 +141,14 @@ private let eos = EosAdapter()
     #expect(eos.defaultPort == 3032)
     #expect(eos.defaultTransport == .tcp(framing: .lengthPrefixed))
 }
+
+/// Pakete, wie sie grandMA3 onPC 2.5.1.1 am 2026-12-13 gesendet hat.
+@Test func grandMA3FeedbackAsSeenOnOnPC() {
+    let ma3 = GrandMA3Adapter()
+    let master = OSCMessage("/14.13.2.1", [.string("FaderMaster"), .int(1), .float(90)])
+    #expect(ma3.feedback(from: master) == .value(control: "master/1", value: 0.9))
+    let go = OSCMessage("/14.14.1.7.4", [.string("Go+"), .int(1), .string("Sequence 4;1 Cue")])
+    #expect(ma3.feedback(from: go) == .playbackState(object: "/14.14.1.7.4", function: "Go+", active: true, label: "Sequence 4;1 Cue"))
+    let fader = OSCMessage("/14.14.1.7.4", [.string("FaderMaster"), .int(1), .float(70), .string("Sequence 4")])
+    #expect(ma3.feedback(from: fader) == .playbackFader(object: "/14.14.1.7.4", function: "FaderMaster", handle: 1, value: 0.7))
+}

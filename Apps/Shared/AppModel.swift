@@ -143,7 +143,7 @@ final class AppModel {
         case (.grandma3, "f"): send(.fader(page: page, number: n, value: v), record: false)
         case (.chimp, "f"): send(.namedFader(name: "fader/\(n)", value: v), record: false)
         case (.chimp, "m"): send(.namedFader(name: "master/\(n)", value: v), record: false)
-        // grandMA3 Master: Befehlssyntax noch nicht an onPC belegt.
+        // Master 2.1 ist der Grand Master (an onPC 2.5.1.1 belegt).
         case (.grandma3, "m"): send(.command("FaderMaster Master 2.\(n) At \(Int((v * 100).rounded()))"), record: false)
         default: break
         }
@@ -193,7 +193,7 @@ final class AppModel {
     func turnEncoder(chimp index: Int, attribute: String, steps: Int) {
         switch choice {
         case .chimp: send(.encoder(index: index, delta: steps), record: false)
-        // Annahme: wirkt wie ein Encoder. An onPC noch nicht belegt.
+        // An onPC 2.5.1.1 fuer Dimmer, Pan und Tilt belegt.
         case .grandma3: send(.command("Attribute \"\(attribute)\" At \(steps > 0 ? "+" : "-") \(abs(steps))"), record: false)
         }
     }
@@ -243,7 +243,7 @@ final class AppModel {
         case .led(let c, let on): if on { lit.insert(c) } else { lit.remove(c) }
         case .consoleText(let t): remember("Pult: " + t)
         case .playbackState(let object, let function, let active, let label):
-            remember("Pult: \(label.isEmpty ? object : label) \(function) \(active ? "an" : "aus")")
+            remember("Pult: \(label.isEmpty ? object : label) \(function)")
         default: break
         }
     }
@@ -370,7 +370,8 @@ final class AppModel {
         case .grandma3:
             [String(localized: "Am Pult: Menu, In & Out, OSC. Eine Zeile anlegen, Port \(portText), Prefix leer."),
              String(localized: "Auf der Zeile Receive und Receive Command einschalten, dazu Enable Input. Kein Plugin nötig."),
-             String(localized: "Hier die IP des Pults eintragen (bei onPC die IP des Rechners).")]
+             String(localized: "Hier die IP des Pults eintragen (bei onPC die IP des Rechners)."),
+             String(localized: "Für Rückmeldung: auf der Zeile Destination IP dieses Geräts, Send und Enable Output an.")]
         case .chimp:
             [String(localized: "Am Pult: Setup, Input Output, OSC Connection, Enable OSC Input."),
              String(localized: "Hier die IP des Pults eintragen. Empfang auf \(listenPortText)."),

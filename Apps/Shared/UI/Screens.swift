@@ -74,7 +74,8 @@ struct PlaybackScreen: View {
             }
             .frame(height: 40)
             LevelFader(id: "f:\(n)", tint: color)
-            PadKey(title: "Flash", tint: color,
+            // grandMA3: Taste des Executors darunter (101 bis 110), Funktion wie am Pult belegt. Chimp: Flash.
+            PadKey(title: model.choice == .grandma3 ? "\(n - 100)" : "Flash", tint: color,
                    onDown: { if model.learning { model.learn("k:\(n)") } else { model.flash(number: n, down: true) } },
                    onUp: { if !model.learning { model.flash(number: n, down: false) } })
                 .overlay { LearnMark(id: "k:\(n)") }

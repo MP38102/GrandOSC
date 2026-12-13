@@ -6641,6 +6641,22 @@
           }
         }
       }
+    },
+    "Für Rückmeldung: auf der Zeile Destination IP dieses Geräts, Send und Enable Output an.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Rückmeldung: auf der Zeile Destination IP dieses Geräts, Send und Enable Output an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For feedback: set this device as Destination IP on the line, enable Send and Enable Output."
+          }
+        }
+      }
     }
   }
 }

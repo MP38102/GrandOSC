@@ -16,7 +16,8 @@ enum AdapterChoice: String, CaseIterable, Identifiable {
 
     var defaultPort: UInt16 { 8000 }   // grandMA3: frei waehlbar, Chimp: Standard laut Handbuch
 
-    var defaultListenPort: UInt16? { self == .chimp ? 9000 : nil }
+    /// grandMA3 sendet die Rueckmeldung an den Port der OSC-Zeile, also denselben, auf den die App sendet.
+    var defaultListenPort: UInt16? { self == .chimp ? 9000 : 8000 }
 
     func makeAdapter(demo: Bool, chimp: ChimpVariant = ChimpVariant()) -> any ConsoleAdapter {
         switch self {

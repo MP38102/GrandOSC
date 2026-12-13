@@ -18,6 +18,8 @@ public struct GrandMA3Profile: Codable, Equatable, Sendable {
     public var faderRange: Int
     /// Anfaenge der Playback-Objektadressen fuer Feedback. Versionsabhaengig.
     public var feedbackObjectBases: [String]
+    /// Feedback-Adresse des Grand Master (onPC 2.5.1.1).
+    public var grandMasterAddress: String
     /// Feedback-Adresse -> Element der Oberflaeche.
     public var bindings: [String: MA3Binding]
 
@@ -26,7 +28,8 @@ public struct GrandMA3Profile: Codable, Equatable, Sendable {
                 faderName: String = "Fader",
                 keyName: String = "Key",
                 faderRange: Int = 100,
-                feedbackObjectBases: [String] = ["/13.13.1.6", "/13.12"],
+                feedbackObjectBases: [String] = ["/14.14.1.7", "/13.13.1.6", "/13.12"],
+                grandMasterAddress: String = "/14.13.2.1",
                 bindings: [String: MA3Binding] = [:]) {
         self.prefix = prefix.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         self.pageName = pageName
@@ -34,6 +37,7 @@ public struct GrandMA3Profile: Codable, Equatable, Sendable {
         self.keyName = keyName
         self.faderRange = max(faderRange, 1)
         self.feedbackObjectBases = feedbackObjectBases
+        self.grandMasterAddress = grandMasterAddress
         self.bindings = bindings
     }
 
@@ -49,7 +53,8 @@ public struct GrandMA3Profile: Codable, Equatable, Sendable {
 /// grandMA3 ueber OSC (docs/PROTOCOLS.md, Herstellerdoku, nicht gegen ein Pult geprueft).
 ///
 /// Eingang: `/cmd` String, `/Page{p}/Fader{n}` Int 0...FaderRange, `/Page{p}/Key{n}` Int 0 oder groesser 0.
-/// Feedback: `/13.13.1.6.X` mit Typen `sis`, `sif`, `sii` (Playback-Objekte). Es gibt kein Echo der Eingangsadressen.
+/// Feedback (an onPC 2.5.1.1 gesehen): `/14.14.1.7.{Sequenz}` mit `sis` und `sifs`, Grand Master `/14.13.2.1` mit `sif`.
+/// Aeltere Adressen aus der Herstellerdoku bleiben bekannt. Es gibt kein Echo der Eingangsadressen.
 /// Es werden keine Bundles gesendet. Keine Ping-Funktion, daher nur "Zuletzt empfangen" als Heuristik.
 public struct GrandMA3Adapter: ConsoleAdapter {
     /// Preset-Pool der Phaser-Presets ("All 1"). Gleicher Wert wie im Runtime-Plugin.
@@ -142,6 +147,9 @@ public struct GrandMA3Adapter: ConsoleAdapter {
     public func feedback(from message: OSCMessage) -> ConsoleFeedback {
         var address = message.address
         if !root.isEmpty, address.hasPrefix(root + "/") { address.removeFirst(root.count) }
+        if address == profile.grandMasterAddress, message.arguments.count == 3, case .float(let f) = message.arguments[2] {
+            return .value(control: "master/1", value: min(max(Double(f) / 100, 0), 1))
+        }
         guard profile.feedbackObjectBases.contains(where: { address.hasPrefix($0 + ".") }) else {
             return .unrecognized(message)
         }
@@ -166,6 +174,10 @@ public struct GrandMA3Adapter: ConsoleAdapter {
             default:
                 return .unrecognized(message)
             }
+        case 4:
+            // Sequenz-Fader: Funktion, 1, Prozent, Sequenzname.
+            guard case .float(let f) = args[2], case .string = args[3] else { return .unrecognized(message) }
+            return .playbackFader(object: address, function: function, handle: Int(second), value: min(max(Double(f) / 100, 0), 1))
         default:
             return .unrecognized(message)
         }
