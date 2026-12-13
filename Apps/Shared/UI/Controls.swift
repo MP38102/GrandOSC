@@ -9,13 +9,16 @@ enum Metric {
 }
 
 extension Font {
-    static func pad(_ size: CGFloat) -> Font { .system(size: size, weight: .semibold, design: .rounded) }
+    /// Skaliert mit der Textgroesse des Systems.
+    static func pad(_ style: TextStyle = .subheadline) -> Font { .system(style, design: .rounded, weight: .semibold) }
 }
 
 /// Die eine Taste der App: meldet Druecken und Loslassen getrennt.
 struct PadKey: View {
     @Environment(ThemeStore.self) private var theme
     let title: String
+    /// SF Symbol statt Text; `title` bleibt der Name fuer VoiceOver.
+    var symbol: String?
     var tint: Color?
     var lit = false
     /// Hauptaktion (Please, Go): gefuellt.
@@ -27,9 +30,11 @@ struct PadKey: View {
     var body: some View {
         let color = tint ?? theme.palette.accent
         let filled = pressed || lit || strong
-        Text(verbatim: title)
-            .font(.pad(15)).lineLimit(1).minimumScaleFactor(0.55).padding(.horizontal, 4)
-            .foregroundStyle(filled ? Color.black.opacity(0.85) : theme.palette.legend)
+        Group {
+            if let symbol { Image(systemName: symbol) } else { Text(verbatim: title) }
+        }
+            .font(.pad()).lineLimit(1).minimumScaleFactor(0.55).padding(.horizontal, 4)
+            .foregroundStyle(filled ? Color.black.opacity(0.85) : tint == Theme.error ? Theme.error : theme.palette.legend)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(filled ? color.opacity(pressed ? 0.75 : 1) : theme.palette.key, in: RoundedRectangle(cornerRadius: Metric.radius))
             .overlay(RoundedRectangle(cornerRadius: Metric.radius).strokeBorder(color.opacity(filled ? 0 : 0.28)))
@@ -60,7 +65,7 @@ struct TapeLabel: View {
 
     var body: some View {
         Text(verbatim: model.names[id] ?? fallback)
-            .font(.pad(12)).lineLimit(1).minimumScaleFactor(0.6)
+            .font(.pad(.caption)).lineLimit(1).minimumScaleFactor(0.6)
             .foregroundStyle(Color.black.opacity(0.85))
             .padding(.horizontal, 3)
             .frame(maxWidth: .infinity, minHeight: 24)
@@ -98,7 +103,7 @@ struct LevelFader: View {
         let known = level != nil
         VStack(spacing: 4) {
             Text(verbatim: known ? "\(Int((value * 100).rounded()))" : "?")
-                .font(.system(size: 15, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.pad().monospacedDigit())
                 .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(0.45))
             GeometryReader { g in
                 let cap: CGFloat = min(44, g.size.height * 0.3)
@@ -117,8 +122,8 @@ struct LevelFader: View {
                     } else {
                         RoundedRectangle(cornerRadius: Metric.radius)
                             .strokeBorder(theme.palette.legend.opacity(0.25), style: StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
-                        Text("Halten").font(.pad(11)).lineLimit(1).minimumScaleFactor(0.6)
-                            .foregroundStyle(theme.palette.legend.opacity(0.5))
+                        Text("Halten").font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.6)
+                            .foregroundStyle(theme.palette.legend.opacity(0.7))
                             .frame(maxHeight: .infinity)
                     }
                     // Pickup noch nicht erreicht: zeigen, wo der Finger steht.
@@ -229,7 +234,7 @@ struct Knob: View {
                     },
                     onEnd: { lastY = nil })
             }
-            Text(verbatim: title).font(.pad(13)).lineLimit(1)
+            Text(verbatim: title).font(.pad(.footnote)).lineLimit(1)
         }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: title))

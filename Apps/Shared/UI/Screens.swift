@@ -32,7 +32,7 @@ private struct BankedRow<Column: View>: View {
                             PadKey(title: from == to ? "\(from)" : "\(from) - \(to)", lit: b == current, onDown: { bank = b })
                         }
                     }
-                    .frame(height: 36)
+                    .frame(height: Metric.touch)
                 }
             }
         }
@@ -66,13 +66,11 @@ struct PlaybackScreen: View {
                 .frame(height: 56)
             HStack(spacing: 4) {
                 if model.choice == .grandma3 {
-                    PadKey(title: "<", tint: color, onDown: { model.transport(.back, number: n) })
-                        .accessibilityLabel(Text("Go zurück"))
+                    PadKey(title: String(localized: "Go zurück"), symbol: "backward.fill", tint: color, onDown: { model.transport(.back, number: n) })
                 }
-                PadKey(title: "II", tint: color, onDown: { model.transport(.pause, number: n) })
-                    .accessibilityLabel(Text("Pause"))
+                PadKey(title: String(localized: "Pause"), symbol: "pause.fill", tint: color, onDown: { model.transport(.pause, number: n) })
             }
-            .frame(height: 40)
+            .frame(height: Metric.touch)
             LevelFader(id: "f:\(n)", tint: color)
             // grandMA3: Taste des Executors darunter (101 bis 110), Funktion wie am Pult belegt. Chimp: Flash.
             PadKey(title: model.choice == .grandma3 ? "\(n - 100)" : "Flash", tint: color,
@@ -123,6 +121,13 @@ private struct KeyGrid: View {
 /// Befehlstasten und Ziffernblock.
 struct KeypadScreen: View {
     @Environment(AppModel.self) private var model
+    @Environment(ThemeStore.self) private var theme
+
+    /// Ziffern neutral, Loeschendes rot, Befehlswoerter in der Akzentfarbe.
+    private func color(_ key: String) -> Color {
+        if key.first?.isNumber == true || key == "." || key == "dot" { return theme.palette.legend }
+        return ["delete", "off"].contains(key.lowercased()) ? Theme.error : theme.palette.accent
+    }
 
     var body: some View {
         GeometryReader { g in
@@ -139,14 +144,14 @@ struct KeypadScreen: View {
     @ViewBuilder private var ma3: some View {
         KeyGrid(rows: [["Fixture", "Group", "Preset", "Sequence"], ["Store", "Update", "Edit", "Delete"],
                        ["Copy", "Move", "Assign", "Label"], ["Highlight", "Blind", "Off", "Oops"]]) { k in
-            PadKey(title: k, onDown: {
+            PadKey(title: k, tint: color(k), onDown: {
                 // Sofort wirkende Befehle senden, alles andere sammelt die Zeile.
                 if ["Highlight", "Blind", "Off", "Oops"].contains(k) { model.run(k) } else { model.command.append(k) }
             })
         }
         KeyGrid(rows: [["7", "8", "9", "+"], ["4", "5", "6", "Thru"], ["1", "2", "3", "-"], [".", "0", "At", "Full"],
                        ["<-", "Clear", "Please"]]) { k in
-            PadKey(title: k, strong: k == "Please", onDown: {
+            PadKey(title: k, symbol: k == "<-" ? "delete.left" : nil, tint: color(k), strong: k == "Please", onDown: {
                 switch k {
                 case "Please": model.please()
                 case "<-": model.command.backspace()
@@ -167,9 +172,9 @@ struct KeypadScreen: View {
     }
 
     private func chimpKey(_ k: String) -> PadKey {
-        let symbols = ["thru": "Thru", "plus": "+", "minus": "-", "dot": ".", "backspace": "<-", "full": "Full", "at": "At"]
+        let names = ["thru": "Thru", "plus": "+", "minus": "-", "dot": ".", "full": "Full", "at": "At"]
         let path = ["clear", "blind", "highlight", "fan"].contains(k) ? "programmer/\(k)/btn" : "programmer/keypad/\(k)"
-        return PadKey(title: symbols[k] ?? k.capitalized, strong: k == "enter",
+        return PadKey(title: names[k] ?? k.capitalized, symbol: k == "backspace" ? "delete.left" : nil, tint: color(k), strong: k == "enter",
                       onDown: { model.press(path, down: true) }, onUp: { model.press(path, down: false) })
     }
 }
@@ -199,7 +204,7 @@ struct PoolScreen: View {
                         }
                     }
                 }
-                .frame(height: 44)
+                .frame(height: Metric.touch)
                 tiles
                 HStack(spacing: Metric.gap) {
                     ForEach([0, 25, 50, 75, 100], id: \.self) { v in
@@ -270,6 +275,7 @@ struct PoolScreen: View {
 struct EncoderScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
+    @State private var coarse = false
 
     var body: some View {
         let chimp = model.choice == .chimp
@@ -283,6 +289,11 @@ struct EncoderScreen: View {
                 }
                 .frame(height: 52)
             }
+            HStack(spacing: Metric.gap) {
+                PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
+                PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
+            }
+            .frame(maxWidth: 320).frame(height: Metric.touch)
             GeometryReader { g in
                 let columns = g.size.width > g.size.height ? (titles.count + 1) / 2 : 2
                 let rows = (titles.count + columns - 1) / columns
@@ -291,7 +302,7 @@ struct EncoderScreen: View {
                         HStack(spacing: 20) {
                             ForEach(r * columns..<min((r + 1) * columns, titles.count), id: \.self) { i in
                                 Knob(title: titles[i], tint: theme.palette.groups[i % theme.palette.groups.count]) {
-                                    model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0)
+                                    model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0 * (coarse ? 5 : 1))
                                 }
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                             }

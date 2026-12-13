@@ -342,7 +342,8 @@ final class AppModel {
             r.append((false, String(localized: "Nur IPv4-Adressen verwenden, zum Beispiel 192.168.0.10")))
         } else if LocalNetwork.reachesDirectly(h, from: LocalNetwork.interfaces()) == false {
             let own = LocalNetwork.interfaces().map { "\($0.address) / \($0.netmask)" }.joined(separator: ", ")
-            r.append((false, String(localized: "Pult nicht im Netz dieses Geräts (\(own)). Adresse und Netzmaske beider Seiten vergleichen. Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0.")))
+            let base = String(localized: "Pult nicht im Netz dieses Geräts (\(own)). Adresse und Netzmaske beider Seiten vergleichen.")
+            r.append((false, choice == .chimp ? base + " " + String(localized: "Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0.") : base))
         }
         if isActive {
             r.append((nil, String(localized: "Pakete gesendet: \(traffic.sent), zuletzt \(traffic.lastSentAddress ?? "-")")))
