@@ -126,3 +126,10 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 |---|---|---|
 | onPC lauscht auf UDP 8000 und 9000 | Hardware (onPC) | Per `lsof` gesehen. |
 | `/cmd` an Port 8000 und 9000 | Offen, ohne Wirkung | Probe mit `Lua` Befehl, der eine Datei schreiben sollte, blieb ohne Wirkung. Ursache unbekannt, onPC Fenster war nicht einsehbar. |
+
+## Fader-Uebernahme (2026-12-13)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| Logik (unbekannt, Pickup, Relativ, Rampe) | Automatisiert | 4 Tests in `FaderTakeoverTests`. |
+| iPad hoch: Ziehen am unbekannten Master sendet nichts, Halten fragt nach, Pickup greift erst am Wert | Nur simuliert | Von Hand im Demo-Modus bedient. |
+| Relativ-Modus, Rampe, MIDI, Seitenwechsel und Reconnect in der App, echtes Pult | Nicht getestet | |

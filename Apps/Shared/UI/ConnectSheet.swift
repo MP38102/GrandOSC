@@ -50,6 +50,17 @@ struct ConnectSheet: View {
                         Text(verbatim: "\(i + 1). \(step)").font(.system(size: 13))
                     }
                 }
+                Section("Fader") {
+                    Picker("Übernahme", selection: $model.faderMode) {
+                        Text("Pickup").tag(FaderMode.pickup)
+                        Text("Relativ").tag(FaderMode.relative)
+                    }
+                    .pickerStyle(.segmented)
+                    Text(model.faderMode == .pickup ? "Der Fader greift erst, wenn der Finger den Pultwert erreicht." : "Der Finger zieht relativ zum Pultwert.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    Text("Ist der Stand unbekannt, sendet der Fader erst nach ruhigem Halten.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                }
                 Section("Darstellung") { ThemePicker() }
                 Section("MIDI") {
                     Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))

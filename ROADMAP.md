@@ -30,3 +30,6 @@ Noch zu tun (nur am Mac mit Apple-Konto möglich):
 - [ ] Screenshots für den App Store neu aufnehmen (nach dem Look-Umbau), je Sprache.
 - [ ] Echte Bundle-IDs, App-Store-Connect-Eintrag, Altersfreigabe, Archivieren und TestFlight.
 - [ ] Hardwaretest grandMA3 onPC und Eos, danach Hinweis "frühe Version" im Text anpassen.
+
+## Idee, noch nicht gebaut: Modus "Einleuchten"
+iPhone einhaendig auf der Leiter: naechstes und voriges Geraet, Highlight, Full, Position. Vor dem Bau mit Technikern pruefen.
