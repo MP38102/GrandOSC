@@ -68,4 +68,5 @@ private func bundle(_ parts: [Data]) -> Data {
     #expect(LocalNetwork.reachesDirectly("192.168.0.10", from: own) == true)
     #expect(LocalNetwork.reachesDirectly("2.0.0.1", from: own) == false)
     #expect(LocalNetwork.reachesDirectly("pult.local", from: own) == nil)
+    #expect(LocalNetwork.reachesDirectly("127.0.0.1", from: own) == true)
 }

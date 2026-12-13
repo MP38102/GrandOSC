@@ -71,7 +71,17 @@ Geprueft per Lua-Abfrage im Pult und Mitschnitt der Ausgabe.
 | `Fixture 1 At 50`, `Attribute "Dimmer"/"Pan"/"Tilt" At + n` / `- n` | Programmer-Werte aendern sich. |
 | `SelectFixtures ...`, `Group 1`, `Store Group 1`, `Clear` | Auswahl bzw. Gruppe wie erwartet. |
 
-Nicht belegt: `At Preset`, `Go+ Macro`, `Go-`, `Highlight`, `Blind`, `Oops`, Encoder Zoom, Iris, Focus.
+Zweiter Lauf am selben Tag mit der App im iPhone-Simulator gegen 127.0.0.1:
+| Bedienung in der App | Wirkung am Pult |
+|---|---|
+| Tastenfeld `Fixture 1 Thru 4 At 50`, Please | 4 Fixtures, Dimmer 50. |
+| Pools: Store auf Gruppe 1 bzw. Dimmer 1 | `Store Group 1`, `Store Preset 1.1` legen an. |
+| Pools: Gruppe 1, Macro 1, Clear (dreimal) | Auswahl, Macro laeuft, Programmer leer. |
+| Go, Go zurueck, Seite 2 + Go, Fader halten | Sequenz aktiv, Fader auf 50. |
+
+`Preset 1.1` allein waehlt nur die Fixtures des Presets aus, angewendet wird es mit `At Preset 1.1`.
+`Oops` macht den letzten Befehl rueckgaengig. `Highlight` und `Blind` nimmt das Pult an ("OK"), die Wirkung ist nicht belegt.
+Nicht belegt: Encoder Zoom, Iris, Focus, Presets ausser Dimmer.
 
 Rueckmeldung (Zeile mit Send und Send Command, an die Destination IP, Port der Zeile):
 - `/14.14.1.7.{Sequenz}` `sis`: Funktion, 1, Text (z. B. `Go+`, `Off`).
