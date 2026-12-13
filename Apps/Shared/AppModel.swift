@@ -40,6 +40,12 @@ final class AppModel {
     /// Gesendete Befehle und Meldungen des Pults, neueste unten.
     private(set) var history: [String] = []
     var command = CommandBuffer()
+    /// Uebernahme bekannter Fader (DESIGN.md). Unbekannte Fader senden nie durch blosses Beruehren.
+    var faderMode = FaderMode(rawValue: UserDefaults.standard.string(forKey: "faderMode") ?? "") ?? .pickup {
+        didSet { defaults.set(faderMode.rawValue, forKey: "faderMode") }
+    }
+    private var midiLast: [String: Double] = [:]
+    @ObservationIgnored private var ramps: [String: Task<Void, Never>] = [:]
 
     // MARK: MIDI
     var learning = false { didSet { if !learning { learnTarget = nil } } }
@@ -99,6 +105,33 @@ final class AppModel {
 
     /// Fader bewegen. Kennungen: "f:<nr>" Playback, "m:<nr>" Master.
     func setLevel(_ id: String, _ value: Double) {
+        ramps.removeValue(forKey: id)?.cancel()
+        apply(level: value, to: id)
+    }
+
+    /// Bewusst gesetzter Wert: bei bekanntem Stand als Rampe statt Sprung.
+    func rampLevel(_ id: String, to target: Double) {
+        guard let from = levels[id] else { setLevel(id, target); return }
+        ramps[id]?.cancel()
+        ramps[id] = Task {
+            for v in faderRamp(from: from, to: target) {
+                guard !Task.isCancelled, isConnected else { return }
+                apply(level: v, to: id)
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+        }
+    }
+
+    /// Alles, was ueber Pultstaende bekannt war, vergessen (Trennen, Seitenwechsel, Pultwechsel).
+    private func forgetLevels(prefix: String = "") {
+        for id in ramps.keys where id.hasPrefix(prefix) { ramps.removeValue(forKey: id)?.cancel() }
+        levels = levels.filter { !$0.key.hasPrefix(prefix) }
+        lastSent = lastSent.filter { !$0.key.hasPrefix(prefix) }
+        midiLast = [:]
+    }
+
+    private func apply(level value: Double, to id: String) {
+        guard isConnected else { lastError = String(localized: "Nicht verbunden"); return }
         let v = min(max(value, 0), 1)
         levels[id] = v
         let step = Int((v * 200).rounded())
@@ -171,9 +204,9 @@ final class AppModel {
         switch choice {
         case .grandma3:
             page = max(1, page + delta)
-            levels = levels.filter { !$0.key.hasPrefix("f:") }
-            lastSent = [:]
+            forgetLevels(prefix: "f:")
         case .chimp:
+            forgetLevels(prefix: "f:")
             tap("fader/page/" + (delta > 0 ? "next" : "previous"))
         }
     }
@@ -216,7 +249,7 @@ final class AppModel {
     }
 
     private func resetLiveState() {
-        levels = [:]; lit = []; lastSent = [:]; history = []; page = 1; command.clear()
+        forgetLevels(); lit = []; history = []; page = 1; command.clear()
         names = defaults.dictionary(forKey: "names.\(choice.rawValue)") as? [String: String] ?? [:]
     }
 
@@ -258,7 +291,11 @@ final class AppModel {
         }
         let n = Int(id.dropFirst(2)) ?? 0
         switch id.prefix(2) {
-        case "f:", "m:": setLevel(id, value)
+        case "f:", "m:":
+            // Wie Pickup: ein MIDI-Regler greift erst am Pultwert, bei unbekanntem Stand gar nicht.
+            let previous = midiLast[id] ?? value
+            midiLast[id] = value
+            if let current = levels[id], FaderTouch.reaches(from: previous, to: value, target: current) { setLevel(id, value) }
         case "k:": flash(number: n, down: value > 0)
         case "g:": if value > 0 { transport(.go, number: n) }
         default: break
@@ -392,6 +429,7 @@ final class AppModel {
             for await state in m.stateUpdates {
                 if Task.isCancelled { break }   // Nach dem Trennen darf kein alter Zustand mehr ankommen.
                 self?.connection = state
+                if state != .connected { self?.forgetLevels() }
             }
         })
         tasks.append(Task { [weak self] in
@@ -418,7 +456,7 @@ final class AppModel {
         peerActivity = .never
         traffic = TrafficStats()
         transportFailure = nil
-        lastSent = [:]
+        forgetLevels()
     }
 
     #if DEBUG

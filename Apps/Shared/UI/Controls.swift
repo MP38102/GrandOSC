@@ -78,55 +78,105 @@ struct TapeLabel: View {
     private func rename() { draft = model.names[id] ?? ""; editing = true }
 }
 
-/// Senkrechter Fader mit relativem Ziehen: Antippen springt nicht.
+/// Senkrechter Fader. Beruehren allein sendet nie einen Sprung:
+/// unbekannter Stand wird erst durch Halten uebernommen, bekannter Stand per Pickup oder relativ.
 struct LevelFader: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
     let id: String
     let tint: Color
-    @State private var start: (y: CGFloat, value: Double)?
+    @State private var touch: FaderTouch?
+    @State private var finger = 0.0
+    @State private var hold: Task<Void, Never>?
+    @State private var confirm: Double?
 
-    private var value: Double { model.levels[id] ?? 0 }
+    private var level: Double? { model.levels[id] }
+    private var isMaster: Bool { id.hasPrefix("m:") }
 
     var body: some View {
+        let value = level ?? 0
+        let known = level != nil
         VStack(spacing: 4) {
-            Text(verbatim: "\(Int((value * 100).rounded()))")
+            Text(verbatim: known ? "\(Int((value * 100).rounded()))" : "?")
                 .font(.system(size: 15, weight: .bold, design: .rounded).monospacedDigit())
-                .foregroundStyle(value > 0 ? tint : theme.palette.legend.opacity(0.45))
+                .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(0.45))
             GeometryReader { g in
                 let cap: CGFloat = min(44, g.size.height * 0.3)
                 let travel = max(g.size.height - cap, 1)
                 let width = min(g.size.width, 60)
                 ZStack(alignment: .bottom) {
                     RoundedRectangle(cornerRadius: Metric.radius).fill(theme.palette.groove)
-                    RoundedRectangle(cornerRadius: Metric.radius).fill(tint.opacity(0.35))
-                        .frame(height: cap / 2 + travel * value)
-                    RoundedRectangle(cornerRadius: 8).fill(theme.palette.key)
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(tint.opacity(value > 0 ? 1 : 0.4), lineWidth: 1.5))
-                        .overlay(Capsule().fill(value > 0 ? tint : theme.palette.legend.opacity(0.5)).frame(height: 3).padding(.horizontal, 8))
-                        .frame(height: cap)
-                        .offset(y: -travel * value)
+                    if known {
+                        RoundedRectangle(cornerRadius: Metric.radius).fill(tint.opacity(0.35))
+                            .frame(height: cap / 2 + travel * value)
+                        RoundedRectangle(cornerRadius: 8).fill(theme.palette.key)
+                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(tint.opacity(value > 0 ? 1 : 0.4), lineWidth: 1.5))
+                            .overlay(Capsule().fill(value > 0 ? tint : theme.palette.legend.opacity(0.5)).frame(height: 3).padding(.horizontal, 8))
+                            .frame(height: cap)
+                            .offset(y: -travel * value)
+                    } else {
+                        RoundedRectangle(cornerRadius: Metric.radius)
+                            .strokeBorder(theme.palette.legend.opacity(0.25), style: StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
+                        Text("Halten").font(.pad(11)).lineLimit(1).minimumScaleFactor(0.6)
+                            .foregroundStyle(theme.palette.legend.opacity(0.5))
+                            .frame(maxHeight: .infinity)
+                    }
+                    // Pickup noch nicht erreicht: zeigen, wo der Finger steht.
+                    if let touch, known, !touch.grabbed, model.faderMode == .pickup {
+                        Capsule().fill(theme.palette.legend).frame(height: 2).offset(y: -(cap / 2 + travel * finger))
+                    }
                 }
                 .frame(width: width)
                 .frame(maxWidth: .infinity)
                 .overlay {
                     TouchSurface(
                         onBegin: { p, _ in
-                            if model.learning { model.learn(id) } else { start = (p.y, value) }
+                            if model.learning { model.learn(id); return }
+                            finger = position(p.y, cap: cap, travel: travel)
+                            touch = FaderTouch(mode: model.faderMode, known: level, start: finger)
+                            if level == nil || isMaster { startHold() }
                         },
                         onMove: { p, _ in
-                            guard let start else { return }
-                            model.setLevel(id, start.value + Double((start.y - p.y) / travel))
+                            guard var t = touch else { return }
+                            finger = position(p.y, cap: cap, travel: travel)
+                            if abs(finger - t.start) > 0.04 { hold?.cancel() }
+                            if let v = t.move(to: finger) { model.setLevel(id, v) }
+                            touch = t
                         },
-                        onEnd: { start = nil })
+                        onEnd: { hold?.cancel(); touch = nil })
                 }
                 .overlay { LearnMark(id: id) }
             }
         }
+        .alert("Master setzen?", isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } })) {
+            Button("Setzen", role: .destructive) { if let v = confirm { model.rampLevel(id, to: v) } }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text(verbatim: "\(level.map { "\(Int(($0 * 100).rounded())) %" } ?? "?") -> \(Int(((confirm ?? 0) * 100).rounded())) %")
+        }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: model.names[id] ?? id))
-        .accessibilityValue(Text(verbatim: "\(Int(value * 100))"))
-        .accessibilityAdjustableAction { model.setLevel(id, value + ($0 == .increment ? 0.05 : -0.05)) }
+        .accessibilityValue(Text(verbatim: level.map { "\(Int($0 * 100))" } ?? "?"))
+        .accessibilityAdjustableAction { direction in
+            if let level { model.setLevel(id, level + (direction == .increment ? 0.05 : -0.05)) }
+        }
+        .accessibilityAction(named: Text("Auf 0 übernehmen")) { if level == nil { model.setLevel(id, 0) } }
+    }
+
+    private func position(_ y: CGFloat, cap: CGFloat, travel: CGFloat) -> Double {
+        min(max(Double(1 - (y - cap / 2) / travel), 0), 1)
+    }
+
+    /// Bewusste Uebernahme: Finger ruhig halten setzt den Wert an diese Stelle. Beim Master mit Rueckfrage.
+    private func startHold() {
+        hold?.cancel()
+        let target = finger
+        hold = Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled, model.isConnected else { return }
+            touch = nil
+            if isMaster { confirm = target } else { model.setLevel(id, target) }
+        }
     }
 }
 

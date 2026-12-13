@@ -14,3 +14,10 @@ Eine Oberflaeche fuer grandMA3 und Infinity Chimp. Kein Plugin noetig.
 - Signatur: Klebestreifen wie am Pult als Beschriftung jedes Faders.
 - Masse: Abstand 8, Radius 10, Trefferflaeche mindestens 44 pt. SF Rounded fuer Tasten, Ziffern monospaced.
 - Bausteine: `PadKey`, `LevelFader`, `Knob`, `TapeLabel`. Gefuellt heisst aktiv oder Hauptaktion.
+
+## Fader-Uebernahme (Sicherheit)
+Die App kennt ueber reines OSC den Pultstand meist nicht. Deshalb gilt:
+- Unbekannt (nach Verbinden, Seitenwechsel, Reconnect): gestrichelt, "?", Ziehen sendet nichts. Ruhiges Halten (0,6 s) setzt den Wert an der Fingerstelle.
+- Bekannt: Pickup (Standard) oder Relativ, einstellbar.
+- Master: Halten fragt nach, bei bekanntem Stand als Rampe. MIDI-Regler greifen nur am bekannten Wert.
+- Grenze: Aendert jemand den Fader am Pult ohne Rueckmeldung, ist der bekannte Wert der zuletzt von der App gesendete und kann veraltet sein.
