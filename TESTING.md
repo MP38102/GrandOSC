@@ -124,8 +124,9 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 ## grandMA3 onPC 2.5.1.1 (2026-12-13)
 | Gegenstand | Status | Notiz |
 |---|---|---|
-| onPC lauscht auf UDP 8000 und 9000 | Hardware (onPC) | Per `lsof` gesehen. |
-| `/cmd` an Port 8000 und 9000 | Offen, ohne Wirkung | Probe mit `Lua` Befehl, der eine Datei schreiben sollte, blieb ohne Wirkung. Ursache unbekannt, onPC Fenster war nicht einsehbar. |
+| Befehle, Executor-Fader, Tasten, Grand Master, Encoder Dimmer/Pan/Tilt | Hardware (onPC) | Als OSC-Pakete wie die App sie sendet, aus einem Testskript. Tabelle in docs/PROTOCOLS.md. |
+| Rueckmeldung Grand Master, Sequenz-Status | Automatisiert | Paketform aus onPC-Mitschnitt. |
+| Die App selbst (iPad) gegen onPC oder echtes Pult | Nicht getestet | |
 
 ## Fader-Uebernahme (2026-12-13)
 | Gegenstand | Status | Notiz |

@@ -59,6 +59,26 @@ Quellen:
 - https://help.malighting.com/grandMA3/2.2/HTML/osc_advanced_examples.html
 - https://help.malighting.com/grandMA3/2.5/HTML/osc_open_stage_control.html
 
+### An grandMA3 onPC 2.5.1.1 belegt (2026-12-13, Mac, UDP, Prefix leer)
+Geprueft per Lua-Abfrage im Pult und Mitschnitt der Ausgabe.
+| Senden | Wirkung |
+|---|---|
+| `/cmd` String (Port 8000 und 9000) | Wird ausgefuehrt. |
+| `/Page1/Fader203` Int 70 | Executor-Fader auf 70. |
+| `/Page1/Key203` 1 | Startet den Executor (seine Tastenfunktion). `Key101` ebenso fuer Executor 101, bleibt nach Loslassen aktiv: keine Flash-Taste. |
+| `Go+ Page 1.203`, `Pause ...`, `Off ...` | Wie erwartet. |
+| `FaderMaster Master 2.1 At 80` | Grand Master 80. |
+| `Fixture 1 At 50`, `Attribute "Dimmer"/"Pan"/"Tilt" At + n` / `- n` | Programmer-Werte aendern sich. |
+| `SelectFixtures ...`, `Group 1`, `Store Group 1`, `Clear` | Auswahl bzw. Gruppe wie erwartet. |
+
+Nicht belegt: `At Preset`, `Go+ Macro`, `Go-`, `Highlight`, `Blind`, `Oops`, Encoder Zoom, Iris, Focus.
+
+Rueckmeldung (Zeile mit Send und Send Command, an die Destination IP, Port der Zeile):
+- `/14.14.1.7.{Sequenz}` `sis`: Funktion, 1, Text (z. B. `Go+`, `Off`).
+- `/14.14.1.7.{Sequenz}` `sifs`: `FaderMaster`, 1, Prozent, Sequenzname. Nur bei Aenderung per Befehl am Pult gesehen, nicht nach `/Page1/Fader203`.
+- `/14.13.2.1` `sif`: `FaderMaster`, 1, Prozent (Grand Master).
+- Die Meldungen nennen Sequenzen, nicht Executor-Plaetze. Namen und Pegel je Executor gibt es so nicht.
+
 ## ETC Eos (Eos, Ion, Gio, ETCnomad)
 
 **Transport [gesichert]:** TCP bevorzugt, UDP moeglich (kann Pakete verlieren oder vertauschen). TCP-Port am Pult 3032. UDP-Ports stellt man unter Setup -> System -> Show Control -> OSC ein, ETC empfiehlt 4703 bis 4727 oder 8000/8001. OSC RX und OSC TX muessen aktiv sein, in der ECU muss "UDP Strings & OSC" auf dem Interface aktiv sein. Bei UDP muss die TX-IP des Pults auf das Geraet zeigen.
