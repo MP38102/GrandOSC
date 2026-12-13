@@ -112,3 +112,17 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 | Befehle gegen echtes grandMA3, auch `FaderMaster Master 2.1 At`, `Attribute "..." At + n` und die Lua-Plugins | nicht getestet (Syntax angenommen) |
 
 - 2026-12-12: Pultwahl als sichtbare Liste, auch bei laufender Verbindung waehlbar, ein Wechsel trennt. Nur im iPad-Simulator bedient (Wechsel von grandMA3 (Plugins) zu Chimp), iPhone und Mac nur gebaut.
+
+## Neue einheitliche Oberflaeche (2026-12-13)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| `swift test` (Kern) | Automatisiert | 152 gruen. Die neue Oberflaeche hat keine eigenen Tests. |
+| Ansichten iPad hoch, iPhone hoch | Nur simuliert | Demo-Modus, per Bildschirmfoto geprueft. Fader, Tasten und Dialoge nicht von Hand durchgespielt. |
+| iPad quer, Mac, MIDI-Lernen, Umbenennen | Nicht getestet | Nur gebaut. |
+| grandMA3 und Chimp an echter Gegenstelle | Nicht getestet | Master, Encoder, Pools (Group, Preset, Macro, Store) senden ungepruefte MA3-Befehle. |
+
+## grandMA3 onPC 2.5.1.1 (2026-12-13)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| onPC lauscht auf UDP 8000 und 9000 | Hardware (onPC) | Per `lsof` gesehen. |
+| `/cmd` an Port 8000 und 9000 | Offen, ohne Wirkung | Probe mit `Lua` Befehl, der eine Datei schreiben sollte, blieb ohne Wirkung. Ursache unbekannt, onPC Fenster war nicht einsehbar. |
