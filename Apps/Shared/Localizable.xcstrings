@@ -5522,22 +5522,6 @@
         }
       }
     },
-    "Pult nicht im Netz dieses Geräts (%@). Adresse und Netzmaske beider Seiten vergleichen. Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pult nicht im Netz dieses Geräts (%@). Adresse und Netzmaske beider Seiten vergleichen. Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desk is not in this device's network (%@). Compare address and netmask on both sides. According to the manual the Chimp uses 2.x or 10.x with 255.0.0.0."
-          }
-        }
-      }
-    },
     "Sperrt sich das iPad, endet die Verbindung. Die App verbindet beim Zurückkehren neu.": {
       "localizations": {
         "de": {
@@ -6654,6 +6638,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "For feedback: set this device as Destination IP on the line, enable Send and Enable Output."
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        }
+      }
+    },
+    "Fein": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine"
+          }
+        }
+      }
+    },
+    "Grob x5": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grob x5"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coarse x5"
+          }
+        }
+      }
+    },
+    "Pult nicht im Netz dieses Geräts (%@). Adresse und Netzmaske beider Seiten vergleichen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pult nicht im Netz dieses Geräts (%@). Adresse und Netzmaske beider Seiten vergleichen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Console is not in this device's network (%@). Compare address and netmask on both sides."
+          }
+        }
+      }
+    },
+    "Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Chimp nutzt laut Handbuch 2.x oder 10.x mit 255.0.0.0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "According to the manual, the Chimp uses 2.x or 10.x with 255.0.0.0."
           }
         }
       }

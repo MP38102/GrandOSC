@@ -12,7 +12,9 @@ Eine Oberflaeche fuer grandMA3 und Infinity Chimp. Kein Plugin noetig.
 ## Designsystem
 - Farbschemata in `ThemeStore` (GrandOSC, Neon, Buehne). Flaeche dunkel, je Fuenfergruppe eine Farbe.
 - Signatur: Klebestreifen wie am Pult als Beschriftung jedes Faders.
-- Masse: Abstand 8, Radius 10, Trefferflaeche mindestens 44 pt. SF Rounded fuer Tasten, Ziffern monospaced.
+- Masse: Abstand 8, Radius 10, Trefferflaeche mindestens 44 pt. SF Rounded ueber Textstile (Dynamic Type bis Stufe accessibility1), Ziffern monospaced.
+- Farbe traegt Folge: Befehlswoerter mit Rahmen in Akzent, Loeschendes rot (Rahmen und Schrift), Ziffern neutral. Symbole aus SF Symbols.
+- Ohne Verbindung ist die Ansicht gedaempft und gesperrt, in der Mitte steht der naechste Schritt.
 - Bausteine: `PadKey`, `LevelFader`, `Knob`, `TapeLabel`. Gefuellt heisst aktiv oder Hauptaktion.
 
 ## Fader-Uebernahme (Sicherheit)

@@ -35,12 +35,12 @@ struct Shell: View {
             VStack(spacing: Metric.gap) {
                 topBar(narrow: narrow)
                 if narrow {
-                    content
+                    guarded
                     tabs(vertical: false)
                 } else {
                     HStack(spacing: Metric.gap) {
                         tabs(vertical: true)
-                        content
+                        guarded
                     }
                 }
             }
@@ -48,6 +48,8 @@ struct Shell: View {
         }
         .background(theme.palette.background.ignoresSafeArea())
         .foregroundStyle(theme.palette.legend)
+        // Groessere Systemschrift ja, aber nicht so gross, dass das Pultraster zerbricht.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
     }
 
@@ -58,6 +60,35 @@ struct Shell: View {
         #else
         false
         #endif
+    }
+
+    /// Ohne Verbindung sieht man die Ansicht gedaempft, bedienen laesst sie sich nicht: nichts tut so, als wirke es.
+    private var guarded: some View {
+        content
+            .opacity(model.isConnected ? 1 : 0.3)
+            .allowsHitTesting(model.isConnected)
+            .accessibilityHidden(!model.isConnected)
+            .overlay { if !model.isConnected { offline } }
+            .animation(.easeOut(duration: 0.2), value: model.isConnected)
+    }
+
+    private var offline: some View {
+        VStack(spacing: 12) {
+            Text(verbatim: model.statusText).font(.pad(.title3)).multilineTextAlignment(.center)
+            if let problem = model.diagnosis.first(where: { $0.ok == false }) {
+                Text(verbatim: problem.text).font(.footnote).foregroundStyle(Theme.error).multilineTextAlignment(.center)
+            }
+            if !model.isActive {
+                PadKey(title: String(localized: model.demoMode ? "Demo starten" : "Verbinden"), strong: true,
+                       onUp: { Task { await model.connect() } })
+                    .frame(height: 56)
+            }
+            PadKey(title: String(localized: "Verbindung einrichten"), onUp: { showConnect = true })
+                .frame(height: Metric.touch)
+        }
+        .padding(20).frame(maxWidth: 360)
+        .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: 14))
+        .padding()
     }
 
     private var content: some View {
@@ -81,7 +112,7 @@ struct Shell: View {
                 Button { model.screen = s } label: {
                     VStack(spacing: 4) {
                         Image(systemName: s.symbol).font(.system(size: 18))
-                        Text(s.title).font(.pad(11)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(s.title).font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .foregroundStyle(on ? theme.palette.accent : theme.palette.legend.opacity(0.65))
@@ -101,13 +132,6 @@ struct Shell: View {
         return layout {
             HStack(spacing: Metric.gap) {
                 connectButton
-                if !model.isActive {
-                    Button { Task { await model.connect() } } label: {
-                        Text(model.demoMode ? "Demo starten" : "Verbinden").font(.pad(14))
-                            .frame(minHeight: Metric.touch - 14)
-                    }
-                    .buttonStyle(.borderedProminent).tint(theme.palette.accent).foregroundStyle(.black)
-                }
                 if narrow { Spacer(minLength: 0) }
                 pageStepper
             }
@@ -120,8 +144,8 @@ struct Shell: View {
             HStack(spacing: 8) {
                 Circle().fill(model.statusColor).frame(width: 10, height: 10)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: model.choice.title).font(.pad(14))
-                    Text(verbatim: model.statusText).font(.system(size: 11)).opacity(0.65).lineLimit(1)
+                    Text(verbatim: model.choice.title).font(.pad())
+                    Text(verbatim: model.statusText).font(.caption2).opacity(0.7).lineLimit(1)
                 }
             }
             .padding(.horizontal, 12).frame(minHeight: Metric.touch)
@@ -134,7 +158,7 @@ struct Shell: View {
     private var pageStepper: some View {
         HStack(spacing: 2) {
             step("chevron.left", label: "Vorige Seite") { model.changePage(-1) }
-            Text(model.choice == .grandma3 ? "Seite \(model.page)" : "Seite").font(.pad(13).monospacedDigit()).fixedSize()
+            Text(model.choice == .grandma3 ? "Seite \(model.page)" : "Seite").font(.pad(.footnote).monospacedDigit()).fixedSize()
             step("chevron.right", label: "Nächste Seite") { model.changePage(1) }
         }
         .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: Metric.radius))
@@ -142,7 +166,7 @@ struct Shell: View {
 
     private func step(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).frame(width: 40, height: Metric.touch).contentShape(Rectangle())
+            Image(systemName: symbol).frame(width: 44, height: Metric.touch).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
@@ -152,19 +176,19 @@ struct Shell: View {
         @Bindable var model = model
         return HStack(spacing: 8) {
             Button { showHistory.toggle() } label: {
-                Image(systemName: "clock.arrow.circlepath").frame(width: 36, height: Metric.touch).contentShape(Rectangle())
+                Image(systemName: "clock.arrow.circlepath").frame(width: 44, height: Metric.touch).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Befehlsverlauf zeigen"))
             .popover(isPresented: $showHistory) { history }
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: model.lastError ?? model.history.last ?? " ")
-                    .font(.system(size: 11, design: .monospaced)).lineLimit(1)
-                    .foregroundStyle(model.lastError == nil ? theme.palette.legend.opacity(0.55) : Theme.error)
+                    .font(.system(.caption2, design: .monospaced)).lineLimit(1)
+                    .foregroundStyle(model.lastError == nil ? theme.palette.legend.opacity(0.7) : Theme.error)
                 if model.choice == .grandma3 {
                     TextField("Befehl", text: Binding(get: { model.command.text }, set: { model.command.set($0) }))
                         .textFieldStyle(.plain)
-                        .font(.system(size: 16, weight: .semibold, design: .monospaced))
+                        .font(.system(.callout, design: .monospaced, weight: .semibold))
                         .autocorrectionDisabled()
                         #if os(iOS)
                         .textInputAutocapitalization(.never)
@@ -189,7 +213,7 @@ struct Shell: View {
                         if !line.hasPrefix("/"), !line.hasPrefix("Pult:") { model.command.set(line) }
                         showHistory = false
                     } label: {
-                        Text(verbatim: line).font(.system(size: 13, design: .monospaced))
+                        Text(verbatim: line).font(.system(.footnote, design: .monospaced))
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .buttonStyle(.plain)
