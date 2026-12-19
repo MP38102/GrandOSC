@@ -208,4 +208,4 @@ Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp
 ## Grand-Master-Rad, Pruefrunde (2026-12-19)
 - Grand-Master-Rad im Tab "Fader + Knobs" (grandMA3): schaltet den Grand Master in 2-Prozent-Schritten ueber denselben Weg wie der Master-Fader. Ohne gemeldeten Stand (Demo, oder Pult meldet nichts) bleibt das Rad stumm und zeigt "?". Nur gebaut und im Simulator angezeigt, Wirkung nicht geprueft.
 - Lokalisierung: alle 502 Texte haben eine englische Fassung (per Skript geprueft).
-- Mac-Fenster-Screenshot: nicht moeglich, dem Terminal fehlt die Berechtigung "Bildschirmaufnahme". Bitte einmal selbst aufnehmen (Cmd+Shift+4, Leertaste).
+- Mac-Fenster-Screenshots (nur App-Fenster, Demo, via -showcase): docs/screenshots/20261219-mac/.
