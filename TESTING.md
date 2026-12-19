@@ -218,3 +218,6 @@ Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp
 
 ## Eingabe-Tab Chimp, neue Tastengruppierung (2026-12-19)
 - Chimp: drei Blocks links (Fixt./Group/Preset/Effect/Cue; Rec bis Open; Goto bis Pg +), rechts Hlt/Fan/Clear und Ziffernblock mit Back, /, -, +, Thru, Full, At, breiter Enter. Gruppierung nach Beschreibung des Referenzfotos, die Beschriftung einzelner Tasten (z. B. Reihe unten links) ist eine Annahme und am echten Pult nicht gegengeprueft. Alle Pfade sind dokumentierte Chimp-Tasten. iPad quer im Simulator geprueft (Screenshot docs/screenshots/20261219-ui/ipad-eingabe-chimp.png). Wirkung am echten Chimp: nicht getestet.
+
+## Chimp-Layout: Fixture-Raster (2026-12-19)
+- Neuer Tab Layout beim Chimp: Raster aus Fixture-Nummern (Anzahl und Spalten einstellbar, gespeichert), Antippen, Gummiband, Hinzufuegen, Alle, Clear, Gruppenreihe 1 bis 8. Auswahl wird als Tastenfolge gesendet (Fixture 1 Thru 5 + 8 Enter, nur dokumentierte Tasten). Der Chimp meldet Patch und Positionen nicht per OSC, deshalb Raster von Hand und keine Rueckmeldung der Auswahl. Simulator (Demo): Gummiband sendet die erwartete Tastenfolge. Am echten Chimp nicht getestet.

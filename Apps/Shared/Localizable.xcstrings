@@ -299,6 +299,17 @@
         }
       }
     },
+    "Alle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
     "Alle Geraete": {
       "localizations": {
         "de": {
@@ -2480,6 +2491,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        }
+      }
+    },
+    "Fixture-Raster": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixture grid"
           }
         }
       }
@@ -6149,6 +6171,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Column %lld"
+          }
+        }
+      }
+    },
+    "Spalten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Columns"
           }
         }
       }
