@@ -378,7 +378,7 @@ struct JogWheel: View {
 
     var body: some View {
         VStack(spacing: title.isEmpty ? 0 : 6) {
-            wheel
+            wheel.aspectRatio(1, contentMode: .fit)
             if !title.isEmpty { Text(verbatim: title).font(.pad(.footnote)).lineLimit(1).minimumScaleFactor(0.7) }
             if let subtitle {
                 Text(verbatim: subtitle).font(.system(.caption2, design: .monospaced)).lineLimit(1).foregroundStyle(tint)
