@@ -24,7 +24,9 @@ extension EnvironmentValues {
 
 extension Font {
     /// Skaliert mit der Textgroesse des Systems.
-    static func pad(_ style: TextStyle = .subheadline) -> Font { .system(style, design: .default, weight: .medium) }
+    static func pad(_ style: TextStyle = .subheadline) -> Font { .system(style, design: .default, weight: .semibold).width(.condensed) }
+    /// Zahlenwerte: gleich breite Ziffern, damit nichts springt.
+    static func value(_ style: TextStyle = .subheadline) -> Font { .system(style, design: .monospaced, weight: .medium) }
 }
 
 /// Die eine Taste der App: meldet Druecken und Loslassen getrennt.
@@ -45,6 +47,8 @@ struct PadKey: View {
     var onDown: () -> Void = {}
     var onUp: () -> Void = {}
     @State private var pressed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var lip: CGFloat { compact ? 2 : 3 }
 
     var body: some View {
         let color = tint ?? theme.palette.accent
@@ -67,21 +71,31 @@ struct PadKey: View {
             .padding(.horizontal, fontSize == nil ? 4 : 1)
             .foregroundStyle(filled ? Color.black.opacity(0.85) : tint == Theme.error ? Theme.error : theme.palette.legend)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(filled ? color.opacity(pressed ? 0.75 : 1) : theme.palette.key, in: RoundedRectangle(cornerRadius: Metric.radius))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius).strokeBorder(theme.palette.legend.opacity(filled ? 0 : 0.12), lineWidth: 0.75))
+            .padding(.bottom, pressed ? 0 : lip)
+            .background(alignment: .bottom) {
+                // Gummitaste: Kappe mit dunkler Unterkante. Gedrueckt senkt sich die Kappe auf die Kante.
+                ZStack(alignment: .top) {
+                    RoundedRectangle(cornerRadius: Metric.radius).fill(filled ? color.opacity(0.5) : Color.black.opacity(0.7))
+                    RoundedRectangle(cornerRadius: Metric.radius)
+                        .fill(filled ? color.opacity(pressed ? 0.8 : 1) : theme.palette.key)
+                        .overlay(alignment: .top) {
+                            Capsule().fill(Color.white.opacity(filled ? 0.28 : 0.07)).frame(height: 1).padding(.horizontal, Metric.radius * 0.6).padding(.top, 0.5)
+                        }
+                        .padding(.bottom, pressed ? 0 : lip)
+                }
+            }
             .overlay(alignment: .top) {
                 // LED ueber der Taste wie am Pult: leuchtet bei aktiver Taste.
                 Capsule().fill(lit ? color : Color.black.opacity(0.6)).frame(width: 14, height: 3).padding(.top, 3)
                     .shadow(color: lit ? color.opacity(0.9) : .clear, radius: 3)
             }
-            .scaleEffect(pressed ? 0.96 : 1)
-            .animation(.snappy(duration: 0.12), value: pressed)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.1), value: pressed)
             .overlay {
                 TouchSurface(onBegin: { _, _ in pressed = true; onDown() }, onMove: { _, _ in },
                              onEnd: { pressed = false; onUp() })
             }
             #if os(iOS)
-            .sensoryFeedback(.impact(weight: .light), trigger: pressed) { _, now in now }
+            .sensoryFeedback(.impact(weight: .medium, intensity: 0.8), trigger: pressed) { _, now in now }
             #endif
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: title))
@@ -139,7 +153,7 @@ struct LevelFader: View {
         let known = level != nil
         VStack(spacing: 4) {
             Text(verbatim: known ? "\(Int((value * 100).rounded()))" : "·")
-                .font(.pad().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.4)
+                .font(.value(.footnote)).lineLimit(1).minimumScaleFactor(0.4)
                 .frame(maxWidth: .infinity).frame(height: 18).padding(.horizontal, 1).clipped()
                 .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(known ? 0.6 : 0.8))
             GeometryReader { g in
@@ -167,7 +181,15 @@ struct LevelFader: View {
                         RoundedRectangle(cornerRadius: 4)
                             .fill(LinearGradient(colors: [theme.palette.key.opacity(1), Color.black.opacity(0.85)], startPoint: .top, endPoint: .bottom))
                             .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(tint.opacity(value > 0 ? 0.9 : 0.35), lineWidth: 1))
-                            .overlay(Rectangle().fill(Color.white.opacity(value > 0 ? 0.95 : 0.55)).frame(height: 2).padding(.horizontal, 5))
+                            .overlay {
+                                // Gerillte Kappe: Rillen oben und unten, Zeigerlinie in der Mitte.
+                                VStack(spacing: 0) {
+                                    ForEach(0..<2, id: \.self) { _ in Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1); Spacer(minLength: 0) }
+                                    Rectangle().fill(Color.white.opacity(value > 0 ? 0.95 : 0.55)).frame(height: 2)
+                                    ForEach(0..<2, id: \.self) { _ in Spacer(minLength: 0); Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1) }
+                                }
+                                .padding(.horizontal, 4).padding(.vertical, 4)
+                            }
                             .frame(height: cap)
                             .offset(y: -travel * value)
                     } else {

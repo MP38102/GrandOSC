@@ -819,6 +819,7 @@ final class AppModel {
     /// Chimp: Auswahlwerkzeug (all_none, next, previous, even_odd, first_second_half, random, shuffle_selection, invert).
     @ObservationIgnored private var framingLast: [String: Double] = [:]
     @ObservationIgnored private var framingPage: Int?
+    @ObservationIgnored private var framingChain: Task<Void, Never>?
     /// Encoder-Einheiten (Wert von `encoder/inc`) fuer den ganzen Framing-Weg: am virtuellen Chimp etwa 360 bis 450 (Wert 0,0026 bis 0,0028 je Einheit), siehe PROTOCOLS.
     private static let framingUnits = 400.0
 
@@ -838,15 +839,20 @@ final class AppModel {
             let current = ChimpAdapter.framingPage(label: label) ?? framingPage
             let presses = current.map { (target.page - $0 + 3) % 3 } ?? 1
             framingPage = target.page
-            Task { @MainActor in
+            // Nacheinander ausfuehren: sonst laufen Seitenwechsel und Encoder-Schritte mehrerer Messer durcheinander (Voreinstellungen).
+            let previous = framingChain
+            let enc = target.encoder
+            framingChain = Task { @MainActor in
+                await previous?.value
                 if presses > 0 || current == nil {
                     for _ in 0..<max(presses, 1) { feature("shaper"); try? await Task.sleep(for: .milliseconds(250)) }
                 }
                 var left = steps
                 while left != 0 {
                     let part = max(min(left, 50), -50)
-                    send(.encoder(index: target.encoder, delta: part), record: false)
+                    send(.encoder(index: enc, delta: part), record: false)
                     left -= part
+                    try? await Task.sleep(for: .milliseconds(15))
                 }
             }
         }
