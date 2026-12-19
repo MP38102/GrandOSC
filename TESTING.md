@@ -215,3 +215,6 @@ Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp
 - Position beim Chimp: vier Encoder in 2x2, daneben das Pan/Tilt-Feld. Simulator geprueft.
 - Pult-Tab: je Element ein Abstand, Anzeige geprueft (iPad hoch/quer). Nur Simulator.
 - Nicht umgesetzt: Eingabe-Tastenlayout nach grauem Referenzbild (Bild nicht lesbar), Fixtures-/Magic-Sheet-Ansicht (folgt).
+
+## Eingabe-Tab Chimp, neue Tastengruppierung (2026-12-19)
+- Chimp: drei Blocks links (Fixt./Group/Preset/Effect/Cue; Rec bis Open; Goto bis Pg +), rechts Hlt/Fan/Clear und Ziffernblock mit Back, /, -, +, Thru, Full, At, breiter Enter. Gruppierung nach Beschreibung des Referenzfotos, die Beschriftung einzelner Tasten (z. B. Reihe unten links) ist eine Annahme und am echten Pult nicht gegengeprueft. Alle Pfade sind dokumentierte Chimp-Tasten. iPad quer im Simulator geprueft (Screenshot docs/screenshots/20261219-ui/ipad-eingabe-chimp.png). Wirkung am echten Chimp: nicht getestet.
