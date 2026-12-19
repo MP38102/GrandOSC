@@ -303,11 +303,7 @@ final class AppModel {
     }
 
     /// Drehgeber: relative Schritte.
-    /// Aufsummierte Schritte je Encoder (1-basiert), nur zur Anzeige des Rings.
-    private(set) var encoderTicks: [Int: Int] = [:]
-
     func turnEncoder(chimp index: Int, attribute: String, steps: Int) {
-        encoderTicks[index, default: 0] += steps
         switch choice {
         case .chimp: send(.encoder(index: index, delta: steps), record: false)
         // An onPC 2.5.1.1 fuer Dimmer, Pan und Tilt belegt.
@@ -364,7 +360,8 @@ final class AppModel {
         switch choice {
         case .grandma3: send(.tool(.color(red: c.r, green: c.g, blue: c.b)), record: false)
         case .chimp:
-            guard let old = lastPicked else { return }
+            // Ohne bekannten Ausgangswert gilt Weiss als Start (der Chimp meldet die Farbe nicht zurueck).
+            let old = lastPicked ?? (r: 1.0, g: 1.0, b: 1.0)
             // Ein Schritt entspricht etwa 2 % des Bereichs, je Nachricht hoechstens 5 Schritte.
             for (i, d) in [c.r - old.r, c.g - old.g, c.b - old.b].enumerated() {
                 var steps = Int((d * 50).rounded())

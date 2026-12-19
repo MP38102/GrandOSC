@@ -197,3 +197,6 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 
 ## 2026-12-19: Makros, Executor-Ansicht (Chimp), Playback (Chimp) und "Wort weg" entfernt
 Encoder in Encoder-Ansicht und Pult-Ansicht als Jog-Rad (Kreisbewegung), Pan/Tilt-Feld nur bei Merkmalseite Position, Chimp-Eingabe wie am Pult angeordnet. Status: siehe Eintrag der Mac-Pruefung unten, bis dahin **nicht gebaut**.
+
+## 2026-12-19: Farbfeld, Pan/Tilt immer frei, Pult-Ansicht fuellt die Flaeche
+Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp bleibt relativ ueber Encoder 1 bis 3, Startwert Weiss angenommen, **am Pult nicht getestet**. Pan/Tilt-Feld ohne Sperre. Pult-Raster wird je Richtung bis 1,6-fach gestreckt. Bau und Screenshots siehe Mac-Pruefung, bis dahin **nicht gebaut**.

@@ -266,7 +266,6 @@ struct LevelMeter: View {
 /// XY-Flaeche fuer Pan und Tilt (0...1). Sendet nur, solange der Finger liegt und die Flaeche freigegeben ist.
 struct XYPad: View {
     @Environment(ThemeStore.self) private var theme
-    var armed: Bool
     var onMove: (Double, Double) -> Void
     @State private var point: CGPoint?
     @State private var last = Date.distantPast
@@ -275,23 +274,19 @@ struct XYPad: View {
         GeometryReader { g in
             ZStack {
                 RoundedRectangle(cornerRadius: Metric.radius).fill(theme.palette.groove)
-                RoundedRectangle(cornerRadius: Metric.radius).strokeBorder(theme.palette.accent.opacity(armed ? 0.8 : 0.2))
+                RoundedRectangle(cornerRadius: Metric.radius).strokeBorder(theme.palette.accent.opacity(0.8))
                 Path { p in
                     p.move(to: CGPoint(x: g.size.width / 2, y: 0)); p.addLine(to: CGPoint(x: g.size.width / 2, y: g.size.height))
                     p.move(to: CGPoint(x: 0, y: g.size.height / 2)); p.addLine(to: CGPoint(x: g.size.width, y: g.size.height / 2))
                 }
                 .stroke(theme.palette.legend.opacity(0.12))
                 if let point { Circle().fill(theme.palette.accent).frame(width: 22, height: 22).position(point) }
-                if !armed {
-                    Text("Gesperrt").font(.pad(.caption)).foregroundStyle(theme.palette.legend.opacity(0.6))
-                }
             }
             .overlay {
                 TouchSurface(
                     onBegin: { p, s in update(p, s) },
                     onMove: { p, s in update(p, s) },
                     onEnd: { point = nil })
-                .allowsHitTesting(armed)
             }
         }
     }
@@ -303,6 +298,50 @@ struct XYPad: View {
         guard Date().timeIntervalSince(last) > 0.05 else { return }
         last = Date()
         onMove(x, y)
+    }
+}
+
+/// Farbfeld wie am Chimp: Kacheln zum Antippen, die gewaehlte Farbe wird sofort gesetzt.
+/// 12 Farbtoene in 5 Stufen (hell bis dunkel) plus eine Reihe Weiss bis Grau.
+struct ColorField: View {
+    @Environment(ThemeStore.self) private var theme
+    var onPick: (Color) -> Void
+    @State private var picked: String?
+
+    private static let hues = 12
+    private static let shades: [(s: Double, b: Double)] = [(0.35, 1), (0.7, 1), (1, 1), (1, 0.75), (1, 0.5)]
+    private static let grays: [Double] = [1, 0.85, 0.7, 0.55, 0.4, 0.25]
+
+    var body: some View {
+        GeometryReader { g in
+            let gap: CGFloat = 4
+            let rows = Self.shades.count + 1
+            let tileH = (g.size.height - gap * CGFloat(rows - 1)) / CGFloat(rows)
+            VStack(spacing: gap) {
+                ForEach(Self.shades.indices, id: \.self) { r in
+                    HStack(spacing: gap) {
+                        ForEach(0..<Self.hues, id: \.self) { h in
+                            tile("\(r).\(h)", Color(hue: Double(h) / Double(Self.hues), saturation: Self.shades[r].s, brightness: Self.shades[r].b))
+                        }
+                    }
+                    .frame(height: tileH)
+                }
+                HStack(spacing: gap) {
+                    ForEach(Self.grays.indices, id: \.self) { i in tile("g.\(i)", Color(white: Self.grays[i])) }
+                    ForEach(0..<(Self.hues - Self.grays.count), id: \.self) { _ in Color.clear }
+                }
+                .frame(height: tileH)
+            }
+        }
+        .accessibilityLabel(Text("Farbfeld"))
+    }
+
+    private func tile(_ id: String, _ color: Color) -> some View {
+        RoundedRectangle(cornerRadius: 6).fill(color)
+            .overlay { if picked == id { RoundedRectangle(cornerRadius: 6).strokeBorder(.white, lineWidth: 3) } }
+            .contentShape(Rectangle())
+            .onTapGesture { picked = id; onPick(color) }
+            .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -339,7 +378,7 @@ struct JogWheel: View {
 
     var body: some View {
         VStack(spacing: title.isEmpty ? 0 : 6) {
-            wheel
+            wheel.aspectRatio(1, contentMode: .fit)
             if !title.isEmpty { Text(verbatim: title).font(.pad(.footnote)).lineLimit(1).minimumScaleFactor(0.7) }
             if let subtitle {
                 Text(verbatim: subtitle).font(.system(.caption2, design: .monospaced)).lineLimit(1).foregroundStyle(tint)
