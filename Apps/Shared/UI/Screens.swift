@@ -242,30 +242,56 @@ struct KeypadScreen: View {
                       onUp: { if isBack { model.holdBackspace(false) } else { model.press(path, down: false) } })
     }
 
-    /// Wie am Pult: Funktionsblock (3 x 5) links neben dem Ziffernblock (4 x 5), darunter die durchgehende Reihe aus acht Tasten.
-    /// Rechts Blind/Hlt/Fan und Off/Clear/Home, darunter die Auswahlwerkzeuge.
+    /// Anordnung wie das Tastenfeld des Pults: links drei Bloecke (Objekte, Speichern/Bearbeiten, Ablauf), rechts Clear und der Ziffernblock.
+    /// Alle Tasten gleich gross, enge Abstaende, Gruppen durch etwas mehr Luft getrennt.
     @ViewBuilder private var chimp: some View {
-        VStack(spacing: Metric.gap) {
-            HStack(spacing: Metric.gap * 2) {
-                PairGrid(rows: [[("Rec", "record"), ("Edit", "edit"), ("Delete", "delete")], [("Copy", "copy"), ("Move", "move"), ("Name", "name")],
-                                [("Fixt.", "fixture"), ("Group", "group"), ("Preset", "preset")], [("Cue", "cue"), ("Cue L.", "cuelist"), ("Effect", "effect")],
-                                [("Link", "link"), ("Load", "load"), ("Open", "open")]], key: chimpPad)
-                PairGrid(rows: [[("7", "7"), ("8", "8"), ("9", "9"), ("Thru", "thru")], [("4", "4"), ("5", "5"), ("6", "6"), ("+", "plus")],
-                                [("1", "1"), ("2", "2"), ("3", "3"), ("-", "minus")], [("0", "0"), (".", "dot"), ("At", "at"), ("Enter", "enter")],
-                                [("Full", "full"), ("Back", "backspace"), ("/", "fw_slash"), ("Skip", "skip")]], key: chimpPad)
-            }
-            PairGrid(rows: [[("Shift", "shift"), ("Set", "set"), ("Goto", "goto"), ("Time", "time"), ("Select", "select"),
-                             ("Pg -", "pgprev"), ("Pg +", "pgnext"), ("Pause", "pause")]], key: chimpPad)
-                .frame(maxHeight: 80)
-        }
-        VStack(spacing: Metric.gap) {
-            PairGrid(rows: [[("Blind", "blind"), ("Hlt", "highlight"), ("Fan", "fan")], [("Off", "off"), ("Clear", "clear"), ("Home", "home")]], key: chimpPad)
+        VStack(spacing: Metric.gap * 2.5) {
+            KeyBlock(rows: [[("Fixt.", "fixture", 1), ("Group", "group", 1), ("Preset", "preset", 1), ("Effect", "effect", 1), ("Cue", "cue", 1)]], key: chimpPad).frame(maxHeight: 96)
+            KeyBlock(rows: [[("Rec", "record", 1), ("Edit", "edit", 1), ("Delete", "delete", 1), ("Copy", "copy", 1), ("Move", "move", 1)],
+                            [("Name", "name", 1), ("Select", "select", 1), ("Link", "link", 1), ("Load", "load", 1), ("Open", "open", 1)]], key: chimpPad)
+            KeyBlock(rows: [[("Goto", "goto", 1), ("Time", "time", 1), ("Cue L.", "cuelist", 1), ("Set", "set", 1), ("Shift", "shift", 1)],
+                            [("Off", "off", 1), ("Skip", "skip", 1), ("Pause", "pause", 1), ("Pg -", "pgprev", 1), ("Pg +", "pgnext", 1)]], key: chimpPad)
             // Zusaetzlich zum Pult: Auswahlwerkzeuge.
-            PairGrid(rows: [[("All/None", "all_none"), ("Next", "next"), ("Prev", "previous")], [("Invert", "invert"), ("Even/Odd", "even_odd"), ("Random", "random")]]) { t, k in
+            KeyBlock(rows: [[("All/None", "all_none", 1), ("Next", "next", 1), ("Prev", "previous", 1), ("Invert", "invert", 1), ("Even/Odd", "even_odd", 1), ("Random", "random", 1)]]) { t, k in
                 PadKey(title: t, symbol: ChimpKey.info[k]?.symbol, tint: theme.palette.groups[1], labeled: true, onDown: { model.selectTool(k) })
             }
+            .frame(maxHeight: 64)
         }
-        .frame(maxWidth: 260)
+        VStack(spacing: Metric.gap * 2.5) {
+            KeyBlock(rows: [[("Hlt", "highlight", 1), ("Fan", "fan", 1), ("Clear", "clear", 2)]], key: chimpPad).frame(maxHeight: 96)
+            KeyBlock(rows: [[("Back", "backspace", 1), ("/", "fw_slash", 1), ("-", "minus", 1), ("+", "plus", 1)],
+                            [("7", "7", 1), ("8", "8", 1), ("9", "9", 1), ("Thru", "thru", 1)],
+                            [("4", "4", 1), ("5", "5", 1), ("6", "6", 1), ("Full", "full", 1)],
+                            [("1", "1", 1), ("2", "2", 1), ("3", "3", 1), ("At", "at", 1)],
+                            [("0", "0", 1), (".", "dot", 1), ("Enter", "enter", 2)]], key: chimpPad)
+        }
+        .frame(maxWidth: 420)
+    }
+}
+
+/// Tastenblock: Reihen aus (Beschriftung, Name, Breite). Alle Tasten einer Reihe teilen die Breite nach Gewicht.
+private struct KeyBlock: View {
+    let rows: [[(String, String, Int)]]
+    let key: (String, String) -> PadKey
+    init(rows: [[(String, String, Int)]], key: @escaping (String, String) -> PadKey) {
+        self.rows = rows
+        self.key = key
+    }
+    var body: some View {
+        VStack(spacing: Metric.gap) {
+            ForEach(rows.indices, id: \.self) { r in
+                GeometryReader { g in
+                    let total = rows[r].reduce(0) { $0 + $1.2 }
+                    // Die Breite einer Taste bleibt in jeder Reihe gleich (5 Spalten als Mass), eine breite Taste nimmt den Rest.
+                    let unit = (g.size.width - Metric.gap * CGFloat(total - 1)) / CGFloat(total)
+                    HStack(spacing: Metric.gap) {
+                        ForEach(rows[r].indices, id: \.self) { c in
+                            key(rows[r][c].0, rows[r][c].1).frame(width: unit * CGFloat(rows[r][c].2) + (rows[r][c].2 > 1 ? Metric.gap * CGFloat(rows[r][c].2 - 1) : 0))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
