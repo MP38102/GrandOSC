@@ -395,7 +395,7 @@ struct EncoderScreen: View {
             if !chimp || model.activeFeature == "color" { colorRow }
             GeometryReader { g in
                 let wide = g.size.width > g.size.height
-                let columns = wide ? (titles.count + 1) / 2 : 2
+                let columns = wide ? titles.count : 2
                 let rows = (titles.count + columns - 1) / columns
                 HStack(spacing: 20) {
                     VStack(spacing: 20) {
