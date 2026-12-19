@@ -247,7 +247,11 @@ final class AppModel {
     }
 
     /// Chimp: Pult bittet um Abgleich (Pfad `/chimp/sync`, Wirkung am Pult nicht belegt).
-    func syncConsole() { if choice == .chimp { tap("sync") } }
+    func syncConsole() {
+        guard choice == .chimp else { return }
+        send(.namedKey(name: "sync", pressed: true), record: false)
+        send(.namedKey(name: "sync", pressed: false), record: false)
+    }
 
     /// Chimp: letztes Zeichen loeschen.
     func backspace() {
