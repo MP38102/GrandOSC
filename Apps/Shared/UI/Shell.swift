@@ -153,13 +153,14 @@ struct Shell: View {
                 Circle().fill(model.statusColor).frame(width: 10, height: 10)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: model.choice.title).font(.pad())
-                    Text(verbatim: model.statusText).font(.caption2).opacity(0.7).lineLimit(1)
+                    Text(verbatim: model.statusText).font(.caption2).opacity(0.7).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
             .padding(.horizontal, 12).frame(minHeight: Metric.touch)
             .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: Metric.radius))
         }
         .buttonStyle(.plain)
+        .layoutPriority(1)
         .accessibilityHint(Text("Verbindung einrichten"))
     }
 
