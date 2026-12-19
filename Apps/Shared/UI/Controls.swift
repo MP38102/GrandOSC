@@ -134,7 +134,8 @@ struct LevelFader: View {
         let known = level != nil
         VStack(spacing: 4) {
             Text(verbatim: known ? "\(Int((value * 100).rounded()))" : "?")
-                .font(.pad().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.5)
+                .font(.pad().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.4)
+                .frame(maxWidth: .infinity).frame(height: 18).padding(.horizontal, 1).clipped()
                 .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(known ? 0.6 : 0.8))
             GeometryReader { g in
                 let cap: CGFloat = min(44, g.size.height * 0.3)
