@@ -114,15 +114,25 @@ public struct ChimpAdapter: ConsoleAdapter {
 
     // MARK: Dokumentierte Pfade
 
-    /// Encoder, auf dem ein Framing-Wert am Chimp erwartet wird (Annahme, nicht belegt): Die Shaper-Seite ordnet je Messerpaar
-    /// Ende A, Ende B, Drehung und Gesamtdrehung den Encodern 1 bis 4 zu. Das Messerpaar waehlt man am Pult. Encoder sind nur relativ.
-    public static func framingEncoder(_ axis: FramingAxis) -> Int {
+    /// Shaper-Seiten am Chimp (gegen den virtuellen Chimp 2026-12-19 gelesen, Fixture OPUS SP5): Die Merkmalstaste `shaper`
+    /// schaltet bei jedem Druck eine Seite weiter: Seite 0 = Frame 1a, 1b, 2a, 2b auf den Encodern 1 bis 4, Seite 1 = Frame 3a, 3b, 4a, 4b,
+    /// Seite 2 = Frame Rotation auf Encoder 1, danach wieder Seite 0. Eine Drehung je Messer gibt es nicht, nur die Gesamtdrehung.
+    /// Die Belegung haengt vom Fixture-Typ ab.
+    public static func framingTarget(_ axis: FramingAxis) -> (page: Int, encoder: Int)? {
         switch axis {
-        case .bladeA: 1
-        case .bladeB: 2
-        case .bladeRotation: 3
-        case .shaperRotation: 4
+        case .bladeA(let n) where (1...4).contains(n): return (n <= 2 ? 0 : 1, (n - 1) % 2 * 2 + 1)
+        case .bladeB(let n) where (1...4).contains(n): return (n <= 2 ? 0 : 1, (n - 1) % 2 * 2 + 2)
+        case .shaperRotation: return (2, 1)
+        default: return nil
         }
+    }
+
+    /// Shaper-Seite aus der Beschriftung von Encoder 1 ("Frame 1a" = 0, "Frame 3a" = 1, "Frame Rota..." = 2).
+    public static func framingPage(label: String) -> Int? {
+        if label.hasPrefix("Frame 1") { return 0 }
+        if label.hasPrefix("Frame 3") { return 1 }
+        if label.hasPrefix("Frame Rot") { return 2 }
+        return nil
     }
 
     private static let keypadKeys: Set<String> = [

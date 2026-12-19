@@ -231,8 +231,7 @@ Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp
 Zehn Motive je Sprache (de, en) fuer iPad 13 Zoll quer (2752x2064) in `AppStore/screenshots/<de|en>/ipad-13/`, aufgenommen im Simulator mit Demo-Pult (Chimp: Pult, Eingabe, Encoder, Shaper, Pools; grandMA3: Playback, Fader + Knobs, Encoder, Shaper, Pools). Eigene Rahmen, keine fremden Bilder. iPhone-Motive stehen noch aus.
 
 ## Virtueller Infinity Chimp (UTM, 2026-12-19)
-Getestet gegen "Infinity Chimp OnPC" in UTM (Bridge-Netz): erreichbar, `/ping` wird mit `/pong` beantwortet. Keypad-Tasten und `/sync` ergaben keine Rueckmeldung, die Wirkung der Tasten war wegen zu kleiner VM-Aufloesung nicht sichtbar. Encoder, Pan/Tilt, Fader und die Shaper-Belegung bleiben ungeprueft (nur simuliert). Echtes Pult weiter ungetestet.
-
-Shaper-Umbau (2026-12-19): Ansicht nach dem Vorbild der Referenzvideos neu gebaut: Lichtkegel als Kreis, Messer als Linien mit Griffpunkten 1A/1B bis 4A/4B und Mittelpunkt 1 bis 4 (verschiebt beide Enden), Fader fuer Ende A und B links und rechts, Messer-Auswahl, "A + B" (Enden gemeinsam), Zuruecksetzen, Gesamtdrehung, Formen-Presets. Im iPad-Simulator (Demo) angesehen, Preset Trapez gesendet. Store-Motive neu aufgenommen.
-
-iPhone-Store-Motive (2026-12-19): 1320x2868 hochkant in `AppStore/screenshots/<de|en>/iphone-6.9/`, neun Motive je Sprache. Das Chimp-Pult (Tab Pult) ist im Hochformat am iPhone rechts abgeschnitten und deshalb nicht als Motiv dabei; das ist ein offener Darstellungsfehler (Pult am iPhone nur im Querformat sinnvoll).
+Gegen "Infinity Chimp OnPC" in UTM (Bridge-Netz, Show SP5) per UDP geprueft, mit Bildschirm, aber nur mit einem Python-Skript und noch nicht mit der App selbst:
+- Getestet: `/ping` -> `/pong`, `/sync` -> Vollabzug als Bundles, Keypad-Tasten (Float 1.0/0.0) mit Rueckmeldung `commandline/content`, `delete` -> "Delete", `highlight/led`, Merkmalsseiten mit Encoder-Beschriftungen.
+- Korrigiert: Die Shaper-Belegung war falsch angenommen. Am Chimp sind es Frame 1a, 1b, 2a, 2b (Seite 1), Frame 3a bis 4b (Seite 2), Frame Rotation (Seite 3), durchgeschaltet mit der Taste `shaper`. Adapter und Ansicht angepasst, Messerdrehung am Chimp deaktiviert.
+- Nicht geprueft: Wirkung von `encoder/inc`, `pan_tilt`, Fader-Werten am Bildschirm; die App selbst gegen die VM (Simulator und VM liegen im selben LAN, das wurde nicht durchgespielt). Echtes Pult weiter ungetestet.

@@ -61,6 +61,7 @@ struct ShaperScreen: View {
     private var side: some View {
         VStack(spacing: Metric.gap * 1.5) {
             slider("Messer drehen", Binding(get: { rot[blade] }, set: { rot[blade] = $0; push(.bladeRotation(blade + 1), $0) }), release: { model.framing(.bladeRotation(blade + 1), rot[blade]) })
+                .disabled(model.choice == .chimp)
             slider("Gesamtdrehung", $total, release: { model.framing(.shaperRotation, total) }, onChange: { push(.shaperRotation, $0) })
             Divider()
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: Metric.gap)], spacing: Metric.gap) {
@@ -69,7 +70,7 @@ struct ShaperScreen: View {
                 }
             }
             Text(model.choice == .chimp
-                 ? "Chimp: wirkt auf die Shaper-Seite der gewählten Fixtures über die Encoder 1 bis 4 (Ende A, Ende B, Drehung, Gesamtdrehung) für das am Pult gewählte Messerpaar. Keine Rückmeldung."
+                 ? "Chimp: schaltet die Shaper-Seiten durch und dreht die Encoder (Frame 1a bis 4b, Gesamtdrehung) der gewählten Fixtures. Drehung je Messer gibt es dort nicht. Keine Rückmeldung."
                  : "grandMA3: sendet Attributbefehle (Blade1A bis Blade4B, Blade1Rot, ShaperRot) an die gewählten Fixtures. Namen hängen vom Fixture-Typ ab. Keine Rückmeldung.")
                 .font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.6))
             Spacer(minLength: 0)

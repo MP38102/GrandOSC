@@ -30,7 +30,10 @@ import Testing
         #expect(r.first?.arguments == [.string("Attribute \"ShaperRot\" At 100")])
         #expect(throws: AdapterError.self) { try a.messages(for: .tool(.framing(.bladeB(5), 0))) }
         #expect(!ChimpAdapter().supports(tool: .framing))
-        #expect(ChimpAdapter.framingEncoder(.bladeRotation(3)) == 3)
+        #expect(ChimpAdapter.framingTarget(.bladeB(3))! == (page: 1, encoder: 2))
+        #expect(ChimpAdapter.framingTarget(.shaperRotation)! == (page: 2, encoder: 1))
+        #expect(ChimpAdapter.framingTarget(.bladeRotation(1)) == nil)
+        #expect(ChimpAdapter.framingPage(label: "Frame 3a") == 1)
     }
     @Test func ma3SendetAttributeUeberCmd() throws {
         let a = GrandMA3Adapter()
