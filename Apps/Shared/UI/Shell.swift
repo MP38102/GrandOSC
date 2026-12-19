@@ -12,7 +12,6 @@ extension Screen {
         case .encoder: "Encoder"
         case .executors: "Executors"
         case .layout: "Layout"
-        case .macros: "Makros"
         }
     }
     var symbol: String {
@@ -25,7 +24,6 @@ extension Screen {
         case .encoder: "dial.medium"
         case .executors: "rectangle.split.3x3"
         case .layout: "square.grid.3x3.topleft.filled"
-        case .macros: "bolt.square"
         }
     }
 }
@@ -77,10 +75,6 @@ struct Shell: View {
             }
         }
         .animation(.snappy(duration: 0.25), value: model.connectionAlarm)
-        .alert("Makro ausführen?", isPresented: Binding(get: { model.pendingMacro != nil }, set: { if !$0 { model.pendingMacro = nil } })) {
-            Button("Ausführen", role: .destructive) { model.confirmMacro() }
-            Button("Abbrechen", role: .cancel) { model.pendingMacro = nil }
-        } message: { Text(verbatim: model.macros.first { $0.id == model.pendingMacro }?.text ?? "") }
         .alert("Löschen bestätigen", isPresented: Binding(get: { model.pendingDelete != nil }, set: { if !$0 { model.resolveDelete(false) } })) {
             Button("Löschen", role: .destructive) { model.resolveDelete(true) }
             Button("Abbrechen", role: .cancel) {}
@@ -148,11 +142,9 @@ struct Shell: View {
             case .keypad: KeypadScreen()
             case .pools: PoolScreen()
             case .encoder: EncoderScreen()
-            case .executors where model.choice == .chimp: ChimpExecutorScreen()
             case .executors where model.runtimeActive: ExecutorScreen()
             case .layout where model.runtimeActive: LayoutScreen()
-            case .macros where model.choice == .chimp: MacroScreen()
-            case .executors, .layout, .macros: PlaybackScreen()
+            case .executors, .layout: PlaybackScreen()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -283,15 +275,12 @@ struct Shell: View {
                 }
             }
             if model.choice == .chimp {
-                // Loeschen immer griffbereit: Zurueck (halten wiederholt) und ganzer letzter Abschnitt.
+                // Loeschen immer griffbereit: Zurueck (halten wiederholt).
                 Spacer(minLength: 8)
-                // Zeichen: ein Anschlag Backspace (halten wiederholt). Wort weg: den ganzen letzten Abschnitt der Zeile (z. B. "Fixture 12").
+                // Zeichen: ein Anschlag Backspace (halten wiederholt).
                 PadKey(title: String(localized: "Letztes Zeichen löschen"), symbol: "delete.left",
                        onDown: { model.holdBackspace(true) }, onUp: { model.holdBackspace(false) })
                     .frame(width: 52, height: Metric.touch - 8)
-                PadKey(title: String(localized: "Wort weg"), symbol: "text.badge.xmark", tint: Theme.error, labeled: true,
-                       onDown: { model.deleteSegment() })
-                    .frame(width: 72, height: Metric.touch - 8)
             }
             if model.choice == .grandma3, !model.command.isEmpty {
                 PadKey(title: "Please", strong: true, onDown: { model.please() }).frame(width: 84, height: Metric.touch - 8)

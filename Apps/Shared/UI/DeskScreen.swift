@@ -155,11 +155,11 @@ struct DeskScreen: View {
         let color: Color = theme.palette.groups[abs(w.title.hashValue) % theme.palette.groups.count]
         switch w.target {
         case .encoderTurn(let i):
-            Knob(title: "", tint: theme.palette.groups[(i - 1) % theme.palette.groups.count],
-                 onStep: { model.turnEncoder(chimp: i, attribute: "", steps: $0) },
-                 onTap: { model.pressEncoder(i) })
+            JogWheel(tint: theme.palette.groups[(i - 1) % theme.palette.groups.count],
+                     onTap: { model.pressEncoder(i) },
+                     onStep: { model.turnEncoder(chimp: i, attribute: "", steps: $0) })
         case .attribute(let name, _):
-            Knob(title: "", tint: theme.palette.accent, onStep: { model.turnEncoder(chimp: 0, attribute: name, steps: $0) })
+            JogWheel(tint: theme.palette.accent, onStep: { model.turnEncoder(chimp: 0, attribute: name, steps: $0) })
         default:
             // Nur Anordnung (Drehknoepfe ohne OSC-Pfad)
             Circle().strokeBorder(color.opacity(0.35), lineWidth: max(unit * 0.5, 1.5)).padding(unit * 0.5)

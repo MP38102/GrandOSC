@@ -234,68 +234,6 @@ struct LearnMark: View {
     }
 }
 
-/// Drehgeber: senkrecht ziehen.
-struct Knob: View {
-    @Environment(ThemeStore.self) private var theme
-    let title: String
-    var subtitle: String?
-    let tint: Color
-    var onStep: (Int) -> Void
-    /// Kurzes Antippen ohne Drehen (Chimp: Encoder-Taste).
-    var onTap: (() -> Void)?
-    @State private var moved = false
-    @State private var lastY: CGFloat?
-    /// Aufsummierte Raststeps aus dem Modell, damit auch das Jog-Rad den Ring bewegt.
-    var ticks = 0
-
-    var body: some View {
-        VStack(spacing: title.isEmpty ? 0 : 6) {
-            ZStack {
-                Circle().fill(theme.palette.groove)
-                // Aeusserer Ring: Zuordnung (Farbe der Gruppe). Innerer Ring: Stellung, laeuft mit jedem Schritt mit.
-                Circle().strokeBorder(tint.opacity(0.35), lineWidth: title.isEmpty ? 3 : 5)
-                Circle().trim(from: 0, to: max(KnobMath.ringFraction(steps: ticks, perRevolution: 30), 0.02))
-                    .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                    .rotationEffect(.degrees(-90)).padding(11)
-                Circle().strokeBorder(theme.palette.legend.opacity(0.12), lineWidth: 2).padding(11)
-                Circle().fill(theme.palette.key).padding(22)
-                GeometryReader { g in
-                    Capsule().fill(theme.palette.legend)
-                        .frame(width: 4, height: g.size.height * 0.18)
-                        .position(x: g.size.width / 2, y: g.size.height * 0.25)
-                        .rotationEffect(.degrees(Double(ticks) * 12))
-                }
-            }
-            .aspectRatio(1, contentMode: .fit)
-            .overlay {
-                TouchSurface(
-                    onBegin: { p, _ in lastY = p.y; moved = false },
-                    onMove: { p, _ in
-                        guard let last = lastY else { return }
-                        let steps = Int((last - p.y) / 8)
-                        guard steps != 0 else { return }
-                        lastY = p.y
-                        moved = true
-                        step(steps)
-                    },
-                    onEnd: { lastY = nil; if !moved { onTap?() } })
-            }
-            if !title.isEmpty { Text(verbatim: title).font(.pad(.footnote)).lineLimit(1).minimumScaleFactor(0.7) }
-            if let subtitle {
-                Text(verbatim: subtitle).font(.system(.caption2, design: .monospaced)).lineLimit(1)
-                    .foregroundStyle(tint)
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel(Text(verbatim: title))
-        .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
-    }
-
-    private func step(_ n: Int) {
-        onStep(n)
-    }
-}
-
 /// Nur anzeigen: senkrechter Pegel fuer die Uebersicht.
 struct LevelMeter: View {
     @Environment(AppModel.self) private var model
@@ -386,7 +324,12 @@ extension Color {
 struct JogWheel: View {
     @Environment(ThemeStore.self) private var theme
     let tint: Color
+    /// Optional: Beschriftung unter dem Rad (Encoder-Name und Pult-Text) und Antippen ohne Drehen (Encoder-Taste).
+    var title = ""
+    var subtitle: String?
+    var onTap: (() -> Void)?
     var onStep: (Int) -> Void
+    @State private var moved = false
     @State private var lastAngle: Double?
     @State private var total = 0.0
     @State private var sent = 0
@@ -395,6 +338,16 @@ struct JogWheel: View {
     private static let step = 12.0 * .pi / 180
 
     var body: some View {
+        VStack(spacing: title.isEmpty ? 0 : 6) {
+            wheel
+            if !title.isEmpty { Text(verbatim: title).font(.pad(.footnote)).lineLimit(1).minimumScaleFactor(0.7) }
+            if let subtitle {
+                Text(verbatim: subtitle).font(.system(.caption2, design: .monospaced)).lineLimit(1).foregroundStyle(tint)
+            }
+        }
+    }
+
+    private var wheel: some View {
         GeometryReader { g in
             let side = min(g.size.width, g.size.height)
             ZStack {
@@ -413,22 +366,23 @@ struct JogWheel: View {
             .frame(width: side, height: side).position(x: g.size.width / 2, y: g.size.height / 2)
             .overlay {
                 TouchSurface(
-                    onBegin: { p, _ in lastAngle = angle(p, g.size); total = 0; sent = 0 },
+                    onBegin: { p, _ in lastAngle = angle(p, g.size); total = 0; sent = 0; moved = false },
                     onMove: { p, _ in
                         guard let last = lastAngle else { return }
                         let a = angle(p, g.size)
                         let d = KnobMath.wrappedDelta(from: last, to: a)
                         lastAngle = a
                         total += d
+                        if abs(total) > 0.12 { moved = true }
                         shown += d * 180 / .pi
                         let n = KnobMath.newSteps(totalAngle: total, stepAngle: Self.step, alreadySent: sent)
                         if n != 0 { sent += n; onStep(n) }
                     },
-                    onEnd: { lastAngle = nil })
+                    onEnd: { lastAngle = nil; if !moved { onTap?() } })
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(Text("Jog-Rad"))
+        .accessibilityLabel(title.isEmpty ? Text("Jog-Rad") : Text(verbatim: title))
         .accessibilityAdjustableAction { onStep($0 == .increment ? 1 : -1) }
     }
 
