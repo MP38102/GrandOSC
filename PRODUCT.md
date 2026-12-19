@@ -41,7 +41,7 @@ Eine Oberflaeche fuer grandMA3 (reines OSC, ohne Plugin) und Infinity Chimp, sie
 ## Classic-Variante (2026-12-13)
 Zweite App "GrandOSC Classic" (eigene Bundle-ID) mit der Chimp- und der grandMA3-Ansicht vom Stand vor der einheitlichen Oberflaeche, ohne ETC Eos und ohne Plugins. UI eingefroren unter `Apps/Classic/`, Kern (`GrandOSCCore`) gemeinsam. Die grandMA3-Ansicht ist fuer Querformat gedacht.
 
-## FaderBay-Abgleich (2026-12-19, nur Grandma3 und Chimp, ohne Plugin-Zwang, eigenes Layout)
+## FaderBay-Abgleich (2026-12-19, nur grandMA3 und Chimp, ohne Plugin-Zwang, eigenes Layout)
 Schon da: Playback-Bank, Fader, Eingabe, Pools, Encoder, Befehlsverlauf, Verbindungsdialog mit Diagnose, drei Farbschemata, MIDI Learn, Mac-Fenster, Demo, Fader-Uebernahme.
 Neu in dieser Runde: Paketzaehler im Kurzformat (RX 1.3K, TX 18) im Verbindungsdialog, eigene Beschriftungs- und Akzentfarbe, Sicherung exportieren und einlesen (Pult, Adresse, Ports, MIDI-Belegung).
 Offen, nach Prioritaet:
