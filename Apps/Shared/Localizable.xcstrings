@@ -2713,6 +2713,17 @@
         }
       }
     },
+    "Grand Master": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grand Master"
+          }
+        }
+      }
+    },
     "GrandOSC-Einstellungen": {
       "localizations": {
         "de": {

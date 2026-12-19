@@ -137,6 +137,14 @@ struct FaderKnobScreen: View {
                              onStep: { model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0) })
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+                // Grand Master: Wert wird wie am Master-Fader gesendet (FaderMaster Master 2.1). Ohne bekannten Stand bleibt das Rad stumm.
+                JogWheel(tint: theme.palette.legend, title: String(localized: "Grand Master"),
+                         subtitle: model.levels["m:1"].map { "\(Int(($0 * 100).rounded())) %" } ?? "?", onTap: nil,
+                         onStep: { steps in
+                             guard let v = model.levels["m:1"] else { return }
+                             model.setLevel("m:1", min(max(v + Double(steps) * 0.02, 0), 1))
+                         })
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(maxHeight: .infinity)
             BankedRow(count: 15, trailing: 0, minWidth: 46) { i in
