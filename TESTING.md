@@ -172,3 +172,6 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 | Gegenstand | Status | Notiz |
 |---|---|---|
 | Ansicht Executors (e1 bis e10, 128 virtuelle), Rueckfrage vor Delete und Enter, Hilfetexte de/en | Nur simuliert (Mac-Build und Simulator offen) | Rueckfrage setzt voraus, dass das Pult die Kommandozeile meldet. |
+| Ring-Stellung und Jog-Winkel (`KnobMath`) | automatisiert | `RingTests`, 163 Tests gesamt |
+| Encoder-Doppelring, Jog-Rad, Farbwechsel | nur simuliert | iPad-Simulator, Jog per Touch-Pfad gedreht, Rad dreht sich. Gesendete Schritte am Pult nicht geprueft. |
+| Executors- und Layout-Ansicht mit Runtime-Schalter | nur simuliert | iPad-Simulator, Demo mit `MockRuntime` (Kacheln, 100 Zellen, Gruppen, Presets sichtbar). Antippen von Zellen und Tasten nicht bedient. Echte GrandOSC-Plugins nie gelaufen, kein onPC, kein Pult. Chimp nicht betroffen. |

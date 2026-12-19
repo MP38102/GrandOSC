@@ -246,13 +246,19 @@ struct Knob: View {
     @State private var moved = false
     @State private var lastY: CGFloat?
     @State private var turn = 0.0
+    @State private var ticks = 0
 
     var body: some View {
         VStack(spacing: title.isEmpty ? 0 : 6) {
             ZStack {
                 Circle().fill(theme.palette.groove)
-                Circle().strokeBorder(tint, lineWidth: title.isEmpty ? 3 : 5)
-                Circle().fill(theme.palette.key).padding(14)
+                // Aeusserer Ring: Zuordnung (Farbe der Gruppe). Innerer Ring: Stellung, laeuft mit jedem Schritt mit.
+                Circle().strokeBorder(tint.opacity(0.35), lineWidth: title.isEmpty ? 3 : 5)
+                Circle().trim(from: 0, to: max(KnobMath.ringFraction(steps: ticks, perRevolution: 30), 0.02))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90)).padding(11)
+                Circle().strokeBorder(theme.palette.legend.opacity(0.12), lineWidth: 2).padding(11)
+                Circle().fill(theme.palette.key).padding(22)
                 GeometryReader { g in
                     Capsule().fill(theme.palette.legend)
                         .frame(width: 4, height: g.size.height * 0.18)
@@ -287,6 +293,7 @@ struct Knob: View {
 
     private func step(_ n: Int) {
         turn += Double(n) * 12
+        ticks += n
         onStep(n)
     }
 }
@@ -374,5 +381,60 @@ extension Color {
         let c = NSColor(self).usingColorSpace(.sRGB) ?? .black
         return (Double(c.redComponent), Double(c.greenComponent), Double(c.blueComponent))
         #endif
+    }
+}
+
+/// Jog-Rad: im Kreis ziehen dreht den gewaehlten Encoder, je 12 Grad eine Raste.
+struct JogWheel: View {
+    @Environment(ThemeStore.self) private var theme
+    let tint: Color
+    var onStep: (Int) -> Void
+    @State private var lastAngle: Double?
+    @State private var total = 0.0
+    @State private var sent = 0
+    @State private var shown = 0.0
+
+    private static let step = 12.0 * .pi / 180
+
+    var body: some View {
+        GeometryReader { g in
+            let side = min(g.size.width, g.size.height)
+            ZStack {
+                Circle().fill(theme.palette.groove)
+                Circle().strokeBorder(tint.opacity(0.5), lineWidth: 6)
+                ForEach(0..<24, id: \.self) { i in
+                    Capsule().fill(theme.palette.legend.opacity(i % 6 == 0 ? 0.6 : 0.25))
+                        .frame(width: 3, height: side * 0.06)
+                        .offset(y: -side * 0.38)
+                        .rotationEffect(.degrees(Double(i) * 15 + shown))
+                }
+                Circle().fill(theme.palette.key).padding(side * 0.2)
+                Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: side * 0.14))
+                    .foregroundStyle(theme.palette.legend.opacity(0.5))
+            }
+            .frame(width: side, height: side).position(x: g.size.width / 2, y: g.size.height / 2)
+            .overlay {
+                TouchSurface(
+                    onBegin: { p, _ in lastAngle = angle(p, g.size); total = 0; sent = 0 },
+                    onMove: { p, _ in
+                        guard let last = lastAngle else { return }
+                        let a = angle(p, g.size)
+                        let d = KnobMath.wrappedDelta(from: last, to: a)
+                        lastAngle = a
+                        total += d
+                        shown += d * 180 / .pi
+                        let n = KnobMath.newSteps(totalAngle: total, stepAngle: Self.step, alreadySent: sent)
+                        if n != 0 { sent += n; onStep(n) }
+                    },
+                    onEnd: { lastAngle = nil })
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Text("Jog-Rad"))
+        .accessibilityAdjustableAction { onStep($0 == .increment ? 1 : -1) }
+    }
+
+    private func angle(_ p: CGPoint, _ size: CGSize) -> Double {
+        KnobMath.angle(x: p.x, y: p.y, centerX: size.width / 2, centerY: size.height / 2)
     }
 }

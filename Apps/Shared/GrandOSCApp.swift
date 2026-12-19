@@ -90,7 +90,7 @@ struct WindowCommands: Commands {
     @Environment(\.openWindow) private var openWindow
     var body: some Commands {
         CommandMenu("Pult") {
-            ForEach(Array(Screen.visible(for: model.choice).enumerated()), id: \.element) { i, screen in
+            ForEach(Array(Screen.visible(for: model.choice, runtime: model.runtimeActive).enumerated()), id: \.element) { i, screen in
                 Button(screen.title) { model.screen = screen }
                     .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
             }
