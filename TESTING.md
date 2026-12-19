@@ -226,3 +226,6 @@ Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp
 - Entfernt wurden das Chimp-Layout-Raster und die Form-Bewegung (Kreis/Acht).
 - Neu: Tab Shaper fuer grandMA3 und Chimp. Vier Messer (Ende A, Ende B, Drehung je Messer) und Gesamtdrehung, Presets, Zuruecksetzen. grandMA3: Attributbefehl `Attribute "Blade1A" At 50` (Namen Blade1A bis Blade4B, Blade1Rot, ShaperRot nach GDTF, ob ein Fixture sie so fuehrt, haengt vom Typ ab: Annahme). Chimp: Shaper-Merkmalseite waehlen, dann Encoder 1 bis 4 (A, B, Drehung, Gesamtdrehung) relativ um etwa 2 % je Schritt; die Zuordnung der Encoder ist eine Annahme, das Messerpaar waehlt man am Pult. Keine Rueckmeldung, die Ansicht zeigt nur den hier gesetzten Stand.
 - Automatisiert: Adaptertest (Attributname, Wertebereich, Chimp nicht unterstuetzt als Tool). Simulator: Ansicht, Handles, Preset sendet erwartete Befehle (Demo). Am echten Pult und am virtuellen Chimp nicht getestet.
+
+## App-Store-Screenshots (2026-12-19)
+Zehn Motive je Sprache (de, en) fuer iPad 13 Zoll quer (2752x2064) in `AppStore/screenshots/<de|en>/ipad-13/`, aufgenommen im Simulator mit Demo-Pult (Chimp: Pult, Eingabe, Encoder, Shaper, Pools; grandMA3: Playback, Fader + Knobs, Encoder, Shaper, Pools). Eigene Rahmen, keine fremden Bilder. iPhone-Motive stehen noch aus.
