@@ -1059,13 +1059,13 @@
         }
       }
     },
-    "Chimp: wirkt auf die Shaper-Seite der gewählten Fixtures über die Encoder 1 bis 4 (Ende A, Ende B, Drehung, Gesamtdrehung) für das am Pult gewählte Messerpaar. Keine Rückmeldung.": {
+    "Chimp: schaltet die Shaper-Seiten durch und dreht die Encoder (Frame 1a bis 4b, Gesamtdrehung) der gewählten Fixtures. Drehung je Messer gibt es dort nicht. Keine Rückmeldung.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chimp: acts on the shaper page of the selected fixtures via encoders 1 to 4 (end A, end B, rotation, total rotation) for the blade pair selected at the console. No feedback."
+            "value": "Chimp: steps through the shaper pages and turns the encoders (frame 1a to 4b, total rotation) of the selected fixtures. There is no per-blade rotation there. No feedback."
           }
         }
       }

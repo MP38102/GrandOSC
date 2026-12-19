@@ -817,21 +817,35 @@ final class AppModel {
     }
 
     /// Chimp: Auswahlwerkzeug (all_none, next, previous, even_odd, first_second_half, random, shuffle_selection, invert).
-    @ObservationIgnored private var framingLast: [Int: Double] = [:]
+    @ObservationIgnored private var framingLast: [String: Double] = [:]
+    @ObservationIgnored private var framingPage: Int?
 
-    /// Framing (Shaper): grandMA3 setzt den Wert per Attributbefehl, der Chimp hat nur relative Encoder (ein Schritt etwa 2 %).
+    /// Framing (Shaper): grandMA3 setzt den Wert per Attributbefehl. Der Chimp hat nur relative Encoder: erst die Shaper-Seite
+    /// durch wiederholtes Druecken von `shaper` waehlen, dann Schritte auf den Encoder (ein Schritt etwa 2 %, Wirkung nicht geprueft).
     func framing(_ axis: FramingAxis, _ value: Double) {
         switch choice {
         case .grandma3: send(.tool(.framing(axis, value)), record: false)
         case .chimp:
-            let enc = ChimpAdapter.framingEncoder(axis)
-            let old = framingLast[enc] ?? 0
-            var steps = Int(((value - old) * 50).rounded())
-            framingLast[enc] = old + Double(steps) / 50
-            while steps != 0 {
-                let part = max(min(steps, 5), -5)
-                send(.encoder(index: enc, delta: part), record: false)
-                steps -= part
+            guard let target = ChimpAdapter.framingTarget(axis) else { return }
+            let key = "\(target.page)/\(target.encoder)"
+            let old = framingLast[key] ?? 0
+            let steps = Int(((value - old) * 50).rounded())
+            guard steps != 0 else { return }
+            framingLast[key] = old + Double(steps) / 50
+            let label = consoleNames["programmer/encoder/1/text1"] ?? ""
+            let current = ChimpAdapter.framingPage(label: label) ?? framingPage
+            let presses = current.map { (target.page - $0 + 3) % 3 } ?? 1
+            framingPage = target.page
+            Task { @MainActor in
+                if presses > 0 || current == nil {
+                    for _ in 0..<max(presses, 1) { feature("shaper"); try? await Task.sleep(for: .milliseconds(250)) }
+                }
+                var left = steps
+                while left != 0 {
+                    let part = max(min(left, 5), -5)
+                    send(.encoder(index: target.encoder, delta: part), record: false)
+                    left -= part
+                }
             }
         }
     }
