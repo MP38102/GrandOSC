@@ -44,12 +44,15 @@ struct PadKey: View {
         let filled = pressed || lit || strong
         Group {
             if let symbol, labeled {
-                // Symbol und Name immer zusammen, bei wenig Hoehe (iPhone quer) kleiner.
-                VStack(spacing: compact ? 0 : 2) {
-                    Image(systemName: symbol).font(.system(size: compact ? 13 : 17, weight: .semibold))
-                    Text(verbatim: title).font(.system(size: compact ? 9 : 11, weight: .semibold, design: .rounded))
-                        .lineLimit(1).minimumScaleFactor(0.5)
+                // Symbol und Name immer zusammen: bei wenig Hoehe (iPhone quer) nebeneinander, sonst untereinander.
+                let content = Group {
+                    Image(systemName: symbol).font(.system(size: compact ? 12 : 17, weight: .semibold))
+                    if title.count > 1 {
+                        Text(verbatim: title).font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                    }
                 }
+                if compact { HStack(spacing: 3) { content } } else { VStack(spacing: 2) { content } }
             } else if let symbol { Image(systemName: symbol) } else { Text(verbatim: title) }
         }
             .font(.pad()).lineLimit(1).minimumScaleFactor(0.55).padding(.horizontal, 4)
