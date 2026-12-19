@@ -200,3 +200,7 @@ Encoder in Encoder-Ansicht und Pult-Ansicht als Jog-Rad (Kreisbewegung), Pan/Til
 
 ## 2026-12-19: Farbfeld, Pan/Tilt immer frei, Pult-Ansicht fuellt die Flaeche
 Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp bleibt relativ ueber Encoder 1 bis 3, Startwert Weiss angenommen, **am Pult nicht getestet**. Pan/Tilt-Feld ohne Sperre. Pult-Raster wird je Richtung bis 1,6-fach gestreckt. Bau und Screenshots siehe Mac-Pruefung, bis dahin **nicht gebaut**.
+
+## Tab "Fader + Knobs", grandMA3 (2026-12-19)
+- Nur simuliert (iPad-Simulator, Querformat, grandMA3-Demo): Tab erscheint, Jog-Raeder und Faderreihe 201 bis 215 werden angezeigt, Wisch ueber ein Rad ausgefuehrt. Sichtbare Wirkung der Raeder in der Demo nicht gesondert geprueft, die Rad-Logik ist dieselbe wie im Encoder-Tab.
+- Nicht getestet: an echtem grandMA3 oder onPC.

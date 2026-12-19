@@ -123,6 +123,33 @@ struct FaderScreen: View {
     }
 }
 
+/// Fader und Drehgeber zusammen (grandMA3): oben sechs Jog-Raeder, darunter eine Faderreihe.
+struct FaderKnobScreen: View {
+    @Environment(AppModel.self) private var model
+    @Environment(ThemeStore.self) private var theme
+    private let titles = ["Dimmer", "Pan", "Tilt", "Zoom", "Iris", "Focus"]
+
+    var body: some View {
+        VStack(spacing: Metric.gap * 2) {
+            HStack(spacing: 12) {
+                ForEach(titles.indices, id: \.self) { i in
+                    JogWheel(tint: theme.palette.groups[i % theme.palette.groups.count], title: titles[i], subtitle: nil, onTap: nil,
+                             onStep: { model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0) })
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .frame(maxHeight: .infinity)
+            BankedRow(count: 15, trailing: 0, minWidth: 46) { i in
+                VStack(spacing: 6) {
+                    TapeLabel(id: "f:\(201 + i)", fallback: "\(201 + i)", tint: groupColor(i, theme))
+                    LevelFader(id: "f:\(201 + i)", tint: groupColor(i, theme))
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
+    }
+}
+
 /// Befehlstasten und Ziffernblock.
 struct KeypadScreen: View {
     @Environment(AppModel.self) private var model
