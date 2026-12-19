@@ -62,6 +62,17 @@ struct ShaperScreen: View {
             }
             .frame(width: s, height: s)
             .coordinateSpace(name: "shaper")
+            .gesture(DragGesture(minimumDistance: 4, coordinateSpace: .local).onChanged { v in
+                // Wischen in der Flaeche: naechstes Messer an beiden Enden gemeinsam verschieben.
+                let p = v.location
+                let d = [p.y, s - p.x, s - p.y, p.x]
+                let i = v.startLocation.y < 0 ? 0 : { let q = v.startLocation; let e = [q.y, s - q.x, s - q.y, q.x]; return e.firstIndex(of: e.min()!) ?? 0 }()
+                blade = i
+                let depth = min(max(Double(d[i] / (s * 0.5)), 0), 1)
+                a[i] = depth; b[i] = depth
+                push(.bladeA(i + 1), depth)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { model.framing(.bladeB(i + 1), depth) }
+            })
             .position(x: g.size.width / 2, y: g.size.height / 2)
         }
         .accessibilityLabel(Text("Shaper-Vorschau"))
