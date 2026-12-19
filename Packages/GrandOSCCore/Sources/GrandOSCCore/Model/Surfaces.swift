@@ -155,37 +155,37 @@ private struct SurfaceBuilder {
     mutating func chimpDesk() {
         newPage("Pult", cols: 132, rows: 66)
         add(.label, "Chimp 300.G2", .none, 1, 0, 24, 2)
-        add(.label, "Power", .none, 107, 0, 23, 2)
+        add(.label, "Power", .none, 104, 0, 27, 2)
         let k = { (n: String) in WidgetTarget.namedKey("programmer/keypad/\(n)") }
         // Links: Go-Reihe, lange Fader mit Skala, Flash-Reihe
         for i in 0..<10 {
-            let n = i + 1, x = 1 + i * 5
-            add(.button, "Go", .namedKey("fader/\(n)/go"), x, 3, 5, 7)
-            add(.fader, "~\(n)" + (i == 0 ? "*" : ""), .namedFader("fader/\(n)"), x, 11, 5, 47)
-            add(.button, "\(n)", .namedKey("fader/\(n)/flash"), x, 59, 5, 7)
+            let n = i + 1, x = 1 + i * 4
+            add(.button, "Go", .namedKey("fader/\(n)/go"), x, 3, 4, 7)
+            add(.fader, "~\(n)" + (i == 0 ? "*" : ""), .namedFader("fader/\(n)"), x, 11, 4, 47)
+            add(.button, "\(n)", .namedKey("fader/\(n)/flash"), x, 59, 4, 7)
         }
         // Mitte: vier grosse Encoder ohne Textfeld, Funktionsblock 3 x 5, Ziffernblock 4 x 5
-        for i in 0..<4 { add(.encoder, "~Enc \(i + 1)", .encoderTurn(index: i + 1), 54 + i * 12, 3, 12, 14) }
+        for i in 0..<4 { add(.encoder, "~Enc \(i + 1)", .encoderTurn(index: i + 1), 44 + i * 14, 3, 14, 18) }
         let fn: [[(String, String)]] = [[("Rec", "record"), ("Edit", "edit"), ("Delete", "delete")],
             [("Copy", "copy"), ("Move", "move"), ("Name", "name")], [("Fixt.", "fixture"), ("Group", "group"), ("Preset", "preset")],
             [("Cue", "cue"), ("Cue L.", "cuelist"), ("Effect", "effect")], [("Link", "link"), ("Load", "load"), ("Open", "open")]]
-        for (r, line) in fn.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 54, y: 18 + r * 8, step: 7, w: 7, h: 8) }
+        for (r, line) in fn.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 44, y: 22 + r * 7, step: 8, w: 8, h: 7) }
         let num: [[(String, String)]] = [[("7", "7"), ("8", "8"), ("9", "9"), ("Thru", "thru")], [("4", "4"), ("5", "5"), ("6", "6"), ("+", "plus")],
             [("1", "1"), ("2", "2"), ("3", "3"), ("-", "minus")], [("0", "0"), (".", "dot"), ("At", "at"), ("Enter", "enter")],
             [("Full", "full"), ("Back", "backspace"), ("/", "fw_slash"), ("Skip", "skip")]]
-        for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 76, y: 18 + r * 8, step: 7, w: 7, h: 8) }
+        for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 70, y: 22 + r * 7, step: 8, w: 8, h: 7) }
         // Rechts: Tastenblock 3 x 2 und vier Special Faders (s1 bis s4) mit Skala auf gleicher Hoehe wie die Playback-Fader
         keyRow([("Blind", .namedKey("programmer/blind/btn")), ("Hlt", .namedKey("programmer/highlight/btn")), ("Fan", .namedKey("programmer/fan/btn"))],
-               x: 107, y: 3, step: 7, w: 7, h: 7)
-        keyRow([("Off", k("off")), ("Clear", .namedKey("programmer/clear/btn")), ("Home", k("home"))], x: 107, y: 10, step: 7, w: 7, h: 7)
+               x: 104, y: 3, step: 7, w: 7, h: 7)
+        keyRow([("Off", k("off")), ("Clear", .namedKey("programmer/clear/btn")), ("Home", k("home"))], x: 104, y: 10, step: 7, w: 7, h: 7)
         for i in 0..<4 {
-            add(.fader, "~S\(i + 1)" + (i == 0 ? "*" : ""), .namedFader("master/\(i + 1)"), 107 + i * 6, 18, 5, 40)
-            add(.button, "S\(i + 1)", .namedKey("master/\(i + 1)/flash"), 107 + i * 6, 59, 5, 7)
+            add(.fader, "~S\(i + 1)" + (i == 0 ? "*" : ""), .namedFader("master/\(i + 1)"), 104 + i * 6, 18, 5, 40)
+            add(.button, "S\(i + 1)", .namedKey("master/\(i + 1)/flash"), 104 + i * 6, 59, 5, 7)
         }
         // Durchgehende untere Reihe unter dem Mittelblock, Pause gehoert zu Executor 1
         keyRow([("Shift", k("shift")), ("Set", k("set")), ("Goto", k("goto")), ("Time", k("time")), ("Select", k("select")),
                 ("Pg -", .namedKey("fader/page/previous")), ("Pg +", .namedKey("fader/page/next")), ("Pause", .namedKey("fader/1/pause"))],
-               x: 54, y: 59, step: 6, w: 6, h: 7)
+               x: 44, y: 59, step: 7, w: 7, h: 7)
     }
 
     /// ETC Eos: Tastennamen nach der OSC-Doku, nicht am Pult geprueft. Encoder hat Eos nicht per OSC, deshalb nicht gezeigt.
