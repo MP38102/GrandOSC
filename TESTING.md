@@ -219,11 +219,10 @@ Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp
 ## Eingabe-Tab Chimp, neue Tastengruppierung (2026-12-19)
 - Chimp: drei Blocks links (Fixt./Group/Preset/Effect/Cue; Rec bis Open; Goto bis Pg +), rechts Hlt/Fan/Clear und Ziffernblock mit Back, /, -, +, Thru, Full, At, breiter Enter. Gruppierung nach Beschreibung des Referenzfotos, die Beschriftung einzelner Tasten (z. B. Reihe unten links) ist eine Annahme und am echten Pult nicht gegengeprueft. Alle Pfade sind dokumentierte Chimp-Tasten. iPad quer im Simulator geprueft (Screenshot docs/screenshots/20261219-ui/ipad-eingabe-chimp.png). Wirkung am echten Chimp: nicht getestet.
 
-## Form-Bewegung (Shaper) im Encoder-Tab (2026-12-19)
-- Entfernt: das Chimp-Layout-Raster mit Handeinstellung (Wunsch Maxi, beim Chimp soll nichts eingestellt werden muessen). grandMA3 behaelt die Layout-Ansicht mit Plugin.
-- Neu: Encoder-Tab, Merkmal Position (Chimp), Umschalter Feld/Form. Formen Kreis, Rechteck, Linie, Acht; Finger verschiebt die Mitte, Regler fuer Groesse, Drehung, Tempo, Start/Stopp. Die App rechnet die Bahn und sendet etwa 15 Mal pro Sekunde `/chimp/programmer/pan_tilt` (wie das Pan/Tilt-Feld), die Auswahl bleibt die des Pults. Das Pult bekommt keine Form und keinen Faecher: alle gewaehlten Fixtures fahren dieselbe Position. Faecher ueber die Chimp-Taste Fan ist nicht belegt (wirkt am Pult nur auf Encoder-Aenderungen), Einzelfixture-Positionen gehen ohne Plugin nicht.
-- Simulator (Demo): Bahn, Punkt, Start/Stopp, Formwechsel geprueft; Stopp beim Verlassen des Tabs. Screenshot docs/screenshots/20261219-ui/ipad-shaper-form.png.
-- Nicht getestet: Wirkung am echten Chimp (das Argumentformat von pan_tilt mit zwei Zahlen ist laut Adapter eine Annahme), Netzlast bei 15 Nachrichten pro Sekunde, grandMA3 (die Form-Ansicht gibt es dort noch nicht).
-
 ## Einstellungen mit Seitenleiste (2026-12-19)
 - Die Einstellungen (Verbindungsdialog) haben jetzt links eine Seitenleiste (Verbindung, Bedienung, Darstellung, MIDI, Daten und Plugins, Hilfe) mit je einer Seite. Inhalt und Schalter unveraendert, nur neu gruppiert. iPad quer im Simulator geprueft (docs/screenshots/20261219-ui/ipad-einstellungen.png), macOS-Build ok. iPhone und Mac-Fenster nicht gesondert angesehen. Die Kopfzeile "Pakete RX/TX" gab es schon in der Statusgruppe.
+
+## Framing-Shaper (2026-12-19)
+- Entfernt wurden das Chimp-Layout-Raster und die Form-Bewegung (Kreis/Acht).
+- Neu: Tab Shaper fuer grandMA3 und Chimp. Vier Messer (Ende A, Ende B, Drehung je Messer) und Gesamtdrehung, Presets, Zuruecksetzen. grandMA3: Attributbefehl `Attribute "Blade1A" At 50` (Namen Blade1A bis Blade4B, Blade1Rot, ShaperRot nach GDTF, ob ein Fixture sie so fuehrt, haengt vom Typ ab: Annahme). Chimp: Shaper-Merkmalseite waehlen, dann Encoder 1 bis 4 (A, B, Drehung, Gesamtdrehung) relativ um etwa 2 % je Schritt; die Zuordnung der Encoder ist eine Annahme, das Messerpaar waehlt man am Pult. Keine Rueckmeldung, die Ansicht zeigt nur den hier gesetzten Stand.
+- Automatisiert: Adaptertest (Attributname, Wertebereich, Chimp nicht unterstuetzt als Tool). Simulator: Ansicht, Handles, Preset sendet erwartete Befehle (Demo). Am echten Pult und am virtuellen Chimp nicht getestet.

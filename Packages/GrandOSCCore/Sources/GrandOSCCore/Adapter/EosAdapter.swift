@@ -88,7 +88,7 @@ public struct EosAdapter: ConsoleAdapter {
                 return try messages(for: .command("Hue \(Int(h.rounded())) Saturation \(Int(sat.rounded()))"))
             case .panTilt(let pan, let tilt):
                 return try messages(for: .command("Pan At \(pct(pan)) Tilt At \(pct(tilt))"))
-            case .tapTempo, .feature:
+            case .tapTempo, .feature, .framing:
                 throw AdapterError.unsupported
             }
         case .key, .namedFader, .encoder, .playback, .selectFixtures, .recallGroup, .recallPreset, .runtime:

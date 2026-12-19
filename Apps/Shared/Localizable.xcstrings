@@ -1059,6 +1059,17 @@
         }
       }
     },
+    "Chimp: wirkt auf die Shaper-Seite der gewählten Fixtures über die Encoder 1 bis 4 (Ende A, Ende B, Drehung, Gesamtdrehung) für das am Pult gewählte Messerpaar. Keine Rückmeldung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chimp: acts on the shaper page of the selected fixtures via encoders 1 to 4 (end A, end B, rotation, total rotation) for the blade pair selected at the console. No feedback."
+          }
+        }
+      }
+    },
     "Clip": {
       "localizations": {
         "de": {
@@ -1859,6 +1870,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Encoder turn"
+          }
+        }
+      }
+    },
+    "Ende A": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End A"
+          }
+        }
+      }
+    },
+    "Ende B": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End B"
           }
         }
       }
@@ -2721,6 +2754,17 @@
         }
       }
     },
+    "Gesamtdrehung": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total rotation"
+          }
+        }
+      }
+    },
     "Gesamtpult": {
       "localizations": {
         "de": {
@@ -3365,6 +3409,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Append channel"
+          }
+        }
+      }
+    },
+    "Kegel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cone"
+          }
+        }
+      }
+    },
+    "Keil": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wedge"
           }
         }
       }
@@ -4153,6 +4219,28 @@
         }
       }
     },
+    "Messer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blade"
+          }
+        }
+      }
+    },
+    "Messer drehen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate blade"
+          }
+        }
+      }
+    },
     "Mikrofon-Beat": {
       "localizations": {
         "de": {
@@ -4691,6 +4779,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open ..."
+          }
+        }
+      }
+    },
+    "Offen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
           }
         }
       }
@@ -5438,6 +5537,17 @@
         }
       }
     },
+    "Quadrat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Square"
+          }
+        }
+      }
+    },
     "Quellport": {
       "localizations": {
         "de": {
@@ -5753,6 +5863,17 @@
         }
       }
     },
+    "Schlitz": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slit"
+          }
+        }
+      }
+    },
     "Seite": {
       "localizations": {
         "de": {
@@ -6053,6 +6174,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Set"
+          }
+        }
+      }
+    },
+    "Shaper": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shaper"
+          }
+        }
+      }
+    },
+    "Shaper-Vorschau": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shaper preview"
           }
         }
       }
@@ -7726,6 +7869,17 @@
         }
       }
     },
+    "Zurücksetzen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
     "Zyklen/Beat %.2f": {
       "localizations": {
         "de": {
@@ -7802,6 +7956,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "grandMA3: UDP %@ must match the OSC line on the console. Enable Input and Receive Command."
+          }
+        }
+      }
+    },
+    "grandMA3: sendet Attributbefehle (Blade1A bis Blade4B, Blade1Rot, ShaperRot) an die gewählten Fixtures. Namen hängen vom Fixture-Typ ab. Keine Rückmeldung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grandMA3: sends attribute commands (Blade1A to Blade4B, Blade1Rot, ShaperRot) to the selected fixtures. Names depend on the fixture type. No feedback."
           }
         }
       }

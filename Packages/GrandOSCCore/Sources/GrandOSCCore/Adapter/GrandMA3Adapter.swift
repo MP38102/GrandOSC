@@ -96,6 +96,17 @@ public struct GrandMA3Adapter: ConsoleAdapter {
             case .panTilt(let pan, let tilt):
                 return try messages(for: .command("Attribute \"Pan\" At \(pct(pan))"))
                     + messages(for: .command("Attribute \"Tilt\" At \(pct(tilt))"))
+            case .framing(let axis, let value):
+                // GDTF-Attributnamen Blade(n)A, Blade(n)B, Blade(n)Rot, ShaperRot. Ob das Fixture sie so fuehrt, haengt vom Typ ab: Annahme, nicht am Pult geprueft.
+                let name: String
+                switch axis {
+                case .bladeA(let n) where (1...4).contains(n): name = "Blade\(n)A"
+                case .bladeB(let n) where (1...4).contains(n): name = "Blade\(n)B"
+                case .bladeRotation(let n) where (1...4).contains(n): name = "Blade\(n)Rot"
+                case .shaperRotation: name = "ShaperRot"
+                default: throw AdapterError.invalidArgument("Messer 1 bis 4")
+                }
+                return try messages(for: .command("Attribute \"\(name)\" At \(pct(value))"))
             case .tapTempo, .feature:
                 throw AdapterError.unsupported
             }
