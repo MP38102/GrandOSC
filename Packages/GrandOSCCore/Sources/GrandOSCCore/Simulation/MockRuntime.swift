@@ -77,7 +77,7 @@ public final class MockRuntime: @unchecked Sendable {
             if words.contains("Group"), let g = words.last.flatMap({ Int($0) }) {
                 selected = Set((0..<10).map { g * 10 + $0 + 1 })
             } else {
-                selected.formUnion(ids.map { $0 - 200 })
+                selected = Set(ids.map { $0 - 200 })
             }
             return cellStates(Array(1...100))
         }

@@ -390,7 +390,8 @@ struct EncoderScreen: View {
         return Knob(title: chimp ? (t1 ?? titles[i]) : titles[i], subtitle: chimp ? t2 : nil,
                     tint: theme.palette.groups[i % theme.palette.groups.count],
                     onStep: { model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0 * (coarse ? 5 : 1)) },
-                    onTap: chimp ? { model.pressEncoder(i + 1) } : nil)
+                    onTap: chimp ? { model.pressEncoder(i + 1) } : nil,
+                    ticks: model.encoderTicks[i + 1] ?? 0)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

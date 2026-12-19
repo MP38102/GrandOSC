@@ -35,8 +35,15 @@ struct ExecutorScreen: View {
                 Text(verbatim: "\(state.pageName.isEmpty ? String(localized: "Seite \(state.page)") : state.pageName)")
                     .font(.pad(.footnote)).opacity(0.7)
                 ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: Metric.gap)], spacing: Metric.gap) {
-                        ForEach(items, id: \.id) { tile($0) }
+                    // Eine Gruppe je Hunderterreihe (101..115, 201..215 ...), nicht belegte Felder bleiben weg.
+                    ForEach(Dictionary(grouping: items.filter(\.assigned), by: { $0.id.number / 100 }).keys.sorted(), id: \.self) { row in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: "\(row)01 - \(row)15").font(.pad(.caption2)).opacity(0.5)
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: Metric.gap)], spacing: Metric.gap) {
+                                ForEach(items.filter { $0.assigned && $0.id.number / 100 == row }, id: \.id) { tile($0) }
+                            }
+                        }
+                        .padding(.bottom, 8)
                     }
                 }
             }
@@ -70,10 +77,13 @@ struct ExecutorScreen: View {
     }
 }
 
-/// Layout des Pults: Zellen mit Live-Farbe und Dimmer, Gruppen und Phaser-Presets als Tasten.
+/// Layout des Pults: Zellen mit Live-Farbe und Dimmer, Auswahl per Antippen oder Gummiband,
+/// Gruppen und Phaser-Presets als Tasten.
 struct LayoutScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
+    @State private var additive = false
+    @State private var rubber: LayoutSelection.Rect?
 
     var body: some View {
         let state = model.runtimeState
@@ -84,6 +94,13 @@ struct LayoutScreen: View {
                 slotRow(.layout, title: "Layout", state: state) { model.loadLayout($0) }
                 if let grid = state.layout {
                     if !grid.complete { ProgressView(value: Double(grid.cells.count), total: Double(max(grid.info.cellCount, 1))) }
+                    HStack(spacing: Metric.gap) {
+                        PadKey(title: String(localized: "Hinzufügen"), lit: additive, onDown: { additive.toggle() })
+                        PadKey(title: "Clear", onDown: { model.run("Clear") })
+                        Text(verbatim: "\(grid.cells.values.filter(\.selected).count) / \(grid.cells.count)")
+                            .font(.system(.footnote, design: .monospaced)).opacity(0.7)
+                    }
+                    .frame(height: 44)
                     cells(grid)
                 } else {
                     Spacer()
@@ -117,18 +134,48 @@ struct LayoutScreen: View {
         let maxX = all.map { $0.x + $0.width }.max() ?? 1, maxY = all.map { $0.y + $0.height }.max() ?? 1
         return GeometryReader { g in
             let scale = min(g.size.width / CGFloat(max(maxX, 1)), g.size.height / CGFloat(max(maxY, 1)))
+            let inRubber = Set(rubber.map { LayoutSelection.hits(in: $0, cells: all).map(\.index) } ?? [])
             ZStack(alignment: .topLeading) {
                 ForEach(all, id: \.index) { c in
                     let tint = c.color?.color ?? theme.palette.key
+                    let marked = c.selected || inRubber.contains(c.index)
                     RoundedRectangle(cornerRadius: 4)
                         .fill(tint.opacity(0.25 + 0.75 * (c.dimmer ?? 0.4)))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(c.selected ? theme.palette.accent : .clear, lineWidth: 2))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(marked ? theme.palette.accent : .clear, lineWidth: 3))
                         .overlay(Text(verbatim: c.label).font(.system(size: max(8, scale * 22), weight: .medium)).minimumScaleFactor(0.5).lineLimit(1))
                         .frame(width: CGFloat(c.width) * scale - 2, height: CGFloat(c.height) * scale - 2)
                         .offset(x: CGFloat(c.x) * scale, y: CGFloat(c.y) * scale)
-                        .onTapGesture { model.selectFixtures([c.label]) }
+                }
+                if let r = rubber {
+                    Rectangle().fill(theme.palette.accent.opacity(0.15))
+                        .overlay(Rectangle().strokeBorder(theme.palette.accent, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                        .frame(width: r.width * scale, height: r.height * scale)
+                        .offset(x: r.x * scale, y: r.y * scale)
+                        .allowsHitTesting(false)
                 }
             }
+            .frame(width: g.size.width, height: g.size.height, alignment: .topLeading)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { v in
+                    guard scale > 0 else { return }
+                    let moved = hypot(v.translation.width, v.translation.height)
+                    guard moved >= 6 else { return }
+                    rubber = LayoutSelection.Rect(from: (Double(v.startLocation.x / scale), Double(v.startLocation.y / scale)),
+                                                  to: (Double(v.location.x / scale), Double(v.location.y / scale)))
+                }
+                .onEnded { v in
+                    guard scale > 0 else { return }
+                    let hits: [LayoutCell]
+                    if let r = rubber { hits = LayoutSelection.hits(in: r, cells: all) }
+                    else if let c = LayoutSelection.cell(at: (Double(v.location.x / scale), Double(v.location.y / scale)), cells: all) { hits = [c] }
+                    else { hits = [] }
+                    rubber = nil
+                    guard !hits.isEmpty else { return }
+                    let current = all.filter(\.selected).sorted { $0.index < $1.index }.map(\.label)
+                    let next = LayoutSelection.merged(current: current, hits: hits.map(\.label), additive: additive)
+                    if next.isEmpty { model.run("Clear") } else { model.selectFixtures(next) }
+                })
         }
     }
 }

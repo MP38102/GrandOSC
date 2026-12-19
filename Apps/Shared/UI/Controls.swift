@@ -236,8 +236,8 @@ struct Knob: View {
     var onTap: (() -> Void)?
     @State private var moved = false
     @State private var lastY: CGFloat?
-    @State private var turn = 0.0
-    @State private var ticks = 0
+    /// Aufsummierte Raststeps aus dem Modell, damit auch das Jog-Rad den Ring bewegt.
+    var ticks = 0
 
     var body: some View {
         VStack(spacing: 6) {
@@ -254,7 +254,7 @@ struct Knob: View {
                     Capsule().fill(theme.palette.legend)
                         .frame(width: 4, height: g.size.height * 0.18)
                         .position(x: g.size.width / 2, y: g.size.height * 0.25)
-                        .rotationEffect(.degrees(turn))
+                        .rotationEffect(.degrees(Double(ticks) * 12))
                 }
             }
             .aspectRatio(1, contentMode: .fit)
@@ -283,8 +283,6 @@ struct Knob: View {
     }
 
     private func step(_ n: Int) {
-        turn += Double(n) * 12
-        ticks += n
         onStep(n)
     }
 }

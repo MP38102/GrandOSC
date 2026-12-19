@@ -50,3 +50,5 @@ Offen:
 2. Plugin-Export und Einrichtungsablauf aus der App.
 3. Jog-Bewegung zeigt sich nicht im Ring des gedrehten Encoders (Ring zaehlt nur eigene Drehungen).
 4. Echte Plugins an onPC/Pult nicht getestet.
+
+Runde 3 (2026-12-19): Layout mit Gummiband und Mehrfachauswahl ("Hinzufuegen" ergaenzt statt ersetzt), Jog-Rad dreht den Ring des gewaehlten Encoders mit, Executors nach Reihen gruppiert, Plugin-Export aus dem Verbindungsdialog (optional, nur grandMA3).
