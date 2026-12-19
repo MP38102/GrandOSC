@@ -19,7 +19,7 @@ struct ConnectSheet: View {
     @State private var backup = BackupFile(data: Data())
 
     private enum Page: String, CaseIterable, Identifiable {
-        case connection, control, look, midi, data, help
+        case connection, control, look, midi, data, info, help
         var id: String { rawValue }
         var title: LocalizedStringKey {
             switch self {
@@ -28,6 +28,7 @@ struct ConnectSheet: View {
             case .look: "Darstellung"
             case .midi: "MIDI"
             case .data: "Daten und Plugins"
+            case .info: "Info"
             case .help: "Hilfe"
             }
         }
@@ -38,12 +39,14 @@ struct ConnectSheet: View {
             case .look: "paintpalette"
             case .midi: "pianokeys"
             case .data: "externaldrive"
+            case .info: "info.circle"
             case .help: "questionmark.circle"
             }
         }
     }
 
     @State private var page: Page? = .connection
+    @State private var confirmReset = false
 
     @ViewBuilder private var connectionPage: some View {
         @Bindable var model = model
@@ -184,6 +187,23 @@ struct ConnectSheet: View {
                     Text("Enthält Pult, Adresse, Ports und MIDI-Belegung. Namen und Farben nicht.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
+                Section("Zurücksetzen") {
+                    Button("Alle Einstellungen zurücksetzen", role: .destructive) { confirmReset = true }.disabled(model.isActive)
+                    Text("Setzt Pult, Adresse, Ports, MIDI-Belegung und Darstellung auf den Auslieferungszustand. Danach die App neu starten.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                }
+        }
+        .formStyle(.grouped)
+    }
+
+    @ViewBuilder private var infoPage: some View {
+        let info = Bundle.main.infoDictionary
+        Form {
+            Section("GrandOSC") {
+                LabeledContent("Version", value: "\(info?["CFBundleShortVersionString"] as? String ?? "-") (\(info?["CFBundleVersion"] as? String ?? "-"))")
+                Text("Fernbedienung für grandMA3 und Infinity Chimp über OSC. Es gibt kein Konto, keine Werbung und keine Auswertung. Die App spricht nur mit dem Pult im eigenen Netz.")
+                    .font(.system(size: 13)).foregroundStyle(Theme.textMuted)
+            }
         }
         .formStyle(.grouped)
     }
@@ -203,6 +223,7 @@ struct ConnectSheet: View {
         case .look: lookPage
         case .midi: midiPage
         case .data: dataPage
+        case .info: infoPage
         case .help: helpPage
         }
     }
@@ -219,6 +240,12 @@ struct ConnectSheet: View {
                     .navigationTitle(Text((page ?? .connection).title))
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
             }
+            .confirmationDialog("Alle Einstellungen zurücksetzen?", isPresented: $confirmReset, titleVisibility: .visible) {
+                Button("Zurücksetzen", role: .destructive) {
+                    if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
+                    dismiss()
+                }
+            } message: { Text("Das lässt sich nicht rückgängig machen.") }
             .fileExporter(isPresented: $exporting, document: backup, contentType: .json, defaultFilename: "GrandOSC-Sicherung") { _ in }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                 guard case .success(let url) = result else { return }
