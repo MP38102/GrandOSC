@@ -149,7 +149,7 @@ Quelle: lokal gelesenes Handbuch "55014_FULL_MANUAL_GB_V2-05.pdf", Kapitel 14.8 
 **Pfade [gesichert]**, alle mit Praefix `/chimp`. Daten bei Tasten: 0 = losgelassen, 1 = gedrueckt.
 - `/chimp/fader/<1-30>/go`, `/pause`, `/flash` (Taste), `/value` (Fader, "0 < 1000"), `/name` (String)
 - `/chimp/fader/page/next`, `/previous`, `/template` (Taste), `/name` (String)
-- `/chimp/master/<1-4>/flash` (Taste), `/value` ("0 < 1000")
+- `/chimp/master/<1-4>/flash` (Taste), `/value` ("0 < 1000"): laut Handbuch (Frontpanel, Seite 25) die vier "Special Faders" ganz rechts mit Tasten s1 bis s4 (Gruppen oder Special Masters wie Speedmaster). Der Grand Master hat keinen festen Fader, er wird einem Fader zugewiesen (Handbuch Kap. 21)
 - `/chimp/executor/<1-10>/flash` (Taste), `/name` (String)
 - `/chimp/executor/page/next`, `/previous`, `/template` (Taste), `/name` (String)
 - `/chimp/virtual_executor/<1-128>/flash` (Taste), `/name` (String)
