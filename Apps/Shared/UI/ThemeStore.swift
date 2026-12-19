@@ -21,7 +21,11 @@ struct DeskPalette: Identifiable, Equatable, Sendable {
     }
 
     static let all: [DeskPalette] = [
-        DeskPalette(id: "grandosc", name: "GrandOSC", background: rgb(0x0E1013), panel: rgb(0x171A1F), key: rgb(0x262A31),
+        // Instrument: kuehles Schwarzgruen, flache matte Flaechen, Haarlinien, Signal-Limette als einzige Leitfarbe.
+        DeskPalette(id: "instrument", name: "Instrument", background: rgb(0x080B0A), panel: rgb(0x0F1412), key: rgb(0x172019),
+                    groove: rgb(0x050706), legend: rgb(0xE4EDE8), accent: rgb(0xC4F04D),
+                    groups: [rgb(0xC4F04D), rgb(0x4FD3E6), rgb(0xFF7B5C)]),
+        DeskPalette(id: "grandosc", name: "Orange", background: rgb(0x0E1013), panel: rgb(0x171A1F), key: rgb(0x262A31),
                     groove: rgb(0x08090B), legend: rgb(0xE8EAED), accent: rgb(0xFF9F1C),
                     groups: [rgb(0xFF9F1C), rgb(0x3DA5FF), rgb(0x34C759)]),
         DeskPalette(id: "neon", name: "Neon", background: rgb(0x0A0A10), panel: rgb(0x14141D), key: rgb(0x23232F),
@@ -44,7 +48,7 @@ extension DeskPalette {
 @MainActor
 @Observable
 final class ThemeStore {
-    private static let key = "deskTheme"
+    private static let key = "deskTheme2"
     private static let legendKey = "deskThemeLegend"
     private static let accentKey = "deskThemeAccent"
     private var base: DeskPalette = DeskPalette.all.first { $0.id == UserDefaults.standard.string(forKey: key) } ?? DeskPalette.all[0]
