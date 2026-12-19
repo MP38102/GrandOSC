@@ -51,7 +51,7 @@ struct PadKey: View {
                     Image(systemName: symbol).font(.system(size: compact ? 12 : 17, weight: .semibold))
                     if title.count > 1 {
                         Text(verbatim: title).font(.system(size: 11, weight: .semibold, design: .rounded))
-                            .lineLimit(1).minimumScaleFactor(0.6)
+                            .lineLimit(1).minimumScaleFactor(0.4).allowsTightening(true)
                     }
                 }
                 if compact { HStack(spacing: 3) { content } } else { VStack(spacing: 2) { content } }
@@ -91,7 +91,7 @@ struct TapeLabel: View {
 
     var body: some View {
         Text(verbatim: model.displayName(id) ?? fallback)
-            .font(.pad(.caption)).lineLimit(1).minimumScaleFactor(0.6)
+            .font(.pad(.caption)).lineLimit(1).minimumScaleFactor(0.4).allowsTightening(true)
             .foregroundStyle(Color.black.opacity(0.85))
             .padding(.horizontal, 3)
             .frame(maxWidth: .infinity, minHeight: 24)
@@ -129,7 +129,7 @@ struct LevelFader: View {
         let known = level != nil
         VStack(spacing: 4) {
             Text(verbatim: known ? "\(Int((value * 100).rounded()))" : "?")
-                .font(.pad().monospacedDigit())
+                .font(.pad().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(known ? 0.6 : 0.8))
             GeometryReader { g in
                 let cap: CGFloat = min(44, g.size.height * 0.3)
@@ -152,7 +152,7 @@ struct LevelFader: View {
                                 .strokeBorder(tint.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4])))
                             .overlay(Capsule().fill(tint.opacity(0.7)).frame(height: 3).padding(.horizontal, 8))
                             .frame(height: cap)
-                        Text("Halten").font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.6)
+                        Text("Halten").font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.4).allowsTightening(true)
                             .foregroundStyle(theme.palette.legend.opacity(0.85))
                             .frame(maxHeight: .infinity)
                     }

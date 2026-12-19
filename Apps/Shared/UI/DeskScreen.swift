@@ -21,9 +21,12 @@ struct DeskScreen: View {
         let page = layout.pages[0]
         let cols = CGFloat(page.columns ?? layout.columns), rows = CGFloat(page.rows ?? layout.rows)
         GeometryReader { g in
-            let unit = min(g.size.width / cols, g.size.height / rows)
+            let fit = min(g.size.width / cols, g.size.height / rows)
+            // Zu schmal (iPhone hoch): feste, lesbare Groesse und seitlich wischen statt winzig verkleinern.
+            let scrolls = fit < Self.minUnit * 0.7
+            let unit = scrolls ? min(g.size.height / rows, Self.minUnit) : fit
             let w = unit * cols, h = unit * rows
-            ZStack(alignment: .topLeading) {
+            let canvas = ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 14).fill(theme.palette.panel).frame(width: w, height: h)
                 ForEach(page.widgets) { widget in
                     cell(widget, unit: unit)
@@ -32,9 +35,17 @@ struct DeskScreen: View {
                 }
             }
             .frame(width: w, height: h)
-            .position(x: g.size.width / 2, y: g.size.height / 2)
+            if scrolls {
+                ScrollView(.horizontal, showsIndicators: true) { canvas.padding(.vertical, max((g.size.height - h) / 2, 0)) }
+                    .scrollIndicators(.visible)
+            } else {
+                canvas.position(x: g.size.width / 2, y: g.size.height / 2)
+            }
         }
     }
+
+    /// Kleinste lesbare Rastergroesse in Punkten.
+    private static let minUnit: CGFloat = 6
 
     // MARK: Elemente
 
