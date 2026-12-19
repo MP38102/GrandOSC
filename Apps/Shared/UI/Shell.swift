@@ -12,6 +12,7 @@ extension Screen {
         case .encoder: "Encoder"
         case .executors: "Executors"
         case .layout: "Layout"
+        case .macros: "Makros"
         }
     }
     var symbol: String {
@@ -24,6 +25,7 @@ extension Screen {
         case .encoder: "dial.medium"
         case .executors: "rectangle.split.3x3"
         case .layout: "square.grid.3x3.topleft.filled"
+        case .macros: "bolt.square"
         }
     }
 }
@@ -61,6 +63,11 @@ struct Shell: View {
         // Groessere Systemschrift ja, aber nicht so gross, dass das Pultraster zerbricht.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
+        .overlay { if model.locked { LockOverlay() } }
+        .alert("Makro ausführen?", isPresented: Binding(get: { model.pendingMacro != nil }, set: { if !$0 { model.pendingMacro = nil } })) {
+            Button("Ausführen", role: .destructive) { model.confirmMacro() }
+            Button("Abbrechen", role: .cancel) { model.pendingMacro = nil }
+        } message: { Text(verbatim: model.macros.first { $0.id == model.pendingMacro }?.text ?? "") }
         .alert("Löschen bestätigen", isPresented: Binding(get: { model.pendingDelete != nil }, set: { if !$0 { model.resolveDelete(false) } })) {
             Button("Löschen", role: .destructive) { model.resolveDelete(true) }
             Button("Abbrechen", role: .cancel) {}
@@ -131,7 +138,8 @@ struct Shell: View {
             case .executors where model.choice == .chimp: ChimpExecutorScreen()
             case .executors where model.runtimeActive: ExecutorScreen()
             case .layout where model.runtimeActive: LayoutScreen()
-            case .executors, .layout: PlaybackScreen()
+            case .macros where model.choice == .chimp: MacroScreen()
+            case .executors, .layout, .macros: PlaybackScreen()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -236,6 +244,11 @@ struct Shell: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Befehlsverlauf zeigen"))
             .popover(isPresented: $showHistory) { history }
+            Button { model.locked = true } label: {
+                Image(systemName: "lock").frame(width: 44, height: Metric.touch).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Bedienung sperren"))
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: model.lastError ?? model.history.last ?? " ")
                     .font(.system(.caption2, design: .monospaced)).lineLimit(1)

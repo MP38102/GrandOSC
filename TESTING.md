@@ -183,3 +183,8 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 | Layout: Zelle antippen, Gummiband, Executors-Kachel antippen (Go+), Jog dreht Encoder samt Ring | nur simuliert | iPad-Pro-11-Simulator, Demo mit `MockRuntime`, per Touch bedient, gesendete Befehle im Verlauf gesehen. Dabei einen Fehler gefunden (Tippflaeche nur auf der ersten Zelle) und behoben. |
 | Plugin-Export (ShareLink mit den sechs Dateien) | nur gebaut | Dateien liegen im App-Paket (geprueft), Teilen-Dialog nicht bedient |
 | Echtes Pult, echte Plugins | nicht getestet | kein onPC, kein Pult. SelectFixtures ersetzt die Auswahl: Annahme, am Pult nicht geprueft. |
+
+## Chimp: Makros und Bediensperre (2026-12-19)
+- Automatisiert: `ChimpMacroTests` (Tastenfolgen parsen, Namen kuerzen, Delete/Move-Schutz), 169 Tests im Paket.
+- Nur simuliert (iPad-Simulator, Demo): Makro anlegen und ausfuehren, Validierungsmeldung, Bediensperre mit 2 s Halten zum Entsperren.
+- Nicht getestet: Makro mit Delete/Move (Rueckfrage) in der Oberflaeche, Ausfuehrung am echten Chimp. Hardware: nie am Pult geprueft.
