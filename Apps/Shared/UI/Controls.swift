@@ -133,7 +133,7 @@ struct LevelFader: View {
         let value = level ?? 0
         let known = level != nil
         VStack(spacing: 4) {
-            Text(verbatim: known ? "\(Int((value * 100).rounded()))" : "?")
+            Text(verbatim: known ? "\(Int((value * 100).rounded()))" : "·")
                 .font(.pad().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.4)
                 .frame(maxWidth: .infinity).frame(height: 18).padding(.horizontal, 1).clipped()
                 .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(known ? 0.6 : 0.8))
