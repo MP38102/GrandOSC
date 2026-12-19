@@ -69,6 +69,11 @@ struct PadKey: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(filled ? color.opacity(pressed ? 0.75 : 1) : theme.palette.key, in: RoundedRectangle(cornerRadius: Metric.radius))
             .overlay(RoundedRectangle(cornerRadius: Metric.radius).strokeBorder(color.opacity(filled ? 0 : 0.28)))
+            .overlay(alignment: .top) {
+                // LED ueber der Taste wie am Pult: leuchtet bei aktiver Taste.
+                Capsule().fill(lit ? color : Color.black.opacity(0.6)).frame(width: 14, height: 3).padding(.top, 3)
+                    .shadow(color: lit ? color.opacity(0.9) : .clear, radius: 3)
+            }
             .scaleEffect(pressed ? 0.96 : 1)
             .animation(.snappy(duration: 0.12), value: pressed)
             .overlay {
@@ -138,17 +143,31 @@ struct LevelFader: View {
                 .frame(maxWidth: .infinity).frame(height: 18).padding(.horizontal, 1).clipped()
                 .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(known ? 0.6 : 0.8))
             GeometryReader { g in
-                let cap: CGFloat = min(44, g.size.height * 0.3)
+                let cap: CGFloat = min(40, g.size.height * 0.22)
                 let travel = max(g.size.height - cap, 1)
                 let width = min(g.size.width, 60)
                 ZStack(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: Metric.radius).fill(theme.palette.groove)
+                    // Wie am Pult: schmaler Schlitz mit Skala, breite Kappe mit heller Mittellinie.
+                    Canvas { ctx, size in
+                        for i in 0...10 {
+                            let y = size.height - (cap / 2 + travel * CGFloat(i) / 10)
+                            let len: CGFloat = i % 5 == 0 ? 10 : 6
+                            var path = Path()
+                            path.move(to: CGPoint(x: 0, y: y)); path.addLine(to: CGPoint(x: len, y: y))
+                            path.move(to: CGPoint(x: size.width - len, y: y)); path.addLine(to: CGPoint(x: size.width, y: y))
+                            ctx.stroke(path, with: .color(theme.palette.legend.opacity(i % 5 == 0 ? 0.45 : 0.25)), lineWidth: 1)
+                        }
+                    }
+                    RoundedRectangle(cornerRadius: 3).fill(theme.palette.groove)
+                        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(theme.palette.legend.opacity(0.12)))
+                        .frame(width: 7, height: travel).padding(.bottom, cap / 2)
                     if known {
-                        RoundedRectangle(cornerRadius: Metric.radius).fill(tint.opacity(0.35))
-                            .frame(height: cap / 2 + travel * value)
-                        RoundedRectangle(cornerRadius: 8).fill(theme.palette.key)
-                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(tint.opacity(value > 0 ? 1 : 0.4), lineWidth: 1.5))
-                            .overlay(Capsule().fill(value > 0 ? tint : theme.palette.legend.opacity(0.5)).frame(height: 3).padding(.horizontal, 8))
+                        Capsule().fill(tint.opacity(value > 0 ? 0.9 : 0)).frame(width: 3, height: max(travel * value, 0))
+                            .padding(.bottom, cap / 2)
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(LinearGradient(colors: [theme.palette.key.opacity(1), Color.black.opacity(0.85)], startPoint: .top, endPoint: .bottom))
+                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(tint.opacity(value > 0 ? 0.9 : 0.35), lineWidth: 1))
+                            .overlay(Rectangle().fill(Color.white.opacity(value > 0 ? 0.95 : 0.55)).frame(height: 2).padding(.horizontal, 5))
                             .frame(height: cap)
                             .offset(y: -travel * value)
                     } else {
