@@ -215,10 +215,11 @@ struct KeypadScreen: View {
         let led = ChimpKey.ledID(k).map { model.lit.contains($0) } ?? false
         let path = ChimpKey.path(k)
         let isBack = k == "backspace"
+        let isEnter = k == "enter"
         return PadKey(title: plain[k] ?? (number ? k : info?.title ?? k.capitalized),
                       symbol: number ? nil : info?.symbol, tint: color(k), lit: led, strong: k == "enter", labeled: !number,
-                      onDown: { if isBack { model.holdBackspace(true) } else { model.press(path, down: true) } },
-                      onUp: { if isBack { model.holdBackspace(false) } else { model.press(path, down: false) } })
+                      onDown: { if isBack { model.holdBackspace(true) } else if isEnter { model.pressEnter(down: true) } else { model.press(path, down: true) } },
+                      onUp: { if isBack { model.holdBackspace(false) } else if isEnter { model.pressEnter(down: false) } else { model.press(path, down: false) } })
     }
 }
 

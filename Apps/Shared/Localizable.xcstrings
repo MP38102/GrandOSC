@@ -7119,6 +7119,196 @@
           }
         }
       }
+    },
+    "Makros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macros"
+          }
+        }
+      }
+    },
+    "Wirklich ausführen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Really run this?"
+          }
+        }
+      }
+    },
+    "Ausführen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run"
+          }
+        }
+      }
+    },
+    "Bedienung sperren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock controls"
+          }
+        }
+      }
+    },
+    "Zum Entsperren 2 Sekunden halten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold for 2 seconds to unlock"
+          }
+        }
+      }
+    },
+    "Noch keine Makros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No macros yet"
+          }
+        }
+      }
+    },
+    "Ein Makro drückt eine Folge von Tasten für Dich, zum Beispiel: record cue 1 enter. Ziffern werden einzeln gesendet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A macro presses a sequence of keys for you, for example: record cue 1 enter. Digits are sent one by one."
+          }
+        }
+      }
+    },
+    "Löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Neues Makro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New macro"
+          }
+        }
+      }
+    },
+    "Makro bearbeiten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit macro"
+          }
+        }
+      }
+    },
+    "Tasten, z. B. record cue 1 enter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keys, e.g. record cue 1 enter"
+          }
+        }
+      }
+    },
+    "Erlaubt: die Tasten des Pults (record, cue, group, at, full, enter ...), Ziffern, plus, minus, thru. Delete und Move fragen vor dem Senden nach.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allowed: the desk keys (record, cue, group, at, full, enter ...), digits, plus, minus, thru. Delete and Move ask before sending."
+          }
+        }
+      }
+    },
+    "Sicherheit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safety"
+          }
+        }
+      }
+    },
+    "Bildschirm anlassen, solange verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep screen on while connected"
+          }
+        }
+      }
+    },
+    "Verhindert, dass sich das Gerät mitten in der Show sperrt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stops the device from locking in the middle of a show."
+          }
+        }
+      }
+    },
+    "Unbekannte Taste: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown key: %@"
+          }
+        }
+      }
+    },
+    "Höchstens %lld Tasten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At most %lld keys"
+          }
+        }
+      }
+    },
+    "Tastenfolge ist leer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key sequence is empty"
+          }
+        }
+      }
+    },
+    "Name fehlt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name missing"
+          }
+        }
+      }
     }
   }
 }

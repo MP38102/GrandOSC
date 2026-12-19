@@ -71,11 +71,13 @@
 		DD85DDB796595F5324D7313C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A7886E5779F00836F96D86C /* Assets.xcassets */; };
 		DD87B357FCB3A2A504BEA5EA /* StartupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5690D3929B39EAD362F91A7 /* StartupView.swift */; };
 		E00849F8AD40E9614E100C34 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DFC9345E51241BE4489F0DB /* AppModel.swift */; };
+		E12A3FA4ED457EC6585A8F44 /* SafetyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E630F59E97DE95D4AD2035A /* SafetyViews.swift */; };
 		E3630DE1A99BD7805826953C /* PultLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71C0512793C9FCB6E2EEAD32 /* PultLink.swift */; };
 		E73488CC7910E07F94E388C5 /* LightingStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23AB0948D9724787B20B2CD5 /* LightingStage.swift */; };
 		EB4F241971707D7EA8227E6A /* Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E039644F37659A9AA5E5E5D /* Controls.swift */; };
 		EB54133DAD77B6F1D912E6D3 /* LightingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7861C775F67A95899BB72A9 /* LightingEditor.swift */; };
 		EBDAB65C1A6A58D8B604BBE5 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 83C5F131B37EE5467F00AB32 /* InfoPlist.xcstrings */; };
+		ED8DF715199469E4F7D88151 /* SafetyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E630F59E97DE95D4AD2035A /* SafetyViews.swift */; };
 		F04BC62DB79638570D966704 /* ConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9942D42C6F8EE7CBE07B4B2 /* ConsoleView.swift */; };
 		F193D1CA9755301CEDF1D6B0 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0283A24103D294A7F92A9A3 /* WidgetViews.swift */; };
 		F21F400911B5643E1A674620 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72553736C8A8F9CC0CFFC2B6 /* ToolsView.swift */; };
@@ -92,6 +94,7 @@
 /* Begin PBXFileReference section */
 		128A55B2B2E48F148670D9CE /* StartupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupView.swift; sourceTree = "<group>"; };
 		1AE2EBC498129B840D5193D3 /* GrandOSCClassic-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GrandOSCClassic-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		1E630F59E97DE95D4AD2035A /* SafetyViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyViews.swift; sourceTree = "<group>"; };
 		238D034EE4C1151B28B795D9 /* Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell.swift; sourceTree = "<group>"; };
 		23AB0948D9724787B20B2CD5 /* LightingStage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingStage.swift; sourceTree = "<group>"; };
 		241BB99C316DA43BF99508D0 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -258,6 +261,7 @@
 				CC96E70B4D71FE329FB09681 /* ConnectSheet.swift */,
 				2E039644F37659A9AA5E5E5D /* Controls.swift */,
 				E97A99F85C208EC2AA911AE7 /* RuntimeScreens.swift */,
+				1E630F59E97DE95D4AD2035A /* SafetyViews.swift */,
 				77B6642341C3CDE28529C267 /* Screens.swift */,
 				238D034EE4C1151B28B795D9 /* Shell.swift */,
 				DB7F70ACADB9770C306C3FF3 /* ThemeStore.swift */,
@@ -522,6 +526,7 @@
 				A5E74AD27F710D3294D2F5B9 /* LightingStage.swift in Sources */,
 				CBC28F978F723483FE173436 /* LightingView.swift in Sources */,
 				5307B4209E999B5D3658355A /* RuntimeScreens.swift in Sources */,
+				E12A3FA4ED457EC6585A8F44 /* SafetyViews.swift in Sources */,
 				08F425F84D210CEF51E26DE3 /* Screens.swift in Sources */,
 				578B858422761A254DEC3973 /* Shell.swift in Sources */,
 				F9724099C53DE71434E35A99 /* StartupView.swift in Sources */,
@@ -565,6 +570,7 @@
 				E73488CC7910E07F94E388C5 /* LightingStage.swift in Sources */,
 				FFBA190696BEDBAB4943330D /* LightingView.swift in Sources */,
 				7C6557C9A56145DFF7AF6398 /* RuntimeScreens.swift in Sources */,
+				ED8DF715199469E4F7D88151 /* SafetyViews.swift in Sources */,
 				43260091E246CCA40A99827D /* Screens.swift in Sources */,
 				94E945F383C6CCDE5886AFB7 /* Shell.swift in Sources */,
 				3FF9D2F81A2ADDDDCB67BB87 /* StartupView.swift in Sources */,

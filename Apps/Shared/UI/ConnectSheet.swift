@@ -84,6 +84,10 @@ struct ConnectSheet: View {
                     Text("Ist der Stand unbekannt, sendet der Fader erst nach ruhigem Halten.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
+                Section("Sicherheit") {
+                    Toggle("Bildschirm anlassen, solange verbunden", isOn: $model.keepAwake)
+                    Text("Verhindert, dass sich das Gerät mitten in der Show sperrt.").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                }
                 Section("Darstellung") { ThemePicker(); ThemeColorsEditor() }
                 if model.choice == .grandma3 {
                     Section("Plugins") {
