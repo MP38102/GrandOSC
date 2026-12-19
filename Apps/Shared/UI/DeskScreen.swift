@@ -24,14 +24,17 @@ struct DeskScreen: View {
             let fit = min(g.size.width / cols, g.size.height / rows)
             // Zu schmal (iPhone hoch): feste, lesbare Groesse und seitlich wischen statt winzig verkleinern.
             let scrolls = fit < Self.minUnit * 0.7
-            let unit = scrolls ? min(g.size.height / rows, Self.minUnit) : fit
-            let w = unit * cols, h = unit * rows
+            // Sonst die ganze Flaeche nutzen: das Raster darf je Richtung bis 1,6-fach gestreckt werden, damit kein Platz verfallen bleibt.
+            let ux = scrolls ? min(g.size.height / rows, Self.minUnit) : min(g.size.width / cols, g.size.height / rows * 1.6)
+            let uy = scrolls ? ux : min(g.size.height / rows, ux * 1.6)
+            let unit = min(ux, uy)
+            let w = ux * cols, h = uy * rows
             let canvas = ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 14).fill(theme.palette.panel).frame(width: w, height: h)
                 ForEach(page.widgets) { widget in
                     cell(widget, unit: unit)
-                        .frame(width: CGFloat(widget.rect.cols) * unit, height: CGFloat(widget.rect.rows) * unit)
-                        .offset(x: CGFloat(widget.rect.col) * unit, y: CGFloat(widget.rect.row) * unit)
+                        .frame(width: CGFloat(widget.rect.cols) * ux, height: CGFloat(widget.rect.rows) * uy)
+                        .offset(x: CGFloat(widget.rect.col) * ux, y: CGFloat(widget.rect.row) * uy)
                 }
             }
             .frame(width: w, height: h)

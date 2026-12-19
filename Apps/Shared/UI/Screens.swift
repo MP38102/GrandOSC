@@ -354,78 +354,67 @@ struct PoolScreen: View {
     }
 }
 
-/// Grosse Drehgeber fuer die ausgewaehlten Fixtures.
+/// Grosse Drehgeber fuer die ausgewaehlten Fixtures. Daneben je nach Merkmalseite das Pan/Tilt-Feld (Position) oder das Farbfeld (Color).
 struct EncoderScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
     @Environment(\.padCompact) private var compact
     @State private var coarse = false
-    @State private var padArmed = false
-    @State private var picked = Color(red: 0.2, green: 0.5, blue: 1)
 
     private static let features = ["intensity", "position", "color", "gobo", "beam", "shaper", "control", "special"]
+
+    private enum Side { case none, pan, color }
 
     var body: some View {
         let chimp = model.choice == .chimp
         let titles = chimp ? ["Encoder 1", "Encoder 2", "Encoder 3", "Encoder 4"] : ["Dimmer", "Pan", "Tilt", "Zoom", "Iris", "Focus"]
-        VStack(spacing: compact ? 8 : 16) {
+        // Chimp: Position -> Pan/Tilt-Feld, Color -> Farbfeld. MA3 hat keine Merkmalseiten, dort steht das Farbfeld immer daneben.
+        let side: Side = chimp ? (model.activeFeature == "position" ? .pan : model.activeFeature == "color" ? .color : .none) : .color
+        VStack(spacing: compact ? 6 : 12) {
             if chimp {
                 HStack(spacing: Metric.gap) {
                     ForEach(Self.features, id: \.self) { f in
                         let i = ChimpKey.info[f]
                         PadKey(title: i?.title ?? f, symbol: i?.symbol, lit: model.activeFeature == f, labeled: true, onDown: { model.feature(f) })
                     }
+                    Rectangle().fill(.clear).frame(width: 12)
+                    PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
+                    PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
                 }
-                .frame(height: compact ? 40 : 56)
-            }
-            if chimp {
+                .frame(height: compact ? 40 : 52)
                 // Der Chimp meldet die Merkmalseite nicht per OSC. Gezeigt wird, was hier zuletzt gewaehlt wurde.
                 Text(model.activeFeature.map { String(localized: "Merkmalseite: \(ChimpKey.info[$0]?.title ?? $0) (zuletzt hier gewählt)") }
                      ?? String(localized: "Merkmalseite unbekannt, am Pult umgeschaltet. Die Encoder-Texte darunter zeigen, was gerade wirkt."))
-                    .font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.7)).lineLimit(2).multilineTextAlignment(.center)
-            }
-            HStack(spacing: Metric.gap) {
-                PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
-                PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
-                if chimp {
-                    PadKey(title: String(localized: "Pan/Tilt"), symbol: "scope", lit: padArmed, onDown: { padArmed.toggle() })
+                    .font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.8)
+            } else {
+                HStack(spacing: Metric.gap) {
+                    PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
+                    PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
                 }
+                .frame(maxWidth: 320).frame(height: compact ? 40 : Metric.touch)
             }
-            .frame(maxWidth: chimp ? 480 : 320).frame(height: compact ? 40 : Metric.touch)
-            if !chimp || model.activeFeature == "color" { colorRow }
             GeometryReader { g in
                 let wide = g.size.width > g.size.height
                 let columns = wide ? titles.count : 2
                 let rows = (titles.count + columns - 1) / columns
-                HStack(spacing: 20) {
-                    VStack(spacing: 20) {
+                let layout = wide ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 12))
+                layout {
+                    VStack(spacing: 12) {
                         ForEach(0..<rows, id: \.self) { r in
-                            HStack(spacing: 20) {
+                            HStack(spacing: 12) {
                                 ForEach(r * columns..<min((r + 1) * columns, titles.count), id: \.self) { i in knob(i, titles: titles, chimp: chimp) }
                             }
                         }
                     }
-                    // Pan/Tilt als XY-Flaeche: nur auf der Merkmalseite Position, nur dort wird sie gebraucht.
-                    if chimp, wide, model.activeFeature == "position" {
-                        XYPad(armed: padArmed) { model.panTilt($0, $1) }.frame(maxWidth: g.size.width * 0.3)
+                    switch side {
+                    case .pan: XYPad { model.panTilt($0, $1) }.frame(width: wide ? g.size.width * 0.32 : nil, height: wide ? nil : g.size.height * 0.34)
+                    case .color: ColorField { model.pickColor($0) }.frame(width: wide ? g.size.width * 0.34 : nil, height: wide ? nil : g.size.height * 0.34)
+                    case .none: EmptyView()
                     }
                 }
             }
         }
-    }
-
-    /// Farbwahl. grandMA3: absolut ueber Attribute (Namen angenommen). Chimp: kein OSC-Pfad fuer Farbe, die App dreht
-    /// die Encoder 1 bis 3 relativ um den Unterschied zur zuletzt gewaehlten Farbe (Zuordnung R, G, B ist eine Annahme).
-    private var colorRow: some View {
-        VStack(spacing: 2) {
-            ColorPicker(String(localized: "Farbe wählen"), selection: $picked, supportsOpacity: false)
-                .font(.pad(.footnote)).frame(maxWidth: 320)
-                .onChange(of: picked) { _, c in model.pickColor(c) }
-            if model.choice == .chimp {
-                Text("Chimp: dreht Encoder 1 bis 3 relativ (R, G, B angenommen), nicht absolut.")
-                    .font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.6)).multilineTextAlignment(.center)
-            }
-        }
+        .padding(compact ? 4 : 8)
     }
 
     /// Encoder als Jog-Rad: im Kreis ziehen dreht, je 12 Grad eine Raste. Antippen = Encoder-Taste (Chimp).

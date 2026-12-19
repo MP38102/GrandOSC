@@ -1037,22 +1037,6 @@
         }
       }
     },
-    "Chimp: dreht Encoder 1 bis 3 relativ (R, G, B angenommen), nicht absolut.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chimp: dreht Encoder 1 bis 3 relativ (R, G, B angenommen), nicht absolut."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chimp: turns encoders 1 to 3 relatively (R, G, B assumed), not absolute."
-          }
-        }
-      }
-    },
     "Clip": {
       "localizations": {
         "de": {
@@ -2309,22 +2293,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Color"
-          }
-        }
-      }
-    },
-    "Farbe wählen": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farbe wählen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick colour"
           }
         }
       }
@@ -4695,22 +4663,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pan and tilt"
-          }
-        }
-      }
-    },
-    "Pan/Tilt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pan/Tilt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pan/Tilt"
           }
         }
       }
@@ -7811,6 +7763,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overview"
+          }
+        }
+      }
+    },
+    "Farbfeld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbfeld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colour field"
           }
         }
       }
