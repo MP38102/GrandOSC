@@ -226,7 +226,7 @@ struct KeypadScreen: View {
             PairGrid(rows: [[("All/None", "all_none"), ("Next", "next"), ("Prev", "previous")], [("Invert", "invert"), ("Even/Odd", "even_odd"), ("Random", "random")]]) { t, k in
                 PadKey(title: t, symbol: ChimpKey.info[k]?.symbol, tint: theme.palette.groups[1], labeled: true, onDown: { model.selectTool(k) })
             }
-            PadKey(title: String(localized: "Wort"), symbol: "text.badge.xmark", tint: Theme.error, labeled: true, onDown: { model.deleteSegment() })
+            PadKey(title: String(localized: "Wort weg"), symbol: "text.badge.xmark", tint: Theme.error, labeled: true, onDown: { model.deleteSegment() })
         }
     }
 }
@@ -251,10 +251,14 @@ struct PoolScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
     @State private var pool = 0
+    /// Chimp: 0 Fixtures, 1 Groups, 2 Cuelists.
+    @State private var chimpPool = 0
     @State private var store = false
     @State private var naming = false
     @State private var renameID: String?
     @State private var draft = ""
+
+    private static let chimpPools: [(title: String, key: String)] = [("Fixtures", "fixture"), ("Groups", "group"), ("Cuelists", "cuelist")]
 
     /// Titel, MA3-Poolnummer der Presets (0 = kein Preset-Pool).
     private static let pools: [(name: String, preset: Int)] =
@@ -283,6 +287,14 @@ struct PoolScreen: View {
                 }
                 .frame(height: 52)
             } else {
+                // Chimp: Fixtures, Groups und Cuelists. Antippen tippt Taste, Nummer und Enter wie am Pult.
+                HStack(spacing: Metric.gap) {
+                    ForEach(Self.chimpPools.indices, id: \.self) { i in
+                        PadKey(title: Self.chimpPools[i].title, symbol: ChimpKey.info[Self.chimpPools[i].key]?.symbol, lit: chimpPool == i,
+                               labeled: true, onDown: { chimpPool = i })
+                    }
+                }
+                .frame(height: Metric.touch)
                 tiles
                 nameKey.frame(height: 52)
             }
@@ -314,9 +326,9 @@ struct PoolScreen: View {
     }
 
     private func tile(_ n: Int) -> some View {
-        let id = model.choice == .chimp ? "v:\(n)" : "p\(pool):\(n)"
+        let id = model.choice == .chimp ? "c\(chimpPool):\(n)" : "p\(pool):\(n)"
         let name = model.displayName(id)
-        let color = theme.palette.groups[pool % theme.palette.groups.count]
+        let color = theme.palette.groups[(model.choice == .chimp ? chimpPool : pool) % theme.palette.groups.count]
         return PadKey(title: name.map { "\(n)  \($0)" } ?? "\(n)", tint: color,
                       onDown: { activate(n, id: id, down: true) }, onUp: { activate(n, id: id, down: false) })
     }
@@ -327,7 +339,7 @@ struct PoolScreen: View {
             return
         }
         guard model.choice == .grandma3 else {
-            if n <= 128 { model.press("virtual_executor/\(n)/flash", down: down) }
+            if down { model.chimpSelect(Self.chimpPools[chimpPool].key, n) }
             return
         }
         guard down else { return }
@@ -346,6 +358,7 @@ struct EncoderScreen: View {
     @Environment(\.padCompact) private var compact
     @State private var coarse = false
     @State private var padArmed = false
+    @State private var picked = Color(red: 0.2, green: 0.5, blue: 1)
 
     private static let features = ["intensity", "position", "color", "gobo", "beam", "shaper", "control", "special"]
 
@@ -376,6 +389,7 @@ struct EncoderScreen: View {
                 }
             }
             .frame(maxWidth: chimp ? 480 : 320).frame(height: compact ? 40 : Metric.touch)
+            if !chimp || model.activeFeature == "color" { colorRow }
             GeometryReader { g in
                 let wide = g.size.width > g.size.height
                 let columns = wide ? (titles.count + 1) / 2 : 2
@@ -393,6 +407,20 @@ struct EncoderScreen: View {
                         XYPad(armed: padArmed) { model.panTilt($0, $1) }.frame(maxWidth: g.size.width * 0.3)
                     }
                 }
+            }
+        }
+    }
+
+    /// Farbwahl. grandMA3: absolut ueber Attribute (Namen angenommen). Chimp: kein OSC-Pfad fuer Farbe, die App dreht
+    /// die Encoder 1 bis 3 relativ um den Unterschied zur zuletzt gewaehlten Farbe (Zuordnung R, G, B ist eine Annahme).
+    private var colorRow: some View {
+        VStack(spacing: 2) {
+            ColorPicker(String(localized: "Farbe wählen"), selection: $picked, supportsOpacity: false)
+                .font(.pad(.footnote)).frame(maxWidth: 320)
+                .onChange(of: picked) { _, c in model.pickColor(c) }
+            if model.choice == .chimp {
+                Text("Chimp: dreht Encoder 1 bis 3 relativ (R, G, B angenommen), nicht absolut.")
+                    .font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.6)).multilineTextAlignment(.center)
             }
         }
     }

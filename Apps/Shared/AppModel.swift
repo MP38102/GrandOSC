@@ -251,6 +251,8 @@ final class AppModel {
     /// Merkmalseite der Encoder (Intensity, Position, ...), die zuletzt von der App gewaehlt wurde. Das Pult meldet sie nicht per OSC.
     /// nil = unbekannt (noch nie gewaehlt oder am Pult umgeschaltet, erkennbar an neuen Encoder-Texten).
     private(set) var activeFeature: String?
+    /// Encoder-Texte je Merkmalseite, zuletzt vom Pult gemeldet (Schluessel wie `consoleNames`).
+    private(set) var featureLabels: [String: [String: String]] = UserDefaults.standard.dictionary(forKey: "featureLabels") as? [String: [String: String]] ?? [:]
     @ObservationIgnored private var lastFeaturePress = Date.distantPast
     /// Kurze Einblendung bei Seitenwechsel.
     private(set) var toast: (id: Int, text: String)?
@@ -263,7 +265,49 @@ final class AppModel {
     func feature(_ name: String) {
         activeFeature = name
         lastFeaturePress = Date()
+        // Zuletzt bekannte Encoder-Texte dieser Merkmalseite sofort zeigen, die Antwort des Pults ueberschreibt sie.
+        if let known = featureLabels[name] { for (k, v) in known { consoleNames[k] = v } }
         send(.tool(.feature(name)))
+        Task {
+            try? await Task.sleep(for: .milliseconds(250))
+            syncConsole()
+        }
+    }
+
+    /// Chimp: Objekt waehlen wie am Pult: Taste (Fixture, Group, Cuelist), Nummer, Enter.
+    func chimpSelect(_ key: String, _ n: Int) {
+        guard choice == .chimp else { return }
+        Task {
+            tap("programmer/keypad/\(key)")
+            for d in String(n) {
+                try? await Task.sleep(for: .milliseconds(40))
+                tap("programmer/keypad/\(d)")
+            }
+            try? await Task.sleep(for: .milliseconds(40))
+            tap("programmer/keypad/enter")
+        }
+    }
+
+    @ObservationIgnored private var lastPicked: (r: Double, g: Double, b: Double)?
+
+    /// Farbwahl der Encoder-Ansicht (siehe EncoderScreen.colorRow).
+    func pickColor(_ color: Color) {
+        let c = color.rgb
+        defer { lastPicked = c }
+        switch choice {
+        case .grandma3: send(.tool(.color(red: c.r, green: c.g, blue: c.b)), record: false)
+        case .chimp:
+            guard let old = lastPicked else { return }
+            // Ein Schritt entspricht etwa 2 % des Bereichs, je Nachricht hoechstens 5 Schritte.
+            for (i, d) in [c.r - old.r, c.g - old.g, c.b - old.b].enumerated() {
+                var steps = Int((d * 50).rounded())
+                while steps != 0 {
+                    let part = max(min(steps, 5), -5)
+                    send(.encoder(index: i + 1, delta: part), record: false)
+                    steps -= part
+                }
+            }
+        }
     }
 
     private func showToast(_ text: String) {
@@ -451,6 +495,10 @@ final class AppModel {
         // Neue Encoder-Beschriftung ohne eigenen Tastendruck: am Pult wurde die Merkmalseite gewechselt.
         if id.hasPrefix("programmer/encoder/"), id.hasSuffix("text1"), let old = consoleNames[id], old != text,
            Date().timeIntervalSince(lastFeaturePress) > 2 { activeFeature = nil }
+        if id.hasPrefix("programmer/encoder/"), let f = activeFeature {
+            featureLabels[f, default: [:]][id] = text
+            defaults.set(featureLabels, forKey: "featureLabels")
+        }
         consoleNames[id] = text
         defaults.set(consoleNames, forKey: "consoleNames.\(choice.rawValue)")
     }

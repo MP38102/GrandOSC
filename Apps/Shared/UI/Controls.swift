@@ -1,5 +1,10 @@
 import SwiftUI
 import GrandOSCCore
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
 
 /// Masse des Designsystems (DESIGN.md).
 enum Metric {
@@ -355,5 +360,19 @@ struct XYPad: View {
         guard Date().timeIntervalSince(last) > 0.05 else { return }
         last = Date()
         onMove(x, y)
+    }
+}
+
+extension Color {
+    /// sRGB-Anteile 0...1.
+    var rgb: (r: Double, g: Double, b: Double) {
+        #if os(iOS)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (Double(r), Double(g), Double(b))
+        #else
+        let c = NSColor(self).usingColorSpace(.sRGB) ?? .black
+        return (Double(c.redComponent), Double(c.greenComponent), Double(c.blueComponent))
+        #endif
     }
 }

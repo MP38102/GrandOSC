@@ -178,13 +178,16 @@ struct Shell: View {
     private var pageStepper: some View {
         HStack(spacing: 2) {
             step("chevron.left", label: "Vorige Seite") { model.changePage(-1) }
+            // Feste Breite, damit die Pfeile beim Blättern nicht wandern. Oben steht, was die Seite ist.
             VStack(spacing: 0) {
-                Text("Seite \(model.page)").font(.pad(.footnote).monospacedDigit()).fixedSize()
-                    .contentTransition(.numericText()).animation(.snappy, value: model.page)
-                if model.choice == .chimp, let name = model.currentPageName {
-                    Text(verbatim: name).font(.pad(.caption2)).lineLimit(1).frame(maxWidth: 90)
-                }
+                Text(model.choice == .chimp ? LocalizedStringKey("Fader-Seite") : LocalizedStringKey("Executor-Seite")).font(.pad(.caption2)).lineLimit(1)
+                    .opacity(0.6)
+                Text(verbatim: model.choice == .chimp
+                     ? "\(model.page)" + (model.currentPageName.map { "  \($0)" } ?? "") : "\(model.page)")
+                    .font(.pad(.footnote).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
+                    .contentTransition(.numericText(countsDown: false)).animation(.snappy, value: model.page)
             }
+            .frame(width: 112)
             .contextMenu {
                 if model.choice == .chimp { Button("Als Seite 1 setzen") { model.resetPage() } }
             }
@@ -232,11 +235,14 @@ struct Shell: View {
             }
             if model.choice == .chimp {
                 // Loeschen immer griffbereit: Zurueck (halten wiederholt) und ganzer letzter Abschnitt.
-                PadKey(title: String(localized: "Zurück"), symbol: "delete.left",
+                Spacer(minLength: 8)
+                // Zeichen: ein Anschlag Backspace (halten wiederholt). Wort weg: den ganzen letzten Abschnitt der Zeile (z. B. "Fixture 12").
+                PadKey(title: String(localized: "Letztes Zeichen löschen"), symbol: "delete.left",
                        onDown: { model.holdBackspace(true) }, onUp: { model.holdBackspace(false) })
                     .frame(width: 52, height: Metric.touch - 8)
-                PadKey(title: String(localized: "Wort"), tint: Theme.error, onDown: { model.deleteSegment() })
-                    .frame(width: 56, height: Metric.touch - 8)
+                PadKey(title: String(localized: "Wort weg"), symbol: "text.badge.xmark", tint: Theme.error, labeled: true,
+                       onDown: { model.deleteSegment() })
+                    .frame(width: 72, height: Metric.touch - 8)
             }
             if model.choice == .grandma3, !model.command.isEmpty {
                 PadKey(title: "Please", strong: true, onDown: { model.please() }).frame(width: 84, height: Metric.touch - 8)
