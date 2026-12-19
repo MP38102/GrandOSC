@@ -172,6 +172,11 @@ Quelle: lokal gelesenes Handbuch "55014_FULL_MANUAL_GB_V2-05.pdf", Kapitel 14.8 
 - Nicht in der UI (Wunsch Maxi: keine Executors/Makros am Chimp): `executor/<1-10>/...`, `executor/page/...`, `virtual_executor/<1-128>/...`, `use_accel`.
 - Framing/Shaper: Fuer einzelne Fixture-Attribute gibt es keinen Pfad, nur die Shaper-Merkmalseite und die vier relativen Encoder. Die Shaper-Ansicht nimmt eine feste Zuordnung an (Encoder 1 bis 4 = Ende A, Ende B, Drehung, Gesamtdrehung); das ist unbelegt und gehoert in der Chimp-Software geprueft.
 
+**Gegen virtuellen Infinity Chimp (UTM, Chimp OnPC) geprueft, 2026-12-19:**
+- [getestet] OSC ist aktiv und per UDP erreichbar: `/ping` an die VM-IP Port 8000 (Quellport 9000) wird mit `/pong` ohne Argumente beantwortet, Absenderport 8000.
+- [getestet, negativ] Nach `/chimp/sync` und nach Tastenpfaden (`keypad/fixture`, `1`, `thru`, `5`, `at`; Float 1.0 dann 0.0) kamen innerhalb von 2 bis 3 s keine Pakete an Port 9000 zurueck. Ob die Tasten wirkten, war nicht pruefbar, weil das Gast-Display kleiner ist als das Chimp-Fenster (Programmer nicht sichtbar). Rueckmeldungen (`/name`, `/led`, `commandline/content`) sind damit weiter unbelegt.
+- Offen: VM-Aufloesung vergroessern, dann Tasten, Encoder und Pan/Tilt-Format am Bildschirm pruefen.
+
 **Nicht vorhanden [gesichert]:** Es gibt keinen OSC-Befehl, der eine Kommandozeile als Text entgegennimmt. Die Kommandozeile kann nur ueber Keypad-Tasten bedient und als Text (`commandline/content`) gelesen werden. Es gibt keine Ping-Antwort in der Tabelle.
 
 **Fehler am echten Pult (2026-12-12, vom Nutzer gemeldet):** Chimp mit der neuesten Software, IP richtig, Netzwerkfreigabe erteilt: in der App tat sich nichts, am Pult erschien kein Client.

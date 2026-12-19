@@ -229,3 +229,6 @@ Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp
 
 ## App-Store-Screenshots (2026-12-19)
 Zehn Motive je Sprache (de, en) fuer iPad 13 Zoll quer (2752x2064) in `AppStore/screenshots/<de|en>/ipad-13/`, aufgenommen im Simulator mit Demo-Pult (Chimp: Pult, Eingabe, Encoder, Shaper, Pools; grandMA3: Playback, Fader + Knobs, Encoder, Shaper, Pools). Eigene Rahmen, keine fremden Bilder. iPhone-Motive stehen noch aus.
+
+## Virtueller Infinity Chimp (UTM, 2026-12-19)
+Getestet gegen "Infinity Chimp OnPC" in UTM (Bridge-Netz): erreichbar, `/ping` wird mit `/pong` beantwortet. Keypad-Tasten und `/sync` ergaben keine Rueckmeldung, die Wirkung der Tasten war wegen zu kleiner VM-Aufloesung nicht sichtbar. Encoder, Pan/Tilt, Fader und die Shaper-Belegung bleiben ungeprueft (nur simuliert). Echtes Pult weiter ungetestet.
