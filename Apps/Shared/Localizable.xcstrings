@@ -1640,6 +1640,17 @@
         }
       }
     },
+    "Dreieck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triangle"
+          }
+        }
+      }
+    },
     "EDIT": {
       "localizations": {
         "de": {
@@ -7047,6 +7058,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transport is ready"
+          }
+        }
+      }
+    },
+    "Trapez": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trapezoid"
           }
         }
       }

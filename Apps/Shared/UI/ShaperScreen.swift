@@ -22,6 +22,8 @@ struct ShaperScreen: View {
         ("Quadrat", [0.35, 0.35, 0.35, 0.35], [0.35, 0.35, 0.35, 0.35]),
         ("Kegel", [0.15, 0.15, 0.15, 0.15], [0.15, 0.15, 0.15, 0.15]),
         ("Keil", [0.5, 0.1, 0, 0.1], [0, 0.1, 0.5, 0.1]),
+        ("Trapez", [0.45, 0.1, 0, 0.1], [0.1, 0.1, 0.45, 0.1]),
+        ("Dreieck", [0.8, 0.45, 0, 0.45], [0, 0.45, 0.8, 0.45]),
     ]
 
     var body: some View {
@@ -142,7 +144,7 @@ struct ShaperScreen: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Metric.gap) {
                     ForEach(Self.presets.indices, id: \.self) { i in
-                        PadKey(title: String(localized: String.LocalizationValue(Self.presets[i].0)), onDown: { apply(Self.presets[i]) }).frame(width: 96)
+                        PadKey(title: String(localized: String.LocalizationValue(Self.presets[i].0)), onDown: { apply(Self.presets[i]) }).frame(width: 104)
                     }
                 }
             }
