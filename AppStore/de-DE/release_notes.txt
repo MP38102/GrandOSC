@@ -1,1 +1,1 @@
-Erste Version. Fernbedienungs-Oberflächen für grandMA3, ETC Eos und Infinity Chimp, Kopplung von drei Geräten, MIDI-Mapping am Mac, Demo-Modus, Deutsch und Englisch.
+Neu: Layout-Auswahl mit Gummiband, Jog-Rad, Plugin-Export, Makros und Bediensperre für den Chimp, Rückfrage vor Löschen und Verschieben, eigene Farben, Sicherung der Einstellungen.
