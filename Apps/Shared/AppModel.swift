@@ -4,7 +4,7 @@ import Network
 
 /// Ansichten der App. Jede ist mit einem Tipp erreichbar.
 enum Screen: String, CaseIterable, Identifiable {
-    case overview, playback, faders, keypad, pools, encoder, executors, layout
+    case overview, playback, faders, mix, keypad, pools, encoder, executors, layout
     var id: String { rawValue }
 
     /// Executors: beim Chimp die Executor-Tasten und virtuellen Executoren, bei grandMA3 nur mit Runtime-Plugin (Schalter im Verbindungsdialog, standardmaessig aus).
@@ -14,6 +14,7 @@ enum Screen: String, CaseIterable, Identifiable {
             switch s {
             case .overview: choice == .chimp
             case .playback: choice != .chimp
+            case .mix: choice == .grandma3
             case .executors: choice == .grandma3 && runtime
             case .layout: choice == .grandma3 && runtime
             default: true

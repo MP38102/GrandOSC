@@ -7,6 +7,7 @@ extension Screen {
         case .overview: "Pult"
         case .playback: "Playback"
         case .faders: "Fader"
+        case .mix: "Fader + Knobs"
         case .keypad: "Eingabe"
         case .pools: "Pools"
         case .encoder: "Encoder"
@@ -19,6 +20,7 @@ extension Screen {
         case .overview: "rectangle.grid.2x2"
         case .playback: "play.square.stack"
         case .faders: "slider.vertical.3"
+        case .mix: "slider.horizontal.below.rectangle"
         case .keypad: "circle.grid.3x3"
         case .pools: "square.grid.3x2"
         case .encoder: "dial.medium"
@@ -139,6 +141,7 @@ struct Shell: View {
             case .overview: DeskScreen()
             case .playback: PlaybackScreen()
             case .faders: FaderScreen()
+            case .mix: FaderKnobScreen()
             case .keypad: KeypadScreen()
             case .pools: PoolScreen()
             case .encoder: EncoderScreen()

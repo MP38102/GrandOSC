@@ -2201,6 +2201,17 @@
         }
       }
     },
+    "Fader + Knobs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders + Knobs"
+          }
+        }
+      }
+    },
     "Fader und Seiten": {
       "localizations": {
         "de": {
@@ -2303,6 +2314,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset colors"
+          }
+        }
+      }
+    },
+    "Farbfeld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbfeld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colour field"
           }
         }
       }
@@ -7763,23 +7791,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overview"
-          }
-        }
-      }
-    },
-    "Farbfeld": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farbfeld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colour field"
           }
         }
       }
