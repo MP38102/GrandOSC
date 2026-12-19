@@ -1697,16 +1697,6 @@
         }
       }
     },
-    "Ein Makro drückt eine Folge von Tasten für Dich, zum Beispiel: record cue 1 enter. Ziffern werden einzeln gesendet.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A macro presses a sequence of keys for you, for example: record cue 1 enter. Digits are sent one by one."
-          }
-        }
-      }
-    },
     "Eingabe": {
       "localizations": {
         "de": {
@@ -3875,37 +3865,6 @@
         }
       }
     },
-    "Makro bearbeiten": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edit macro"
-          }
-        }
-      }
-    },
-    "Makro lange drücken zum Bearbeiten oder Löschen.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Long-press a macro to edit or delete it."
-          }
-        }
-      }
-    },
-    "Makros": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Macros"
-          }
-        }
-      }
-    },
     "Mapping beenden": {
       "localizations": {
         "de": {
@@ -4336,16 +4295,6 @@
         }
       }
     },
-    "Neues Makro": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New macro"
-          }
-        }
-      }
-    },
     "Nicht gekoppelt": {
       "localizations": {
         "de": {
@@ -4438,16 +4387,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No channels yet"
-          }
-        }
-      }
-    },
-    "Noch keine Makros": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No macros yet"
           }
         }
       }
@@ -7482,38 +7421,6 @@
         }
       }
     },
-    "Wort": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wort"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Word"
-          }
-        }
-      }
-    },
-    "Wort weg": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wort weg"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Del. word"
-          }
-        }
-      }
-    },
     "Zahlentyp": {
       "localizations": {
         "de": {
@@ -7769,7 +7676,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Tasten sitzen wie am Pult. Oben steht die Befehlszeile des Pults. Zeichen löschen entfernt ein Zeichen (halten wiederholt), Wort weg den ganzen letzten Abschnitt, zum Beispiel Fixture 12. Vor Delete und Enter fragt die App nach, das lässt sich in der Verbindung abschalten."
+            "value": "Die Tasten sitzen wie am Pult. Oben steht die Befehlszeile des Pults. Zeichen löschen entfernt ein Zeichen (halten wiederholt). Vor Delete und Enter fragt die App nach, das lässt sich in der Verbindung abschalten."
           }
         },
         "en": {
@@ -7849,13 +7756,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pult zeigt das ganze Pult wie am Original, alles auf einmal. Playback: Go, Pause, Fader und Flash je Executor. Fader: nur Fader mit den vier Special Faders. Eingabe: Tasten in der Reihenfolge des Pults. Pools: Fixtures, Groups und Cuelists wählen. Encoder: vier Drehgeber, Merkmalseiten, Pan/Tilt, Farbe. Executors: e1 bis e10 und virtuelle Executoren."
+            "value": "Pult zeigt das ganze Pult wie am Original, alles auf einmal. Fader: nur Fader mit den vier Special Faders. Eingabe: Tasten in der Reihenfolge des Pults. Pools: Fixtures, Groups und Cuelists wählen. Encoder: vier Drehgeber, Merkmalseiten, Pan/Tilt, Farbe."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desk shows the whole console as on the original, everything at once. Playback: Go, Pause, fader and Flash per executor. Faders: faders only, with the four special faders. Input: keys in the order of the console. Pools: pick fixtures, groups and cuelists. Encoders: four encoders, feature pages, pan/tilt, colour. Executors: e1 to e10 and virtual executors."
+            "value": "Desk shows the whole console as on the original, everything at once. Playback: Go, Pause, fader and Flash per executor. Faders: faders only, with the four special faders. Input: keys in the order of the console. Pools: pick fixtures, groups and cuelists. Encoders: four encoders, feature pages, pan/tilt, colour."
           }
         }
       }

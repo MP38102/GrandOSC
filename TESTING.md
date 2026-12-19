@@ -194,3 +194,6 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 - Warnleiste bei Verbindungsverlust (`connectionAlarm`): gebaut, macOS und iOS kompilieren. In der Oberflaeche nicht ausgeloest, weil der Demo-Modus keinen Verbindungsverlust simuliert.
 - Delete-Rueckfrage in der Oberflaeche nicht ausgeloest: Der Demo-Chimp meldet keine Kommandozeile zurueck. Nur Logik getestet.
 - Nur am echten Pult oder per TestFlight pruefbar: alle Chimp-Adressen, Rueckmeldungen, Haptik, Verhalten bei WLAN-Wechsel, Makros am Pult.
+
+## 2026-12-19: Makros, Executor-Ansicht (Chimp), Playback (Chimp) und "Wort weg" entfernt
+Encoder in Encoder-Ansicht und Pult-Ansicht als Jog-Rad (Kreisbewegung), Pan/Tilt-Feld nur bei Merkmalseite Position, Chimp-Eingabe wie am Pult angeordnet. Status: siehe Eintrag der Mac-Pruefung unten, bis dahin **nicht gebaut**.

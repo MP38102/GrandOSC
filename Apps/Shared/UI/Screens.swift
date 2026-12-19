@@ -193,7 +193,7 @@ struct KeypadScreen: View {
         }
     }
 
-    // MARK: Chimp 300.G2, Reihenfolge wie am Pult: Funktionsblock, Ziffernblock, untere Reihe, rechter Block
+    // MARK: Chimp 300.G2, Anordnung wie am Pult
 
     private func chimpPad(_ title: String, _ k: String) -> PadKey {
         let number = title.first?.isNumber == true && title.count == 1 || title == "."
@@ -207,27 +207,30 @@ struct KeypadScreen: View {
                       onUp: { if isBack { model.holdBackspace(false) } else { model.press(path, down: false) } })
     }
 
+    /// Wie am Pult: Funktionsblock (3 x 5) links neben dem Ziffernblock (4 x 5), darunter die durchgehende Reihe aus acht Tasten.
+    /// Rechts Blind/Hlt/Fan und Off/Clear/Home, darunter die Auswahlwerkzeuge.
     @ViewBuilder private var chimp: some View {
         VStack(spacing: Metric.gap) {
-            PairGrid(rows: [[("Rec", "record"), ("Edit", "edit"), ("Delete", "delete")], [("Copy", "copy"), ("Move", "move"), ("Name", "name")],
-                            [("Fixt.", "fixture"), ("Group", "group"), ("Preset", "preset")], [("Cue", "cue"), ("Cue L.", "cuelist"), ("Effect", "effect")],
-                            [("Link", "link"), ("Load", "load"), ("Open", "open")]], key: chimpPad)
-            PairGrid(rows: [[("Shift", "shift"), ("Set", "set"), ("Goto", "goto"), ("Time", "time")],
-                            [("Select", "select"), ("Pg -", "pgprev"), ("Pg +", "pgnext"), ("Pause", "pause")]], key: chimpPad)
-        }
-        VStack(spacing: Metric.gap) {
-            PairGrid(rows: [[("7", "7"), ("8", "8"), ("9", "9"), ("Thru", "thru")], [("4", "4"), ("5", "5"), ("6", "6"), ("+", "plus")],
-                            [("1", "1"), ("2", "2"), ("3", "3"), ("-", "minus")], [("0", "0"), (".", "dot"), ("At", "at"), ("Enter", "enter")],
-                            [("Full", "full"), ("Back", "backspace"), ("/", "fw_slash"), ("Skip", "skip")]], key: chimpPad)
+            HStack(spacing: Metric.gap * 2) {
+                PairGrid(rows: [[("Rec", "record"), ("Edit", "edit"), ("Delete", "delete")], [("Copy", "copy"), ("Move", "move"), ("Name", "name")],
+                                [("Fixt.", "fixture"), ("Group", "group"), ("Preset", "preset")], [("Cue", "cue"), ("Cue L.", "cuelist"), ("Effect", "effect")],
+                                [("Link", "link"), ("Load", "load"), ("Open", "open")]], key: chimpPad)
+                PairGrid(rows: [[("7", "7"), ("8", "8"), ("9", "9"), ("Thru", "thru")], [("4", "4"), ("5", "5"), ("6", "6"), ("+", "plus")],
+                                [("1", "1"), ("2", "2"), ("3", "3"), ("-", "minus")], [("0", "0"), (".", "dot"), ("At", "at"), ("Enter", "enter")],
+                                [("Full", "full"), ("Back", "backspace"), ("/", "fw_slash"), ("Skip", "skip")]], key: chimpPad)
+            }
+            PairGrid(rows: [[("Shift", "shift"), ("Set", "set"), ("Goto", "goto"), ("Time", "time"), ("Select", "select"),
+                             ("Pg -", "pgprev"), ("Pg +", "pgnext"), ("Pause", "pause")]], key: chimpPad)
+                .frame(maxHeight: 80)
         }
         VStack(spacing: Metric.gap) {
             PairGrid(rows: [[("Blind", "blind"), ("Hlt", "highlight"), ("Fan", "fan")], [("Off", "off"), ("Clear", "clear"), ("Home", "home")]], key: chimpPad)
-            // Zusaetzlich zum Pult: Auswahlwerkzeuge und das Loeschen des letzten Abschnitts.
+            // Zusaetzlich zum Pult: Auswahlwerkzeuge.
             PairGrid(rows: [[("All/None", "all_none"), ("Next", "next"), ("Prev", "previous")], [("Invert", "invert"), ("Even/Odd", "even_odd"), ("Random", "random")]]) { t, k in
                 PadKey(title: t, symbol: ChimpKey.info[k]?.symbol, tint: theme.palette.groups[1], labeled: true, onDown: { model.selectTool(k) })
             }
-            PadKey(title: String(localized: "Wort weg"), symbol: "text.badge.xmark", tint: Theme.error, labeled: true, onDown: { model.deleteSegment() })
         }
+        .frame(maxWidth: 260)
     }
 }
 
@@ -359,8 +362,6 @@ struct EncoderScreen: View {
     @State private var coarse = false
     @State private var padArmed = false
     @State private var picked = Color(red: 0.2, green: 0.5, blue: 1)
-    @State private var jog = false
-    @State private var jogTarget = 0
 
     private static let features = ["intensity", "position", "color", "gobo", "beam", "shaper", "control", "special"]
 
@@ -386,7 +387,6 @@ struct EncoderScreen: View {
             HStack(spacing: Metric.gap) {
                 PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
                 PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
-                PadKey(title: String(localized: "Jog"), symbol: "arrow.triangle.2.circlepath", lit: jog, onDown: { jog.toggle() })
                 if chimp {
                     PadKey(title: String(localized: "Pan/Tilt"), symbol: "scope", lit: padArmed, onDown: { padArmed.toggle() })
                 }
@@ -405,11 +405,10 @@ struct EncoderScreen: View {
                             }
                         }
                     }
-                    // Pan/Tilt als XY-Flaeche, nur wenn freigegeben (absoluter Wert, wirkt sofort).
-                    if chimp, wide {
+                    // Pan/Tilt als XY-Flaeche: nur auf der Merkmalseite Position, nur dort wird sie gebraucht.
+                    if chimp, wide, model.activeFeature == "position" {
                         XYPad(armed: padArmed) { model.panTilt($0, $1) }.frame(maxWidth: g.size.width * 0.3)
                     }
-                    if jog { jogPanel(titles: titles, chimp: chimp).frame(maxWidth: wide ? g.size.width * 0.34 : g.size.width * 0.45) }
                 }
             }
         }
@@ -429,104 +428,14 @@ struct EncoderScreen: View {
         }
     }
 
-    /// Jog-Rad mit Wahl des Encoders, den es dreht.
-    private func jogPanel(titles: [String], chimp: Bool) -> some View {
-        let i = min(jogTarget, titles.count - 1)
-        return VStack(spacing: 8) {
-            Picker("Jog dreht", selection: $jogTarget) {
-                ForEach(titles.indices, id: \.self) { Text(verbatim: titles[$0]).tag($0) }
-            }
-            .pickerStyle(.menu)
-            JogWheel(tint: theme.palette.groups[i % theme.palette.groups.count]) {
-                model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0 * (coarse ? 5 : 1))
-            }
-        }
-    }
-
+    /// Encoder als Jog-Rad: im Kreis ziehen dreht, je 12 Grad eine Raste. Antippen = Encoder-Taste (Chimp).
     private func knob(_ i: Int, titles: [String], chimp: Bool) -> some View {
         let t1 = model.consoleNames["programmer/encoder/\(i + 1)/text1"], t2 = model.consoleNames["programmer/encoder/\(i + 1)/text2"]
-        return Knob(title: chimp ? (t1 ?? titles[i]) : titles[i], subtitle: chimp ? t2 : nil,
-                    tint: theme.palette.groups[i % theme.palette.groups.count],
-                    onStep: { model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0 * (coarse ? 5 : 1)) },
-                    onTap: chimp ? { model.pressEncoder(i + 1) } : nil,
-                    ticks: model.encoderTicks[i + 1] ?? 0)
+        return JogWheel(tint: theme.palette.groups[i % theme.palette.groups.count],
+                        title: chimp ? (t1 ?? titles[i]) : titles[i], subtitle: chimp ? t2 : nil,
+                        onTap: chimp ? { model.pressEncoder(i + 1) } : nil,
+                        onStep: { model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0 * (coarse ? 5 : 1)) })
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
-/// Chimp: Executor-Tasten e1 bis e10 (eigene Seiten) und virtuelle Executoren 1 bis 128. Nur Flash laut OSC-Liste.
-struct ChimpExecutorScreen: View {
-    @Environment(AppModel.self) private var model
-    @Environment(ThemeStore.self) private var theme
-    @Environment(\.padCompact) private var compact
-    @State private var virtual = false
-    @State private var bank = 0
-
-    var body: some View {
-        VStack(spacing: Metric.gap) {
-            HStack(spacing: Metric.gap) {
-                PadKey(title: String(localized: "Executoren"), lit: !virtual, onDown: { virtual = false })
-                PadKey(title: String(localized: "Virtuell"), lit: virtual, onDown: { virtual = true })
-                if !virtual {
-                    PadKey(title: "", symbol: "chevron.left", onDown: { model.tap("executor/page/previous") })
-                        .frame(maxWidth: 64)
-                    Text(verbatim: model.executorPageName ?? "-").font(.pad(.footnote)).lineLimit(1)
-                        .frame(width: 110)
-                    PadKey(title: "", symbol: "chevron.right", onDown: { model.tap("executor/page/next") })
-                        .frame(maxWidth: 64)
-                }
-            }
-            .frame(height: compact ? 40 : Metric.touch)
-            if virtual { virtualGrid } else { executors }
-        }
-    }
-
-    private func flash(_ path: String, _ title: String, _ tint: Color) -> some View {
-        PadKey(title: title, tint: tint, fontSize: nil,
-               onDown: { model.press(path, down: true) }, onUp: { model.press(path, down: false) })
-    }
-
-    private var executors: some View {
-        GeometryReader { g in
-            let columns = g.size.width > g.size.height ? 5 : 2
-            let rows = 10 / columns
-            VStack(spacing: Metric.gap) {
-                ForEach(0..<rows, id: \.self) { r in
-                    HStack(spacing: Metric.gap) {
-                        ForEach(0..<columns, id: \.self) { c in
-                            let n = r * columns + c + 1
-                            flash("executor/\(n)/flash", model.displayName("e:\(n)") ?? "E\(n)",
-                                  theme.palette.groups[(n - 1) / 5 % theme.palette.groups.count])
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private var virtualGrid: some View {
-        VStack(spacing: Metric.gap) {
-            HStack(spacing: Metric.gap) {
-                ForEach(0..<4, id: \.self) { b in
-                    PadKey(title: "\(b * 32 + 1) - \(b * 32 + 32)", lit: bank == b, onDown: { bank = b })
-                }
-            }
-            .frame(height: compact ? 36 : 44)
-            GeometryReader { g in
-                let columns = g.size.width > g.size.height ? 8 : 4
-                let rows = 32 / columns
-                VStack(spacing: 4) {
-                    ForEach(0..<rows, id: \.self) { r in
-                        HStack(spacing: 4) {
-                            ForEach(0..<columns, id: \.self) { c in
-                                let n = bank * 32 + r * columns + c + 1
-                                flash("virtual_executor/\(n)/flash", model.displayName("v:\(n)").map { "\(n) \($0)" } ?? "\(n)",
-                                      theme.palette.groups[(r + c) % theme.palette.groups.count])
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}

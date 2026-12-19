@@ -202,15 +202,6 @@ private func chimpWait(_ timeout: Double = 4, _ cond: @escaping @Sendable () asy
     listener.stop()
 }
 
-@Test func chimpSegmentLength() {
-    #expect(ChimpCommandLine.segmentLength("") == 1)
-    #expect(ChimpCommandLine.segmentLength("Fixture 12") == 3)        // " 12" mit Leerzeichen davor
-    #expect(ChimpCommandLine.segmentLength("Fixture 12 ") == 4)
-    #expect(ChimpCommandLine.segmentLength("Fixture") == 7)
-    #expect(ChimpCommandLine.segmentLength("Record Cue") == 4)
-    #expect(ChimpCommandLine.segmentLength("1.5") == 3)
-}
-
 @Test func chimpFeedbackNamesPagesAndTexts() {
     let a = ChimpAdapter()
     #expect(a.feedback(from: OSCMessage("/chimp/fader/page/name", [.string("Bühne")])) == .label(control: "fader/page", text: "Bühne"))

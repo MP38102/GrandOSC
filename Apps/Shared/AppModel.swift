@@ -4,7 +4,7 @@ import Network
 
 /// Ansichten der App. Jede ist mit einem Tipp erreichbar.
 enum Screen: String, CaseIterable, Identifiable {
-    case overview, playback, faders, keypad, pools, encoder, executors, layout, macros
+    case overview, playback, faders, keypad, pools, encoder, executors, layout
     var id: String { rawValue }
 
     /// Executors: beim Chimp die Executor-Tasten und virtuellen Executoren, bei grandMA3 nur mit Runtime-Plugin (Schalter im Verbindungsdialog, standardmaessig aus).
@@ -12,8 +12,9 @@ enum Screen: String, CaseIterable, Identifiable {
     static func visible(for choice: AdapterChoice, runtime: Bool = false) -> [Screen] {
         allCases.filter { s in
             switch s {
-            case .overview, .macros: choice == .chimp
-            case .executors: choice == .chimp || (choice == .grandma3 && runtime)
+            case .overview: choice == .chimp
+            case .playback: choice != .chimp
+            case .executors: choice == .grandma3 && runtime
             case .layout: choice == .grandma3 && runtime
             default: true
             }
@@ -126,7 +127,8 @@ final class AppModel {
         portText = d.string(forKey: "port.\(c.rawValue)") ?? String(c.defaultPort)
         listenPortText = d.string(forKey: "listen.\(c.rawValue)") ?? c.defaultListenPort.map(String.init) ?? ""
         demoMode = d.object(forKey: "demoMode2") as? Bool ?? AppDefaults.demoMode
-        screen = Screen(rawValue: d.string(forKey: "screen") ?? "") ?? .playback
+        let saved = Screen(rawValue: d.string(forKey: "screen") ?? "") ?? .playback
+        screen = Screen.visible(for: c).contains(saved) ? saved : (c == .chimp ? .overview : .playback)
         names = d.dictionary(forKey: "names.\(c.rawValue)") as? [String: String] ?? [:]
         consoleNames = d.dictionary(forKey: "consoleNames.\(c.rawValue)") as? [String: String] ?? [:]
         page = max(d.integer(forKey: "page.\(c.rawValue)"), 1)
@@ -139,60 +141,9 @@ final class AppModel {
         #endif
     }
 
-    // MARK: Sicherheit und Makros
+    // MARK: Sicherheit
     /// Bediensperre: Alles ausser Entsperren (2 s halten) ist blockiert.
     var locked = false
-    /// Was auf eine Rueckfrage wartet.
-    var pendingMacro: UUID?
-
-    struct Macro: Codable, Identifiable, Equatable {
-        var id = UUID()
-        var name: String
-        var text: String
-    }
-    var macros: [Macro] = {
-        guard let d = UserDefaults.standard.data(forKey: "chimpMacros"), let m = try? JSONDecoder().decode([Macro].self, from: d) else { return [] }
-        return m
-    }() {
-        didSet { defaults.set(try? JSONEncoder().encode(macros), forKey: "chimpMacros") }
-    }
-
-    func saveMacro(_ macro: Macro) -> String? {
-        do { _ = try ChimpMacro.keys(from: macro.text) } catch ChimpMacro.ParseError.unknown(let w) {
-            return String(localized: "Unbekannte Taste: \(w)")
-        } catch ChimpMacro.ParseError.tooLong { return String(localized: "Höchstens \(ChimpMacro.maxKeys) Tasten") }
-        catch { return String(localized: "Tastenfolge ist leer") }
-        var m = macro
-        m.name = ChimpMacro.cleanName(m.name)
-        if m.name.isEmpty { return String(localized: "Name fehlt") }
-        if let i = macros.firstIndex(where: { $0.id == m.id }) { macros[i] = m } else { macros.append(m) }
-        return nil
-    }
-
-    func deleteMacro(_ id: UUID) { macros.removeAll { $0.id == id } }
-
-    /// Startet ein Makro. Enthaelt es Delete oder Move, fragt die App zuerst.
-    func runMacro(_ id: UUID, confirmed: Bool = false) {
-        guard !locked, let m = macros.first(where: { $0.id == id }), let keys = try? ChimpMacro.keys(from: m.text) else { return }
-        if !confirmed, ChimpGuard.needsConfirmation(keys: keys) { pendingMacro = id; return }
-        guard isConnected else { lastError = String(localized: "Nicht verbunden"); return }
-        remember("Makro: \(m.name)")
-        Task { [weak self] in
-            for k in keys {
-                guard let self, self.isConnected else { return }
-                self.send(.namedKey(name: ChimpKey.path(k), pressed: true), record: false)
-                try? await Task.sleep(for: .milliseconds(40))
-                self.send(.namedKey(name: ChimpKey.path(k), pressed: false), record: false)
-                try? await Task.sleep(for: .milliseconds(60))
-            }
-        }
-    }
-
-    func confirmMacro() {
-        guard let id = pendingMacro else { return }
-        pendingMacro = nil
-        runMacro(id, confirmed: true)
-    }
 
     // MARK: Sicherung
     /// Verbindung und MIDI-Belegung als JSON. Namen und Farbschema gehoeren nicht dazu.
@@ -496,17 +447,6 @@ final class AppModel {
         }
     }
 
-    /// Chimp: letzten Befehlsabschnitt loeschen (so viele Anschlaege, wie der Abschnitt lang ist, laut Textzeile des Pults).
-    func deleteSegment() {
-        let n = min(ChimpCommandLine.segmentLength(consoleLine), 40)
-        Task {
-            for _ in 0..<n {
-                backspace()
-                try? await Task.sleep(for: .milliseconds(25))
-            }
-        }
-    }
-
     // MARK: Unterwegs (WLAN-Wechsel, Standby, Verbindungsverlust)
 
     /// Gedrueckt gehaltene Tasten und ihre Loslass-Aktion. Nichts darf am Pult haengen bleiben.
@@ -629,6 +569,7 @@ final class AppModel {
     }
 
     private func resetLiveState() {
+        if !Screen.visible(for: choice, runtime: runtimeActive).contains(screen) { screen = choice == .chimp ? .overview : .playback }
         runtimeState = ConsoleState()
         forgetLevels(); lit = []; history = []; command.clear()
         activeFeature = nil; consoleReportsValues = false; pageLoading = false
