@@ -357,10 +357,16 @@ struct EncoderScreen: View {
                 HStack(spacing: Metric.gap) {
                     ForEach(Self.features, id: \.self) { f in
                         let i = ChimpKey.info[f]
-                        PadKey(title: i?.title ?? f, symbol: i?.symbol, labeled: true, onDown: { model.feature(f) })
+                        PadKey(title: i?.title ?? f, symbol: i?.symbol, lit: model.activeFeature == f, labeled: true, onDown: { model.feature(f) })
                     }
                 }
                 .frame(height: compact ? 40 : 56)
+            }
+            if chimp {
+                // Der Chimp meldet die Merkmalseite nicht per OSC. Gezeigt wird, was hier zuletzt gewaehlt wurde.
+                Text(model.activeFeature.map { String(localized: "Merkmalseite: \(ChimpKey.info[$0]?.title ?? $0) (zuletzt hier gewählt)") }
+                     ?? String(localized: "Merkmalseite unbekannt, am Pult umgeschaltet. Die Encoder-Texte darunter zeigen, was gerade wirkt."))
+                    .font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.7)).lineLimit(2).multilineTextAlignment(.center)
             }
             HStack(spacing: Metric.gap) {
                 PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })

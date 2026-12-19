@@ -161,3 +161,9 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 |---|---|---|
 | Pultansicht Chimp und MA3, Tastenanordnung der Eingabe | Nur simuliert | Simulator, Demo-Modus. |
 | Gehaltene Tasten loslassen, Neuverbinden bei Netzwechsel, Display anlassen | Nicht getestet | Nur im Code. Braucht ein echtes Geraet im WLAN mit Netzwechsel und Sperre. |
+
+## Chimp Rueckmeldung Seitenwechsel und Merkmalseite (2026-12-19)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| Einblendung beim Seitenwechsel, Abgleich nach Seitenwechsel, Merker der Merkmalseite | Nur simuliert (Code geschrieben, Mac-Build offen) | Das Mock-Pult antwortet auf /chimp/sync, ein echter Chimp wurde nie gefragt. |
+| Ob der Chimp bei Seitenwechsel oder Sync Werte und Namen sendet, Encoder-Texte bei Merkmalwechsel am Pult | Nicht getestet | Handbuch nennt nur Pfade. |

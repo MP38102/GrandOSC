@@ -248,7 +248,33 @@ final class AppModel {
         }
     }
 
-    func feature(_ name: String) { send(.tool(.feature(name))) }
+    /// Merkmalseite der Encoder (Intensity, Position, ...), die zuletzt von der App gewaehlt wurde. Das Pult meldet sie nicht per OSC.
+    /// nil = unbekannt (noch nie gewaehlt oder am Pult umgeschaltet, erkennbar an neuen Encoder-Texten).
+    private(set) var activeFeature: String?
+    @ObservationIgnored private var lastFeaturePress = Date.distantPast
+    /// Kurze Einblendung bei Seitenwechsel.
+    private(set) var toast: (id: Int, text: String)?
+    @ObservationIgnored private var toastCount = 0
+    /// Hat das Pult in dieser Sitzung je Fader-Werte gemeldet? Sonst bleibt nur Halten zum Uebernehmen.
+    private(set) var consoleReportsValues = false
+    /// Seite wurde gerade gewechselt und die Antwort des Pults steht noch aus.
+    private(set) var pageLoading = false
+
+    func feature(_ name: String) {
+        activeFeature = name
+        lastFeaturePress = Date()
+        send(.tool(.feature(name)))
+    }
+
+    private func showToast(_ text: String) {
+        toastCount += 1
+        let id = toastCount
+        toast = (id, text)
+        Task {
+            try? await Task.sleep(for: .milliseconds(1300))
+            if toast?.id == id { toast = nil }
+        }
+    }
 
     func changePage(_ delta: Int) {
         switch choice {
@@ -262,6 +288,15 @@ final class AppModel {
             page = max(1, page + delta)
             defaults.set(page, forKey: "page.chimp")
             tap("fader/page/" + (delta > 0 ? "next" : "previous"))
+            showToast(String(localized: "Fader-Seite \(page)") + (currentPageName.map { ": \($0)" } ?? ""))
+            // Das Pult schickt Werte und Namen der neuen Seite nur, wenn es das von sich aus tut. Abgleich anfordern (/chimp/sync).
+            pageLoading = true
+            Task {
+                try? await Task.sleep(for: .milliseconds(250))
+                syncConsole()
+                try? await Task.sleep(for: .milliseconds(1500))
+                pageLoading = false
+            }
         }
     }
 
@@ -381,7 +416,11 @@ final class AppModel {
         case .key(_, let n, let p): if p { lit.insert("k:\(n + 100)") } else { lit.remove("k:\(n + 100)") }
         case .value(let c, let v):
             let p = c.split(separator: "/")
-            if p.count == 2, let n = Int(p[1]) { levels[(p[0] == "master" ? "m:" : "f:") + "\(n)"] = v }
+            if p.count == 2, let n = Int(p[1]) {
+                levels[(p[0] == "master" ? "m:" : "f:") + "\(n)"] = v
+                consoleReportsValues = true
+                pageLoading = false
+            }
         case .label(let c, let text):
             storeConsoleName(control: c, text: text)
         case .led(let c, let on): if on { lit.insert(c) } else { lit.remove(c) }
@@ -409,6 +448,9 @@ final class AppModel {
             id = c   // "programmer/encoder/<n>/text1"
         }
         guard let id else { return }
+        // Neue Encoder-Beschriftung ohne eigenen Tastendruck: am Pult wurde die Merkmalseite gewechselt.
+        if id.hasPrefix("programmer/encoder/"), id.hasSuffix("text1"), let old = consoleNames[id], old != text,
+           Date().timeIntervalSince(lastFeaturePress) > 2 { activeFeature = nil }
         consoleNames[id] = text
         defaults.set(consoleNames, forKey: "consoleNames.\(choice.rawValue)")
     }
@@ -419,6 +461,7 @@ final class AppModel {
 
     private func resetLiveState() {
         forgetLevels(); lit = []; history = []; command.clear()
+        activeFeature = nil; consoleReportsValues = false; pageLoading = false
         consoleLine = ""; executorPageName = nil
         page = max(defaults.integer(forKey: "page.\(choice.rawValue)"), 1)
         consoleNames = defaults.dictionary(forKey: "consoleNames.\(choice.rawValue)") as? [String: String] ?? [:]
@@ -522,7 +565,12 @@ final class AppModel {
         if isActive {
             r.append((nil, String(localized: "Pakete gesendet: \(traffic.sent), zuletzt \(traffic.lastSentAddress ?? "-")")))
             r.append((traffic.received > 0 ? true : nil, String(localized: "Pakete empfangen: \(traffic.received), zuletzt \(traffic.lastReceivedAddress ?? "-")")))
-            if choice == .chimp { r.append((nil, chimpVariantText)) }
+            if choice == .chimp {
+                r.append((consoleReportsValues ? true : nil, consoleReportsValues
+                          ? String(localized: "Das Pult meldet Fader-Werte.")
+                          : String(localized: "Das Pult hat noch keine Fader-Werte gemeldet. Dann hilft nur Halten am Fader.")))
+                r.append((nil, chimpVariantText))
+            }
         }
         return r
     }

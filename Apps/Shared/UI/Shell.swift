@@ -56,6 +56,18 @@ struct Shell: View {
         // Groessere Systemschrift ja, aber nicht so gross, dass das Pultraster zerbricht.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
+        .overlay(alignment: .top) {
+            if let toast = model.toast {
+                Text(verbatim: toast.text).font(.pad(.headline)).padding(.horizontal, 18).padding(.vertical, 10)
+                    .background(theme.palette.accent, in: Capsule()).foregroundStyle(Color.black.opacity(0.85))
+                    .padding(.top, 64).shadow(radius: 8, y: 3)
+                    .transition(.scale(scale: 0.85).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy(duration: 0.25), value: model.toast?.id)
+        #if os(iOS)
+        .sensoryFeedback(.selection, trigger: model.toast?.id)
+        #endif
     }
 
     /// Nur fuer Screenshots: Dialoge direkt beim Start zeigen.
@@ -168,6 +180,7 @@ struct Shell: View {
             step("chevron.left", label: "Vorige Seite") { model.changePage(-1) }
             VStack(spacing: 0) {
                 Text("Seite \(model.page)").font(.pad(.footnote).monospacedDigit()).fixedSize()
+                    .contentTransition(.numericText()).animation(.snappy, value: model.page)
                 if model.choice == .chimp, let name = model.currentPageName {
                     Text(verbatim: name).font(.pad(.caption2)).lineLimit(1).frame(maxWidth: 90)
                 }

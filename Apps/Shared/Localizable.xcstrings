@@ -7013,6 +7013,70 @@
           }
         }
       }
+    },
+    "Das Pult meldet Fader-Werte.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Pult meldet Fader-Werte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The console reports fader values."
+          }
+        }
+      }
+    },
+    "Das Pult hat noch keine Fader-Werte gemeldet. Dann hilft nur Halten am Fader.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Pult hat noch keine Fader-Werte gemeldet. Dann hilft nur Halten am Fader."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The console has not reported fader values yet. Then only holding a fader takes over its value."
+          }
+        }
+      }
+    },
+    "Merkmalseite: %@ (zuletzt hier gewählt)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merkmalseite: %@ (zuletzt hier gewählt)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feature page: %@ (last chosen here)"
+          }
+        }
+      }
+    },
+    "Merkmalseite unbekannt, am Pult umgeschaltet. Die Encoder-Texte darunter zeigen, was gerade wirkt.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merkmalseite unbekannt, am Pult umgeschaltet. Die Encoder-Texte darunter zeigen, was gerade wirkt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feature page unknown, changed on the console. The encoder texts below show what is active."
+          }
+        }
+      }
     }
   }
 }
