@@ -820,12 +820,12 @@ final class AppModel {
     @ObservationIgnored private var framingLast: [String: Double] = [:]
     @ObservationIgnored private var framingPage: Int?
     @ObservationIgnored private var framingChain: Task<Void, Never>?
-    /// Encoder-Einheiten (Wert von `encoder/inc`) fuer den ganzen Framing-Weg: am virtuellen Chimp etwa 360 bis 450 (Wert 0,0026 bis 0,0028 je Einheit), siehe PROTOCOLS.
-    private static let framingUnits = 400.0
+    /// Encoder-Einheiten (Wert von `encoder/inc`) fuer den ganzen Framing-Weg: am virtuellen Chimp 10 Einheiten im Abstand von 0,3 s = 0,0215 Weg, siehe PROTOCOLS.
+    private static let framingUnits = 465.0
 
     /// Framing (Shaper): grandMA3 setzt den Wert per Attributbefehl. Der Chimp hat nur relative Encoder: erst die Shaper-Seite
     /// durch wiederholtes Druecken von `shaper` waehlen, dann Schritte auf den Encoder (ein Schritt etwa 2 %, Wirkung nicht geprueft).
-    func framing(_ axis: FramingAxis, _ value: Double) {
+    func framing(_ axis: FramingAxis, _ value: Double, fast: Bool = false) {
         switch choice {
         case .grandma3: send(.tool(.framing(axis, value)), record: false)
         case .chimp:
@@ -849,13 +849,23 @@ final class AppModel {
                 }
                 var left = steps
                 while left != 0 {
-                    let part = max(min(left, 50), -50)
+                    // Der Chimp beschleunigt schnelle Encoder-Schritte stark (gemessen: 10 Einheiten im Abstand von 0,3 s ergeben
+                    // etwa 0,0215 Wegstrecke, ab 0,12 s Abstand ist der Weg sofort voll). Genaue Werte nur langsam; fast = bis zum Anschlag.
+                    let part = fast ? max(min(left, 50), -50) : max(min(left, 10), -10)
                     send(.encoder(index: enc, delta: part), record: false)
                     left -= part
-                    try? await Task.sleep(for: .milliseconds(15))
+                    try? await Task.sleep(for: .milliseconds(fast ? 15 : 300))
                 }
             }
         }
+    }
+
+    /// Chimp: Encoder sind relativ und melden keinen Stand zurueck. Vor einer Voreinstellung wird der Wert deshalb ueber den Anschlag
+    /// auf 0 gefahren (das Pult deckelt), danach laeuft der Weg von 0 aus.
+    func framingZero(_ axis: FramingAxis) {
+        guard choice == .chimp, let t = ChimpAdapter.framingTarget(axis) else { return }
+        framingLast["\(t.page)/\(t.encoder)"] = 1.15
+        framing(axis, 0, fast: true)
     }
 
     func selectTool(_ name: String) { tap("programmer/select/\(name)") }
