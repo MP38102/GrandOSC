@@ -4,7 +4,7 @@ import Network
 
 /// Ansichten der App. Jede ist mit einem Tipp erreichbar.
 enum Screen: String, CaseIterable, Identifiable {
-    case overview, playback, faders, mix, keypad, pools, encoder, executors, layout
+    case overview, playback, faders, mix, keypad, pools, encoder, shaper, executors, layout
     var id: String { rawValue }
 
     /// Executors: beim Chimp die Executor-Tasten und virtuellen Executoren, bei grandMA3 nur mit Runtime-Plugin (Schalter im Verbindungsdialog, standardmaessig aus).
@@ -817,6 +817,25 @@ final class AppModel {
     }
 
     /// Chimp: Auswahlwerkzeug (all_none, next, previous, even_odd, first_second_half, random, shuffle_selection, invert).
+    @ObservationIgnored private var framingLast: [Int: Double] = [:]
+
+    /// Framing (Shaper): grandMA3 setzt den Wert per Attributbefehl, der Chimp hat nur relative Encoder (ein Schritt etwa 2 %).
+    func framing(_ axis: FramingAxis, _ value: Double) {
+        switch choice {
+        case .grandma3: send(.tool(.framing(axis, value)), record: false)
+        case .chimp:
+            let enc = ChimpAdapter.framingEncoder(axis)
+            let old = framingLast[enc] ?? 0
+            var steps = Int(((value - old) * 50).rounded())
+            framingLast[enc] = old + Double(steps) / 50
+            while steps != 0 {
+                let part = max(min(steps, 5), -5)
+                send(.encoder(index: enc, delta: part), record: false)
+                steps -= part
+            }
+        }
+    }
+
     func selectTool(_ name: String) { tap("programmer/select/\(name)") }
 
     func disconnect() async {

@@ -22,6 +22,16 @@ import Testing
         #expect(p.first?.arguments == [.string("Pan At 50 Tilt At 100#")])
         #expect(!a.supports(tool: .feature) && !a.supports(tool: .tapTempo))
     }
+    @Test func ma3Framing() throws {
+        let a = GrandMA3Adapter()
+        let m = try a.messages(for: .tool(.framing(.bladeA(2), 0.5)))
+        #expect(m.first?.arguments == [.string("Attribute \"Blade2A\" At 50")])
+        let r = try a.messages(for: .tool(.framing(.shaperRotation, 1)))
+        #expect(r.first?.arguments == [.string("Attribute \"ShaperRot\" At 100")])
+        #expect(throws: AdapterError.self) { try a.messages(for: .tool(.framing(.bladeB(5), 0))) }
+        #expect(!ChimpAdapter().supports(tool: .framing))
+        #expect(ChimpAdapter.framingEncoder(.bladeRotation(3)) == 3)
+    }
     @Test func ma3SendetAttributeUeberCmd() throws {
         let a = GrandMA3Adapter()
         let c = try a.messages(for: .tool(.color(red: 1, green: 0.5, blue: 0)))

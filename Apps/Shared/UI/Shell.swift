@@ -11,6 +11,7 @@ extension Screen {
         case .keypad: "Eingabe"
         case .pools: "Pools"
         case .encoder: "Encoder"
+        case .shaper: "Shaper"
         case .executors: "Executors"
         case .layout: "Layout"
         }
@@ -24,6 +25,7 @@ extension Screen {
         case .keypad: "circle.grid.3x3"
         case .pools: "square.grid.3x2"
         case .encoder: "dial.medium"
+        case .shaper: "crop"
         case .executors: "rectangle.split.3x3"
         case .layout: "square.grid.3x3.topleft.filled"
         }
@@ -145,6 +147,7 @@ struct Shell: View {
             case .keypad: KeypadScreen()
             case .pools: PoolScreen()
             case .encoder: EncoderScreen()
+            case .shaper: ShaperScreen()
             case .executors where model.runtimeActive: ExecutorScreen()
             case .layout where model.runtimeActive: LayoutScreen()
             case .executors, .layout: PlaybackScreen()

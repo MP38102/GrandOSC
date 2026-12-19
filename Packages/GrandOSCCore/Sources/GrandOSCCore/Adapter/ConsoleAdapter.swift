@@ -62,20 +62,27 @@ public enum RuntimeRequest: Equatable, Sendable {
     case goodbye
 }
 
+/// Framing-Achsen eines Fixtures (Blendenschieber, "Shaper"): Messer 1 bis 4 mit je zwei Enden A und B, Drehung je Messer, Gesamtdrehung.
+public enum FramingAxis: Equatable, Sendable {
+    case bladeA(Int), bladeB(Int), bladeRotation(Int), shaperRotation
+}
+
 /// Programmer-Werkzeuge der App. Werte normiert 0...1, Merkmalnamen wie in der Chimp-Anleitung (intensity, position, color, gobo ...).
 public enum ToolAction: Equatable, Sendable {
     case tapTempo(bpm: Double)
     case color(red: Double, green: Double, blue: Double)
     case panTilt(pan: Double, tilt: Double)
     case feature(String)
+    case framing(FramingAxis, Double)
 
-    public enum Kind: String, CaseIterable, Sendable { case tapTempo, color, panTilt, feature }
+    public enum Kind: String, CaseIterable, Sendable { case tapTempo, color, panTilt, feature, framing }
     public var kind: Kind {
         switch self {
         case .tapTempo: .tapTempo
         case .color: .color
         case .panTilt: .panTilt
         case .feature: .feature
+        case .framing: .framing
         }
     }
     /// Beispielaktion zum Pruefen, ob ein Adapter das Werkzeug kennt.
@@ -85,6 +92,7 @@ public enum ToolAction: Equatable, Sendable {
         case .color: .color(red: 1, green: 0, blue: 0)
         case .panTilt: .panTilt(pan: 0.5, tilt: 0.5)
         case .feature: .feature("gobo")
+        case .framing: .framing(.bladeA(1), 0.5)
         }
     }
 }

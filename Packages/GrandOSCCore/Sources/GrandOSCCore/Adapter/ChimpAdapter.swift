@@ -114,6 +114,17 @@ public struct ChimpAdapter: ConsoleAdapter {
 
     // MARK: Dokumentierte Pfade
 
+    /// Encoder, auf dem ein Framing-Wert am Chimp erwartet wird (Annahme, nicht belegt): Die Shaper-Seite ordnet je Messerpaar
+    /// Ende A, Ende B, Drehung und Gesamtdrehung den Encodern 1 bis 4 zu. Das Messerpaar waehlt man am Pult. Encoder sind nur relativ.
+    public static func framingEncoder(_ axis: FramingAxis) -> Int {
+        switch axis {
+        case .bladeA: 1
+        case .bladeB: 2
+        case .bladeRotation: 3
+        case .shaperRotation: 4
+        }
+    }
+
     private static let keypadKeys: Set<String> = [
         "record", "edit", "delete", "copy", "move", "name", "open", "select", "link", "load", "off", "skip", "goto",
         "time", "fixture", "group", "preset", "cuelist", "cue", "effect", "minus", "plus", "thru", "full", "at",
@@ -199,7 +210,7 @@ public struct ChimpAdapter: ConsoleAdapter {
             case .panTilt(let pan, let tilt):
                 // Pfad gesichert (Handbuch, "0 < 1" XY). Zwei Zahlen als Argumente ist eine Annahme, nicht belegt.
                 return [OSCMessage("/chimp/programmer/pan_tilt", [num(min(max(pan, 0), 1)), num(min(max(tilt, 0), 1))])]
-            case .tapTempo, .color:
+            case .tapTempo, .color, .framing:
                 // Kein OSC-Pfad: Tempo nur per MIDI (Note 100 bis 102), Farbe nur als Merkmalwahl.
                 throw AdapterError.unsupported
             }
