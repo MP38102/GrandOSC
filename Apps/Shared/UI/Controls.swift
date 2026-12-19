@@ -9,7 +9,7 @@ import AppKit
 /// Masse des Designsystems (DESIGN.md).
 enum Metric {
     static let gap: CGFloat = 8
-    static let radius: CGFloat = 10
+    static let radius: CGFloat = 7
     static let touch: CGFloat = 48
 }
 
@@ -24,7 +24,7 @@ extension EnvironmentValues {
 
 extension Font {
     /// Skaliert mit der Textgroesse des Systems.
-    static func pad(_ style: TextStyle = .subheadline) -> Font { .system(style, design: .rounded, weight: .semibold) }
+    static func pad(_ style: TextStyle = .subheadline) -> Font { .system(style, design: .default, weight: .medium) }
 }
 
 /// Die eine Taste der App: meldet Druecken und Loslassen getrennt.
@@ -68,7 +68,7 @@ struct PadKey: View {
             .foregroundStyle(filled ? Color.black.opacity(0.85) : tint == Theme.error ? Theme.error : theme.palette.legend)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(filled ? color.opacity(pressed ? 0.75 : 1) : theme.palette.key, in: RoundedRectangle(cornerRadius: Metric.radius))
-            .overlay(RoundedRectangle(cornerRadius: Metric.radius).strokeBorder(color.opacity(filled ? 0 : 0.28)))
+            .overlay(RoundedRectangle(cornerRadius: Metric.radius).strokeBorder(theme.palette.legend.opacity(filled ? 0 : 0.12), lineWidth: 0.75))
             .overlay(alignment: .top) {
                 // LED ueber der Taste wie am Pult: leuchtet bei aktiver Taste.
                 Capsule().fill(lit ? color : Color.black.opacity(0.6)).frame(width: 14, height: 3).padding(.top, 3)
