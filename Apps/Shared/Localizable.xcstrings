@@ -289,23 +289,23 @@
         }
       }
     },
+    "Acht": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Figure eight"
+          }
+        }
+      }
+    },
     "Akzentfarbe": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Accent color"
-          }
-        }
-      }
-    },
-    "Alle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All"
           }
         }
       }
@@ -1580,6 +1580,17 @@
         }
       }
     },
+    "Drehung": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotation"
+          }
+        }
+      }
+    },
     "Drei Geräte im selben WLAN bilden zusammen ein grandMA3 full-size. Die gemeinsame Seite wird synchronisiert, die Executor-Seite im Pult schaltest Du weiter am Pult selbst.": {
       "localizations": {
         "de": {
@@ -2463,6 +2474,17 @@
         }
       }
     },
+    "Feld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pad"
+          }
+        }
+      }
+    },
     "Fenster öffnen": {
       "localizations": {
         "de": {
@@ -2495,17 +2517,6 @@
         }
       }
     },
-    "Fixture-Raster": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fixture grid"
-          }
-        }
-      }
-    },
     "Fixtures": {
       "localizations": {
         "de": {
@@ -2534,6 +2545,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Float"
+          }
+        }
+      }
+    },
+    "Form": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shape"
+          }
+        }
+      }
+    },
+    "Formfläche": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shape area"
           }
         }
       }
@@ -2833,6 +2866,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Groups"
+          }
+        }
+      }
+    },
+    "Größe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size"
           }
         }
       }
@@ -3383,6 +3427,17 @@
         }
       }
     },
+    "Kreis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circle"
+          }
+        }
+      }
+    },
     "LAEUFT": {
       "localizations": {
         "de": {
@@ -3709,6 +3764,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Light: built-in DMX engine (scenes, chasers, effects)"
+          }
+        }
+      }
+    },
+    "Linie": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line"
           }
         }
       }
@@ -5057,6 +5123,17 @@
         }
       }
     },
+    "Position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
+          }
+        }
+      }
+    },
     "Presets": {
       "localizations": {
         "en": {
@@ -5394,6 +5471,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grid"
+          }
+        }
+      }
+    },
+    "Rechteck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rectangle"
           }
         }
       }
@@ -6171,17 +6259,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Column %lld"
-          }
-        }
-      }
-    },
-    "Spalten": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Columns"
           }
         }
       }
