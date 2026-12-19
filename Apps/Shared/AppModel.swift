@@ -303,11 +303,7 @@ final class AppModel {
     }
 
     /// Drehgeber: relative Schritte.
-    /// Aufsummierte Schritte je Encoder (1-basiert), nur zur Anzeige des Rings.
-    private(set) var encoderTicks: [Int: Int] = [:]
-
     func turnEncoder(chimp index: Int, attribute: String, steps: Int) {
-        encoderTicks[index, default: 0] += steps
         switch choice {
         case .chimp: send(.encoder(index: index, delta: steps), record: false)
         // An onPC 2.5.1.1 fuer Dimmer, Pan und Tilt belegt.

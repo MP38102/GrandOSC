@@ -377,7 +377,7 @@ struct EncoderScreen: View {
                         let i = ChimpKey.info[f]
                         PadKey(title: i?.title ?? f, symbol: i?.symbol, lit: model.activeFeature == f, labeled: true, onDown: { model.feature(f) })
                     }
-                    Rectangle().fill(.clear).frame(width: 12)
+                    Color.clear.frame(width: 12)
                     PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
                     PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
                 }
