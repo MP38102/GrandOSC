@@ -19,16 +19,18 @@ enum AdapterChoice: String, CaseIterable, Identifiable {
     /// grandMA3 sendet die Rueckmeldung an den Port der OSC-Zeile, also denselben, auf den die App sendet.
     var defaultListenPort: UInt16? { self == .chimp ? 9000 : 8000 }
 
-    func makeAdapter(demo: Bool, chimp: ChimpVariant = ChimpVariant()) -> any ConsoleAdapter {
+    func makeAdapter(demo: Bool, chimp: ChimpVariant = ChimpVariant(), runtime: Bool = false) -> any ConsoleAdapter {
         switch self {
+        case .grandma3 where runtime: GrandMA3RuntimeAdapter(base: GrandMA3Adapter(profile: demo ? .simulationDemo : .default))
         case .grandma3: GrandMA3Adapter(profile: demo ? .simulationDemo : .default)
         case .chimp: ChimpAdapter(profile: ChimpProfile(variant: chimp))
         }
     }
 
     /// SIMULATION: das passende Mock-Pult fuer den Demo-Modus.
-    func makeMock() -> MockConsoleServer {
+    func makeMock(runtime: Bool = false) -> MockConsoleServer {
         switch self {
+        case .grandma3 where runtime: MockConsoleServer(kind: .udp, responder: MockRuntime().responder)
         case .grandma3: MockConsoleServer(kind: .udp, responder: MockResponders.grandMA3())
         case .chimp: MockConsoleServer(kind: .udp, responder: MockResponders.chimp())
         }

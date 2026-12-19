@@ -28,6 +28,11 @@ struct ConnectSheet: View {
                     }
                     .pickerStyle(.segmented).labelsHidden()
                     Toggle("Demo ohne Pult", isOn: $model.demoMode).disabled(model.isActive)
+                    if model.choice == .grandma3 {
+                        Toggle("Runtime-Plugin nutzen (optional)", isOn: $model.useRuntime).disabled(model.isActive)
+                        Text("Aus: reines OSC, kein Plugin nötig. An: Executor-Kacheln und Layout-Ansicht, wenn die GrandOSC-Plugins am Pult laufen.")
+                            .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    }
                     if !model.demoMode {
                         LabeledContent("IP-Adresse") { field("192.168.0.10", $model.host) }
                         LabeledContent("Sendeport") { field("8000", $model.portText) }

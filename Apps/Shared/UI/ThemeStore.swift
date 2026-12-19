@@ -62,6 +62,11 @@ final class ThemeStore {
         }
     }
 
+    /// Dauer eines Farbumlaufs der Ansichtsleiste in Sekunden, 0 = aus.
+    var accentCycle: Double = UserDefaults.standard.double(forKey: "deskThemeCycle") {
+        didSet { UserDefaults.standard.set(accentCycle, forKey: "deskThemeCycle") }
+    }
+
     func setOverrides(legend: UInt32?, accent: UInt32?) {
         legendOverride = legend; accentOverride = accent
         let d = UserDefaults.standard
@@ -90,6 +95,11 @@ struct ThemeColorsEditor: View {
                     supportsOpacity: false)
         ColorPicker("Akzentfarbe", selection: binding(\.accent, current: theme.accentOverride) { theme.setOverrides(legend: theme.legendOverride, accent: $0) },
                     supportsOpacity: false)
+        Picker("Farbwechsel", selection: Binding(get: { theme.accentCycle }, set: { theme.accentCycle = $0 })) {
+            Text("Aus").tag(0.0)
+            Text("Langsam").tag(40.0)
+            Text("Mittel").tag(15.0)
+        }
         if theme.legendOverride != nil || theme.accentOverride != nil {
             Button("Farben zurücksetzen") { theme.setOverrides(legend: nil, accent: nil) }
         }

@@ -6949,6 +6949,126 @@
           }
         }
       }
+    },
+    "Jog": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jog"
+          }
+        }
+      }
+    },
+    "Jog-Rad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jog wheel"
+          }
+        }
+      }
+    },
+    "Jog dreht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jog turns"
+          }
+        }
+      }
+    },
+    "Farbwechsel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color shift"
+          }
+        }
+      }
+    },
+    "Langsam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow"
+          }
+        }
+      }
+    },
+    "Mittel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium"
+          }
+        }
+      }
+    },
+    "Warte auf das Runtime-Plugin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the runtime plugin"
+          }
+        }
+      }
+    },
+    "Diese Ansicht füllt sich nur, wenn die GrandOSC-Plugins am Pult laufen. Ohne Plugin bleibt sie leer, alles andere funktioniert wie sonst.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This view only fills when the GrandOSC plugins run on the desk. Without a plugin it stays empty, everything else works as usual."
+          }
+        }
+      }
+    },
+    "Neu abfragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask again"
+          }
+        }
+      }
+    },
+    "Presets": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presets"
+          }
+        }
+      }
+    },
+    "Runtime-Plugin nutzen (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use runtime plugin (optional)"
+          }
+        }
+      }
+    },
+    "Aus: reines OSC, kein Plugin nötig. An: Executor-Kacheln und Layout-Ansicht, wenn die GrandOSC-Plugins am Pult laufen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off: plain OSC, no plugin needed. On: executor tiles and layout view when the GrandOSC plugins run on the desk."
+          }
+        }
+      }
     }
   }
 }

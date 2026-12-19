@@ -322,6 +322,8 @@ struct EncoderScreen: View {
     @Environment(\.padCompact) private var compact
     @State private var coarse = false
     @State private var padArmed = false
+    @State private var jog = false
+    @State private var jogTarget = 0
 
     private static let features = ["intensity", "position", "color", "gobo", "beam", "shaper", "control", "special"]
 
@@ -341,6 +343,7 @@ struct EncoderScreen: View {
             HStack(spacing: Metric.gap) {
                 PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
                 PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
+                PadKey(title: String(localized: "Jog"), symbol: "arrow.triangle.2.circlepath", lit: jog, onDown: { jog.toggle() })
                 if chimp {
                     PadKey(title: String(localized: "Pan/Tilt"), symbol: "scope", lit: padArmed, onDown: { padArmed.toggle() })
                 }
@@ -362,7 +365,22 @@ struct EncoderScreen: View {
                     if chimp, wide {
                         XYPad(armed: padArmed) { model.panTilt($0, $1) }.frame(maxWidth: g.size.width * 0.3)
                     }
+                    if jog { jogPanel(titles: titles, chimp: chimp).frame(maxWidth: wide ? g.size.width * 0.34 : g.size.width * 0.45) }
                 }
+            }
+        }
+    }
+
+    /// Jog-Rad mit Wahl des Encoders, den es dreht.
+    private func jogPanel(titles: [String], chimp: Bool) -> some View {
+        let i = min(jogTarget, titles.count - 1)
+        return VStack(spacing: 8) {
+            Picker("Jog dreht", selection: $jogTarget) {
+                ForEach(titles.indices, id: \.self) { Text(verbatim: titles[$0]).tag($0) }
+            }
+            .pickerStyle(.menu)
+            JogWheel(tint: theme.palette.groups[i % theme.palette.groups.count]) {
+                model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0 * (coarse ? 5 : 1))
             }
         }
     }
