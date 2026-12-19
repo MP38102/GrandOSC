@@ -209,3 +209,9 @@ Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp
 - Grand-Master-Rad im Tab "Fader + Knobs" (grandMA3): schaltet den Grand Master in 2-Prozent-Schritten ueber denselben Weg wie der Master-Fader. Ohne gemeldeten Stand (Demo, oder Pult meldet nichts) bleibt das Rad stumm und zeigt "?". Nur gebaut und im Simulator angezeigt, Wirkung nicht geprueft.
 - Lokalisierung: alle 502 Texte haben eine englische Fassung (per Skript geprueft).
 - Mac-Fenster-Screenshots (nur App-Fenster, Demo, via -showcase): docs/screenshots/20261219-mac/.
+
+## Farbwaehler, Position 2x2, luftigeres Pult (2026-12-19)
+- Farbwaehler (Encoder-Tab, Merkmal Color und grandMA3): Reiter Raster, Spektrum, Regler (RGB). Senden begrenzt auf alle 70 ms beim Wischen. Nur im iPad-Simulator (Demo) geprueft: Anzeige und Bedienung. Wirkung am echten Chimp/grandMA3: nicht getestet.
+- Position beim Chimp: vier Encoder in 2x2, daneben das Pan/Tilt-Feld. Simulator geprueft.
+- Pult-Tab: je Element ein Abstand, Anzeige geprueft (iPad hoch/quer). Nur Simulator.
+- Nicht umgesetzt: Eingabe-Tastenlayout nach grauem Referenzbild (Bild nicht lesbar), Fixtures-/Magic-Sheet-Ansicht (folgt).

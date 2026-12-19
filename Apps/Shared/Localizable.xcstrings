@@ -2367,6 +2367,17 @@
         }
       }
     },
+    "Farbspektrum": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color spectrum"
+          }
+        }
+      }
+    },
     "Farbwahl": {
       "localizations": {
         "de": {
@@ -5354,6 +5365,17 @@
         }
       }
     },
+    "Raster": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid"
+          }
+        }
+      }
+    },
     "Rechts: Programmer": {
       "localizations": {
         "de": {
@@ -5382,6 +5404,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Right-click or long-press a scene to edit it."
+          }
+        }
+      }
+    },
+    "Regler": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sliders"
           }
         }
       }
@@ -6148,6 +6181,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save as ..."
+          }
+        }
+      }
+    },
+    "Spektrum": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spectrum"
           }
         }
       }

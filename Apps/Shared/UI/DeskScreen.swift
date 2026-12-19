@@ -55,12 +55,15 @@ struct DeskScreen: View {
     @ViewBuilder private func cell(_ w: PanelWidget, unit: CGFloat) -> some View {
         switch w.kind {
         case .label: label(w, unit: unit)
-        case .button: key(w, unit: unit)
-        case .toggle: key(w, unit: unit)
-        case .fader: fader(w)
-        case .encoder: encoder(w, unit: unit)
+        // Luft zwischen den Elementen: jede Zelle bekommt einen Rand, damit nichts an der Nachbarzelle klebt.
+        case .button: key(w, unit: unit).padding(gap(unit))
+        case .toggle: key(w, unit: unit).padding(gap(unit))
+        case .fader: fader(w).padding(.horizontal, gap(unit) * 1.4).padding(.vertical, gap(unit))
+        case .encoder: encoder(w, unit: unit).padding(gap(unit) * 1.5)
         }
     }
+
+    private func gap(_ unit: CGFloat) -> CGFloat { min(max(unit * 0.55, 2), 9) }
 
     private func clean(_ title: String) -> String {
         var t = title

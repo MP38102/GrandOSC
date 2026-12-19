@@ -430,7 +430,8 @@ struct EncoderScreen: View {
             }
             GeometryReader { g in
                 let wide = g.size.width > g.size.height
-                let columns = wide ? (chimp ? titles.count : (titles.count + 1) / 2) : 2
+                // Position beim Chimp: Pan/Tilt-Feld daneben, die vier Encoder in zwei Reihen zu je zwei.
+                let columns = wide ? (chimp ? (side == .pan ? 2 : titles.count) : (titles.count + 1) / 2) : 2
                 let rows = (titles.count + columns - 1) / columns
                 let layout = wide ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 12))
                 layout {
