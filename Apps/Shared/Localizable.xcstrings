@@ -7070,6 +7070,56 @@
         }
       }
     },
+    "Hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "Plugins": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugins"
+          }
+        }
+      }
+    },
+    "Plugin-Dateien exportieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export plugin files"
+          }
+        }
+      }
+    },
+    "Plugin-Dateien nicht in der App gefunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugin files not found in the app"
+          }
+        }
+      }
+    },
+    "Optional. Die sechs Dateien nach gma3_library/datapools/plugins/GrandOSC kopieren und im Plugin-Pool importieren. Ohne Plugin läuft alles über reines OSC.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Copy the six files to gma3_library/datapools/plugins/GrandOSC and import them in the plugin pool. Without a plugin everything runs over plain OSC."
+          }
+        }
+      }
+    },
     "Unterwegs": {
       "localizations": {
         "de": {
