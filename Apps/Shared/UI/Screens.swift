@@ -48,7 +48,7 @@ struct PlaybackScreen: View {
     var body: some View {
         HStack(spacing: Metric.gap * 2) {
             BankedRow(count: 10, trailing: model.choice == .grandma3 ? 1 : 0) { column($0) }
-            // Der Chimp hat keinen Grand Master. Seine Master 1 bis 4 stehen in der Fader-Ansicht.
+            // Der Chimp hat keinen Grand Master. Seine vier Special Faders (s1 bis s4) stehen in der Fader-Ansicht.
             if model.choice == .grandma3 {
                 VStack(spacing: Metric.gap) {
                     TapeLabel(id: "m:1", fallback: "Master", tint: theme.palette.legend)
@@ -92,24 +92,25 @@ struct FaderScreen: View {
     @Environment(ThemeStore.self) private var theme
 
     var body: some View {
-        VStack(spacing: Metric.gap * 2) {
-            row(first: model.choice == .chimp ? 1 : 201)
-            row(first: model.choice == .chimp ? 16 : 301)
-            // Chimp: die vier Master laut OSC-Liste (Rolle der Master am Pult ist nicht belegt).
-            if model.choice == .chimp { masters }
+        HStack(spacing: Metric.gap * 2) {
+            VStack(spacing: Metric.gap * 2) {
+                row(first: model.choice == .chimp ? 1 : 201)
+                row(first: model.choice == .chimp ? 16 : 301)
+            }
+            // Chimp: die vier Special Faders ganz rechts am Pult (Tasten s1 bis s4), OSC-Pfade master/1 bis 4.
+            if model.choice == .chimp { specials.frame(width: 4 * 52 + 3 * 4) }
         }
     }
 
-    private var masters: some View {
-        HStack(spacing: Metric.gap) {
+    private var specials: some View {
+        HStack(spacing: 4) {
             ForEach(1...4, id: \.self) { i in
                 VStack(spacing: 6) {
-                    TapeLabel(id: "m:\(i)", fallback: "Master \(i)", tint: theme.palette.legend)
+                    TapeLabel(id: "m:\(i)", fallback: "S\(i)", tint: theme.palette.legend)
                     LevelFader(id: "m:\(i)", tint: theme.palette.accent)
                 }
             }
         }
-        .frame(maxHeight: 150)
     }
 
     private func row(first: Int) -> some View {

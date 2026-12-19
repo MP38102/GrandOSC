@@ -150,7 +150,7 @@ private struct SurfaceBuilder {
 
     /// Infinity Chimp 300.G2, Draufsicht. Kein Info-Display: Status zeigt die Leiste oben in der App.
     /// Links 10 Executor-Spalten (Go, Fader, Flash), in der Mitte vier grosse Encoder, Funktionsblock 3 x 5 und
-    /// Ziffernblock 4 x 5, darunter eine durchgehende Tastenreihe. Rechts Blind/Hlt/Fan, Off/Clear/Home und vier Master.
+    /// Ziffernblock 4 x 5, darunter eine durchgehende Tastenreihe. Rechts Blind/Hlt/Fan, Off/Clear/Home und vier Special Faders.
     /// Pfade laut docs/PROTOCOLS.md. Pause ist eine eigene Taste (Executor 1), die Merkmal-/Auswahltasten sind hier nicht abgebildet.
     mutating func chimpDesk() {
         newPage("Pult", cols: 132, rows: 66)
@@ -174,13 +174,13 @@ private struct SurfaceBuilder {
             [("1", "1"), ("2", "2"), ("3", "3"), ("-", "minus")], [("0", "0"), (".", "dot"), ("At", "at"), ("Enter", "enter")],
             [("Full", "full"), ("Back", "backspace"), ("/", "fw_slash"), ("Skip", "skip")]]
         for (r, line) in num.enumerated() { keyRow(line.map { ($0.0, k($0.1)) }, x: 76, y: 18 + r * 8, step: 7, w: 7, h: 8) }
-        // Rechts: Tastenblock 3 x 2 und vier Master mit Skala auf gleicher Hoehe wie die Playback-Fader
+        // Rechts: Tastenblock 3 x 2 und vier Special Faders (s1 bis s4) mit Skala auf gleicher Hoehe wie die Playback-Fader
         keyRow([("Blind", .namedKey("programmer/blind/btn")), ("Hlt", .namedKey("programmer/highlight/btn")), ("Fan", .namedKey("programmer/fan/btn"))],
                x: 107, y: 3, step: 7, w: 7, h: 7)
         keyRow([("Off", k("off")), ("Clear", .namedKey("programmer/clear/btn")), ("Home", k("home"))], x: 107, y: 10, step: 7, w: 7, h: 7)
         for i in 0..<4 {
-            add(.fader, "~M\(i + 1)" + (i == 0 ? "*" : ""), .namedFader("master/\(i + 1)"), 107 + i * 6, 18, 5, 40)
-            add(.button, "\(i + 11)", .namedKey("master/\(i + 1)/flash"), 107 + i * 6, 59, 5, 7)
+            add(.fader, "~S\(i + 1)" + (i == 0 ? "*" : ""), .namedFader("master/\(i + 1)"), 107 + i * 6, 18, 5, 40)
+            add(.button, "S\(i + 1)", .namedKey("master/\(i + 1)/flash"), 107 + i * 6, 59, 5, 7)
         }
         // Durchgehende untere Reihe unter dem Mittelblock, Pause gehoert zu Executor 1
         keyRow([("Shift", k("shift")), ("Set", k("set")), ("Goto", k("goto")), ("Time", k("time")), ("Select", k("select")),
