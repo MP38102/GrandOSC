@@ -188,3 +188,9 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 - Automatisiert: `ChimpMacroTests` (Tastenfolgen parsen, Namen kuerzen, Delete/Move-Schutz), 169 Tests im Paket.
 - Nur simuliert (iPad-Simulator, Demo): Makro anlegen und ausfuehren, Validierungsmeldung, Bediensperre mit 2 s Halten zum Entsperren.
 - Nicht getestet: Makro mit Delete/Move (Rueckfrage) in der Oberflaeche, Ausfuehrung am echten Chimp. Hardware: nie am Pult geprueft.
+
+## Chimp: iPad quer, Warnleiste (2026-12-19)
+- Nur simuliert (iPad-Simulator, Querformat, Demo): Pult, Executors, Encoder, Pools, Makros angeschaut und bedient, Screenshots in docs/screenshots/20261219-ipad-quer/.
+- Warnleiste bei Verbindungsverlust (`connectionAlarm`): gebaut, macOS und iOS kompilieren. In der Oberflaeche nicht ausgeloest, weil der Demo-Modus keinen Verbindungsverlust simuliert.
+- Delete-Rueckfrage in der Oberflaeche nicht ausgeloest: Der Demo-Chimp meldet keine Kommandozeile zurueck. Nur Logik getestet.
+- Nur am echten Pult oder per TestFlight pruefbar: alle Chimp-Adressen, Rueckmeldungen, Haptik, Verhalten bei WLAN-Wechsel, Makros am Pult.

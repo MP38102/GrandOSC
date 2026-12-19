@@ -64,6 +64,19 @@ struct Shell: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
         .overlay { if model.locked { LockOverlay() } }
+        .overlay(alignment: .bottom) {
+            if model.connectionAlarm {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                    Text(verbatim: model.statusText).font(.pad(.headline))
+                }
+                .padding(.horizontal, 18).padding(.vertical, 10)
+                .background(Theme.error, in: Capsule()).foregroundStyle(.white)
+                .padding(.bottom, 14).shadow(radius: 8, y: 3).allowsHitTesting(false)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy(duration: 0.25), value: model.connectionAlarm)
         .alert("Makro ausführen?", isPresented: Binding(get: { model.pendingMacro != nil }, set: { if !$0 { model.pendingMacro = nil } })) {
             Button("Ausführen", role: .destructive) { model.confirmMacro() }
             Button("Abbrechen", role: .cancel) { model.pendingMacro = nil }

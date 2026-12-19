@@ -53,14 +53,14 @@ struct MacroScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Metric.gap)], spacing: Metric.gap) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: Metric.gap)], spacing: Metric.gap) {
                         ForEach(model.macros) { m in
                             Button { model.runMacro(m.id) } label: {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(verbatim: m.name).font(.pad(.subheadline))
-                                    Text(verbatim: m.text).font(.system(.caption2, design: .monospaced)).lineLimit(2).opacity(0.7)
+                                    Text(verbatim: m.name).font(.pad(.headline))
+                                    Text(verbatim: m.text).font(.system(.caption2, design: .monospaced)).lineLimit(3).opacity(0.7)
                                 }
-                                .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading).padding(10)
+                                .frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading).padding(14)
                                 .background(theme.palette.key, in: RoundedRectangle(cornerRadius: Metric.radius))
                             }
                             .buttonStyle(.plain)
@@ -72,9 +72,12 @@ struct MacroScreen: View {
                     }
                 }
             }
+            Text("Makro lange drücken zum Bearbeiten oder Löschen.")
+                .font(.footnote).foregroundStyle(Theme.textMuted).frame(maxWidth: .infinity, alignment: .leading)
             PadKey(title: String(localized: "Neues Makro"), symbol: "plus", strong: true, labeled: true,
                    onDown: { editing = AppModel.Macro(name: "", text: ""); isNew = true; error = nil })
-                .frame(height: Metric.touch)
+                .frame(maxWidth: 320, minHeight: Metric.touch, maxHeight: Metric.touch)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .sheet(item: $editing) { m in MacroEditor(macro: m, isNew: isNew, close: { editing = nil }) }
     }
