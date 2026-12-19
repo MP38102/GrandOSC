@@ -24,9 +24,9 @@ struct DeskScreen: View {
             let fit = min(g.size.width / cols, g.size.height / rows)
             // Zu schmal (iPhone hoch): feste, lesbare Groesse und seitlich wischen statt winzig verkleinern.
             let scrolls = fit < Self.minUnit * 0.7
-            // Sonst die ganze Flaeche nutzen: das Raster darf je Richtung bis 1,6-fach gestreckt werden, damit kein Platz verfallen bleibt.
-            let ux = scrolls ? min(g.size.height / rows, Self.minUnit) : min(g.size.width / cols, g.size.height / rows * 1.6)
-            let uy = scrolls ? ux : min(g.size.height / rows, ux * 1.6)
+            // Sonst die ganze Flaeche nutzen: das Raster darf je Richtung bis 1,12-fach gestreckt (nichts langgezogen) werden, damit kein Platz verfallen bleibt.
+            let ux = scrolls ? min(g.size.height / rows, Self.minUnit) : min(g.size.width / cols, g.size.height / rows * 1.12)
+            let uy = scrolls ? ux : min(g.size.height / rows, ux * 1.12)
             let unit = min(ux, uy)
             let w = ux * cols, h = uy * rows
             let canvas = ZStack(alignment: .topLeading) {

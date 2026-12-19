@@ -49,7 +49,7 @@ public enum MockResponders {
             }
             if a.hasPrefix("/chimp/programmer/keypad/"), pressed {
                 let key = a.split(separator: "/").last.map(String.init) ?? ""
-                return [OSCMessage("/chimp/programmer/commandline/content", [.string("SIM " + key)])]
+                return [OSCMessage("/chimp/programmer/commandline/content", [.string(key.capitalized)])]
             }
             if a == "/chimp/sync", pressed {
                 // SIMULATION: Annahme, dass das Pult beim Abgleich Namen und Texte schickt.
@@ -72,7 +72,7 @@ public enum MockResponders {
                 return [OSCMessage("/chimp/fader/page/name", [.string(a.hasSuffix("next") ? "Nächste" : "Vorige")])]
             }
             if a.hasPrefix("/chimp/fader/"), a.hasSuffix("/value") {
-                return [OSCMessage(String(a.dropLast(5)) + "name", [.string("SIM Fader")])]
+                return [OSCMessage(String(a.dropLast(5)) + "name", [.string("Fader")])]
             }
             return []
         }

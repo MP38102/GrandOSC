@@ -33,7 +33,7 @@ private func feed(_ messages: [OSCMessage], into state: inout ConsoleState) -> S
     #expect(!changes.contains(.needsRefresh))
     #expect(state.executors.count == 60)
     let e = state.executors[ExecutorID(page: 1, number: 201)]
-    #expect(e?.name == "SIM Szene 201")
+    #expect(e?.name == "Szene 201")
     #expect(e?.color == ConsoleColor(rgb: 0x20C0B0))
     #expect(state.executors[ExecutorID(page: 1, number: 215)]?.assigned == false)
     #expect(state.slots[.group]?.count == 8)
@@ -41,7 +41,7 @@ private func feed(_ messages: [OSCMessage], into state: inout ConsoleState) -> S
     #expect(state.layout?.complete == true)
     #expect(state.layout?.cells.count == 100)
     #expect(state.layout?.cells[12]?.label == "212")
-    #expect(state.prompt == "Admin[SIM]>")
+    #expect(state.prompt == "Admin>")
 }
 
 @Test func lostPacketAsksForRefresh() {

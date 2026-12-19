@@ -56,7 +56,7 @@ public final class MockRuntime: @unchecked Sendable {
             if pressed { active.insert(n) } else { active.remove(n) }
             return [executor(n)]
         case .command(let line):
-            return [OSCMessage("/gosc/history", [.string("SIM: " + line)])] + execute(line)
+            return [OSCMessage("/gosc/history", [.string(line)])] + execute(line)
         default:
             return []
         }
@@ -99,7 +99,7 @@ public final class MockRuntime: @unchecked Sendable {
         let flags: Int32 = (assigned ? 1 : 0) | (active.contains(n) ? 2 : 0)
         return OSCMessage("/gosc/exec", [
             .int(Int32(page)), .int(Int32(n)), .int(flags),
-            .string(assigned ? "SIM Szene \(n)" : ""), .int(assigned ? Self.colors[(row - 1) % 4] : -1),
+            .string(assigned ? "Szene \(n)" : ""), .int(assigned ? Self.colors[(row - 1) % 4] : -1),
             .float(levels[n] ?? 0), .string(active.contains(n) ? "Cue 1" : ""),
         ])
     }
@@ -107,9 +107,9 @@ public final class MockRuntime: @unchecked Sendable {
     private func pools() -> [OSCMessage] {
         var out: [OSCMessage] = []
         for slot in 1...8 {
-            out.append(OSCMessage("/gosc/layoutslot", [.int(Int32(slot)), .string(slot <= 2 ? "SIM Layout \(slot)" : ""), .int(-1)]))
-            out.append(OSCMessage("/gosc/group", [.int(Int32(slot)), .string("SIM Gruppe \(slot)"), .int(Self.colors[slot % 4])]))
-            out.append(OSCMessage("/gosc/preset", [.int(Int32(slot)), .string("SIM Phaser \(slot)"), .int(-1)]))
+            out.append(OSCMessage("/gosc/layoutslot", [.int(Int32(slot)), .string(slot <= 2 ? "Layout \(slot)" : ""), .int(-1)]))
+            out.append(OSCMessage("/gosc/group", [.int(Int32(slot)), .string("Gruppe \(slot)"), .int(Self.colors[slot % 4])]))
+            out.append(OSCMessage("/gosc/preset", [.int(Int32(slot)), .string("Phaser \(slot)"), .int(-1)]))
         }
         return out
     }
@@ -118,7 +118,7 @@ public final class MockRuntime: @unchecked Sendable {
     private func grid() -> [OSCMessage] {
         let count = layoutSlot == 1 ? 100 : layoutSlot == 2 ? 8 : 0
         var out = [OSCMessage("/gosc/grid/begin", [.int(Int32(layoutSlot)), .int(Int32(layoutSlot)),
-                                                   .string("SIM Layout \(layoutSlot)"), .int(Int32(count))])]
+                                                   .string("Layout \(layoutSlot)"), .int(Int32(count))])]
         for start in stride(from: 0, to: count, by: Self.cellsPerPacket) {
             var args: [OSCArgument] = []
             for i in start..<min(start + Self.cellsPerPacket, count) {
@@ -142,14 +142,14 @@ public final class MockRuntime: @unchecked Sendable {
 
     private func snapshot() -> [OSCMessage] {
         snapshotID += 1
-        var body = [OSCMessage("/gosc/page", [.int(Int32(page)), .string("SIM Seite \(page)")])]
+        var body = [OSCMessage("/gosc/page", [.int(Int32(page)), .string("Seite \(page)")])]
         body += Self.numbers.map(executor)
         body += pools()
         let layout = grid()
         // Gezaehlt wird wie in `ConsoleState`: alles ausser Zellzustaenden.
         let count = body.count + layout.filter { $0.address != "/gosc/cells" }.count
         return [OSCMessage("/gosc/snapshot/begin", [.int(snapshotID)])] + body + layout
-            + [OSCMessage("/gosc/prompt", [.string("Admin[SIM]>")]),
+            + [OSCMessage("/gosc/prompt", [.string("Admin>")]),
                OSCMessage("/gosc/snapshot/end", [.int(snapshotID), .int(Int32(count))])]
     }
 }

@@ -100,7 +100,7 @@ private let chimp = ChimpAdapter()
     for await f in session.feedback {
         switch f {
         case .led(let c, true) where c == "programmer/blind": saw.insert("led")
-        case .consoleText("SIM 1"): saw.insert("text")
+        case .consoleText("1"): saw.insert("text")
         case .label("fader/2", _): saw.insert("name")
         default: break
         }
