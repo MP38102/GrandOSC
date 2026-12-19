@@ -36,9 +36,9 @@ struct ShaperScreen: View {
                 let layout = wide ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 12))
                 layout {
                     HStack(spacing: 14) {
-                        endFader("Ende A", Binding(get: { a[blade] }, set: { set(blade, 0, $0) }))
+                        endFader("Ende A", Binding(get: { a[blade] }, set: { set(blade, 0, $0) }), commit: { commitBlade(blade) })
                         preview.aspectRatio(1, contentMode: .fit).frame(maxWidth: .infinity, maxHeight: .infinity)
-                        endFader("Ende B", Binding(get: { b[blade] }, set: { set(blade, 1, $0) }))
+                        endFader("Ende B", Binding(get: { b[blade] }, set: { set(blade, 1, $0) }), commit: { commitBlade(blade) })
                     }
                     side.frame(maxWidth: wide ? 360 : .infinity)
                 }
@@ -71,8 +71,15 @@ struct ShaperScreen: View {
                     PadKey(title: String(localized: String.LocalizationValue(Self.presets[i].0)), onDown: { apply(Self.presets[i]) }).frame(height: 52)
                 }
             }
+            if model.choice == .chimp, model.framingQueue > 0 {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Chimp setzt Werte, noch \(model.framingQueue) (je etwa 2 s)").font(.pad(.footnote)).foregroundStyle(theme.palette.accent)
+                }
+                .accessibilityElement(children: .combine)
+            }
             Text(model.choice == .chimp
-                 ? "Chimp: schaltet die Shaper-Seiten durch und dreht die Encoder (Frame 1a bis 4b, Gesamtdrehung) der gewählten Fixtures. Drehung je Messer gibt es dort nicht. Keine Rückmeldung."
+                 ? "Chimp: Der Wert wird beim Loslassen gesetzt, nicht live (Wertedialog, etwa 2 s je Wert, Voreinstellung etwa 20 s). Drehung je Messer gibt es dort nicht. Keine Rückmeldung."
                  : "grandMA3: sendet Attributbefehle (Blade1A bis Blade4B, Blade1Rot, ShaperRot) an die gewählten Fixtures. Namen hängen vom Fixture-Typ ab. Keine Rückmeldung.")
                 .font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.6))
             Spacer(minLength: 0)
@@ -81,7 +88,7 @@ struct ShaperScreen: View {
 
     // MARK: Fader links und rechts
 
-    private func endFader(_ title: LocalizedStringKey, _ value: Binding<Double>) -> some View {
+    private func endFader(_ title: LocalizedStringKey, _ value: Binding<Double>, commit: @escaping () -> Void) -> some View {
         VStack(spacing: 6) {
             Text(verbatim: "\(Int((value.wrappedValue * 100).rounded())) %").font(.value(.callout)).foregroundStyle(theme.palette.accent)
             GeometryReader { g in
@@ -106,7 +113,7 @@ struct ShaperScreen: View {
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { d in
                     value.wrappedValue = min(max(Double((d.location.y - cap / 2) / travel), 0), 1)
-                })
+                }.onEnded { _ in commit() })
             }
             .frame(width: 72)
             Text(title).font(.pad(.caption)).foregroundStyle(theme.palette.legend.opacity(0.75))
@@ -177,26 +184,26 @@ struct ShaperScreen: View {
             node("\(i + 1)A", p, i, 0, s)
             node("\(i + 1)B", q, i, 1, s)
             Circle().fill(blade == i ? theme.palette.accent : Color(white: 0.25)).overlay(Circle().strokeBorder(.white.opacity(0.8), lineWidth: 1.5))
-                .frame(width: 34, height: 34)
+                .frame(width: 44, height: 44)
                 .overlay(Text(verbatim: "\(i + 1)").font(.system(size: 13, weight: .bold)).foregroundStyle(blade == i ? .black : .white))
                 .position(mid)
                 .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("shaper")).onChanged { v in
                     blade = i
                     let d = depth(i, v.location, s)
                     set(i, 0, d, both: true)
-                })
+                }.onEnded { _ in commitBlade(i) })
         }
     }
 
     private func node(_ title: String, _ point: CGPoint, _ i: Int, _ end: Int, _ s: CGFloat) -> some View {
         Circle().fill(Color(white: 0.15)).overlay(Circle().strokeBorder(blade == i ? theme.palette.accent : .white.opacity(0.7), lineWidth: 2))
-            .frame(width: 32, height: 32)
+            .frame(width: 44, height: 44)
             .overlay(Text(verbatim: title).font(.system(size: 10, weight: .bold)).foregroundStyle(.white))
             .position(point)
             .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("shaper")).onChanged { v in
                 blade = i
                 set(i, end, depth(i, v.location, s), both: together)
-            })
+            }.onEnded { _ in commitBlade(i) })
     }
 
     private func depth(_ i: Int, _ p: CGPoint, _ s: CGFloat) -> Double {
@@ -214,6 +221,7 @@ struct ShaperScreen: View {
 
     /// Wischen sendet hoechstens alle 70 ms, der letzte Wert je Achse geht immer noch hinterher (sonst bleibt das Pult kurz vor dem Ziel stehen).
     private func push(_ axis: FramingAxis, _ v: Double) {
+        if model.choice == .chimp { return }  // Chimp: Wert wird erst beim Loslassen gesetzt (ein Wert dauert etwa 2 s)
         let key = "\(axis)"
         latest[key] = (axis, v)
         if Date().timeIntervalSince(lastSend) > 0.07 { lastSend = Date(); latest[key] = nil; model.framing(axis, v); return }
@@ -224,6 +232,12 @@ struct ShaperScreen: View {
             for (_, e) in latest { model.framing(e.0, e.1) }
             latest = [:]
         }
+    }
+
+    /// Chimp: nach dem Loslassen den Stand des Messers absolut senden.
+    private func commitBlade(_ i: Int) {
+        guard model.choice == .chimp else { return }
+        model.framing(.bladeA(i + 1), a[i]); model.framing(.bladeB(i + 1), b[i])
     }
 
     private func apply(_ p: (String, [Double], [Double])) {

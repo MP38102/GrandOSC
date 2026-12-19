@@ -816,9 +816,9 @@ final class AppModel {
         }
     }
 
-    /// Chimp: Auswahlwerkzeug (all_none, next, previous, even_odd, first_second_half, random, shuffle_selection, invert).
     @ObservationIgnored private var framingLast: [String: Double] = [:]  // zuletzt gesetzter Wert in Hundertsteln
-    @ObservationIgnored private var framingPage: Int?
+    /// Chimp: noch zu setzende Shaper-Werte (jeder braucht etwa 2 s), fuer die Fortschrittsanzeige.
+    private(set) var framingQueue = 0
     @ObservationIgnored private var framingRunner: Task<Void, Never>?
     @ObservationIgnored private var framingPending: [String: ((page: Int, encoder: Int), Int)] = [:]
 
@@ -834,14 +834,17 @@ final class AppModel {
             let typed = Int((min(max(value, 0), 1) * 100).rounded())
             guard framingLast[key] != Double(typed) else { return }
             framingPending[key] = (target, typed)
+            framingQueue = framingPending.count + (framingRunner == nil ? 0 : 1)
             guard framingRunner == nil else { return }
             framingRunner = Task { @MainActor in
                 while let (k, entry) = framingPending.min(by: { ($0.value.0.page, $0.value.0.encoder) < ($1.value.0.page, $1.value.0.encoder) }) {
                     framingPending[k] = nil
+                    framingQueue = framingPending.count + 1
                     await setFramingValue(entry.0, typed: entry.1)
                     framingLast[k] = Double(entry.1)
                 }
                 framingRunner = nil
+                framingQueue = 0
             }
         }
     }
@@ -854,7 +857,6 @@ final class AppModel {
             feature("shaper")
             try? await Task.sleep(for: .milliseconds(450))
         }
-        framingPage = target.page
         pressEncoder(target.encoder)
         try? await Task.sleep(for: .milliseconds(800))
         for ch in String(typed) { tap("programmer/keypad/\(ch)"); try? await Task.sleep(for: .milliseconds(200)) }
