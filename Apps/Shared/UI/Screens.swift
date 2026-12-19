@@ -421,6 +421,8 @@ struct EncoderScreen: View {
     @Environment(ThemeStore.self) private var theme
     @Environment(\.padCompact) private var compact
     @State private var coarse = false
+    /// Seitenfeld: false = Pan/Tilt-Feld (bzw. Farbe), true = Form-Bewegung.
+    @State private var shaper = false
 
     private static let features = ["intensity", "position", "color", "gobo", "beam", "shaper", "control", "special"]
 
@@ -469,7 +471,12 @@ struct EncoderScreen: View {
                         }
                     }
                     switch side {
-                    case .pan: XYPad { model.panTilt($0, $1) }.frame(width: wide ? g.size.width * 0.32 : nil, height: wide ? nil : g.size.height * 0.34)
+                    case .pan:
+                        VStack(spacing: Metric.gap) {
+                            modePicker
+                            if shaper { ShapePad() } else { XYPad { model.panTilt($0, $1) } }
+                        }
+                        .frame(width: wide ? g.size.width * 0.34 : nil, height: wide ? nil : g.size.height * 0.4)
                     case .color: ColorField { model.pickColor($0) }.frame(width: wide ? g.size.width * 0.34 : nil, height: wide ? nil : g.size.height * 0.34)
                     case .none: EmptyView()
                     }
@@ -477,6 +484,14 @@ struct EncoderScreen: View {
             }
         }
         .padding(compact ? 4 : 8)
+    }
+
+    private var modePicker: some View {
+        Picker("Position", selection: $shaper) {
+            Text("Feld").tag(false)
+            Text("Form").tag(true)
+        }
+        .pickerStyle(.segmented)
     }
 
     /// Encoder als Jog-Rad: im Kreis ziehen dreht, je 12 Grad eine Raste. Antippen = Encoder-Taste (Chimp).

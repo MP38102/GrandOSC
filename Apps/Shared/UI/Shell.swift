@@ -146,7 +146,6 @@ struct Shell: View {
             case .pools: PoolScreen()
             case .encoder: EncoderScreen()
             case .executors where model.runtimeActive: ExecutorScreen()
-            case .layout where model.choice == .chimp: FixtureGridScreen()
             case .layout where model.runtimeActive: LayoutScreen()
             case .executors, .layout: PlaybackScreen()
             }

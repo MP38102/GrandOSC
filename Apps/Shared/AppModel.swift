@@ -16,7 +16,7 @@ enum Screen: String, CaseIterable, Identifiable {
             case .playback: choice != .chimp
             case .mix: choice == .grandma3
             case .executors: choice == .grandma3 && runtime
-            case .layout: choice == .chimp || runtime
+            case .layout: choice == .grandma3 && runtime
             default: true
             }
         }
@@ -339,39 +339,6 @@ final class AppModel {
     }
 
     /// Chimp: Objekt waehlen wie am Pult: Taste (Fixture, Group, Cuelist), Nummer, Enter.
-    /// Chimp-Layout: Anordnung der Fixtures (der Chimp liefert sie nicht per OSC), von Hand einstellbar.
-    var fixtureCount: Int = UserDefaults.standard.object(forKey: "fixtureCount") as? Int ?? 30 {
-        didSet { defaults.set(fixtureCount, forKey: "fixtureCount") }
-    }
-    var fixtureColumns: Int = UserDefaults.standard.object(forKey: "fixtureColumns") as? Int ?? 10 {
-        didSet { defaults.set(fixtureColumns, forKey: "fixtureColumns") }
-    }
-
-    /// Waehlt genau diese Fixtures: "Fixture 1 Thru 5 + 8 Enter". Leer = Clear.
-    func chimpSelectFixtures(_ nums: [Int]) {
-        guard choice == .chimp else { return }
-        let sorted = Array(Set(nums)).sorted()
-        guard !sorted.isEmpty else { tap("programmer/clear/btn"); return }
-        var keys = ["fixture"]
-        var i = 0
-        while i < sorted.count {
-            var j = i
-            while j + 1 < sorted.count, sorted[j + 1] == sorted[j] + 1 { j += 1 }
-            if i > 0 { keys.append("plus") }
-            keys += String(sorted[i]).map(String.init)
-            if j - i >= 2 { keys.append("thru"); keys += String(sorted[j]).map(String.init) }
-            else if j > i { keys.append("plus"); keys += String(sorted[j]).map(String.init) }
-            i = j + 1
-        }
-        keys.append("enter")
-        Task {
-            for k in keys {
-                tap("programmer/keypad/\(k)")
-                try? await Task.sleep(for: .milliseconds(40))
-            }
-        }
-    }
-
     func chimpSelect(_ key: String, _ n: Int) {
         guard choice == .chimp else { return }
         Task {
