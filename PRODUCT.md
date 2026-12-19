@@ -44,9 +44,9 @@ Zweite App "GrandOSC Classic" (eigene Bundle-ID) mit der Chimp- und der grandMA3
 ## FaderBay-Abgleich (2026-12-19, nur grandMA3 und Chimp, ohne Plugin-Zwang, eigenes Layout)
 Schon da: Playback-Bank, Fader, Eingabe, Pools, Encoder, Befehlsverlauf, Verbindungsdialog mit Diagnose, drei Farbschemata, MIDI Learn, Mac-Fenster, Demo, Fader-Uebernahme.
 Neu in dieser Runde: Paketzaehler im Kurzformat (RX 1.3K, TX 18) im Verbindungsdialog, eigene Beschriftungs- und Akzentfarbe, Sicherung exportieren und einlesen (Pult, Adresse, Ports, MIDI-Belegung).
-Offen, nach Prioritaet:
-1. Executor-Kacheln mit Name, Cue und Pegel (braucht Runtime-Plugin, im Kern vorbereitet).
-2. Layout-Fenster mit Live-Zellen, Gruppen und Phaser-Presets (braucht Plugin, Kern-Modell da, keine App-Ansicht).
-3. Encoder mit Doppelring und Jog-Rad.
-4. Legendeneffekt (Farbzyklus) und eigene Startanimation.
-5. Einrichtungsablauf mit Plugin-Export aus der App.
+Runde 2 (2026-12-19): Encoder mit Doppelring (aussen Zuordnung, innen Stellung) und Jog-Rad (Taste "Jog" auf der Encoder-Ansicht, dreht den gewaehlten Encoder). Eigener Look: Farbwechsel der Ansichtsleiste (aus, langsam, mittel), die Startanimation mit den fuenf Fadern war schon eigen. Executors und Layout als optionale Ansichten: nur sichtbar mit grandMA3 und dem Schalter "Runtime-Plugin nutzen" im Verbindungsdialog (standardmaessig aus). Ohne antwortendes Plugin bleiben sie leer mit Hinweis, alle anderen Ansichten arbeiten unveraendert.
+Offen:
+1. Layout: Rubberband-Auswahl, Dimmerbalken, Mehrfachauswahl (heute: Zelle antippen waehlt ein Fixture).
+2. Plugin-Export und Einrichtungsablauf aus der App.
+3. Jog-Bewegung zeigt sich nicht im Ring des gedrehten Encoders (Ring zaehlt nur eigene Drehungen).
+4. Echte Plugins an onPC/Pult nicht getestet.

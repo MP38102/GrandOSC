@@ -3,12 +3,19 @@ import GrandOSCCore
 
 /// Ansichten der App. Jede ist mit einem Tipp erreichbar.
 enum Screen: String, CaseIterable, Identifiable {
-    case overview, playback, faders, keypad, pools, encoder
+    case overview, playback, faders, keypad, pools, encoder, executors, layout
     var id: String { rawValue }
 
     /// Die Uebersicht gibt es nur fuer den Chimp, weil nur er so viel Zustand meldet.
-    static func visible(for choice: AdapterChoice) -> [Screen] {
-        choice == .chimp ? allCases : allCases.filter { $0 != .overview }
+    /// Executors und Layout nur, wenn das grandMA3-Runtime-Plugin genutzt wird (Schalter im Verbindungsdialog, standardmaessig aus).
+    static func visible(for choice: AdapterChoice, runtime: Bool = false) -> [Screen] {
+        allCases.filter { s in
+            switch s {
+            case .overview: choice == .chimp
+            case .executors, .layout: choice == .grandma3 && runtime
+            default: true
+            }
+        }
     }
 }
 
@@ -32,6 +39,19 @@ final class AppModel {
     var portText: String { didSet { defaults.set(portText, forKey: "port.\(choice.rawValue)") } }
     var listenPortText: String { didSet { defaults.set(listenPortText, forKey: "listen.\(choice.rawValue)") } }
     var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demoMode2") } }
+    /// Optional: grandMA3 mit den GrandOSC-Plugins. Aus = reines OSC, wie bisher.
+    var useRuntime = UserDefaults.standard.bool(forKey: "useRuntime") {
+        didSet {
+            guard useRuntime != oldValue else { return }
+            defaults.set(useRuntime, forKey: "useRuntime")
+            runtimeState = ConsoleState()
+            if !runtimeActive, Screen.allCases.filter({ $0 == .executors || $0 == .layout }).contains(screen) { screen = .playback }
+            disconnectForSwitch()
+        }
+    }
+    var runtimeActive: Bool { choice == .grandma3 && useRuntime }
+    /// Zustand aus dem Runtime-Plugin. Leer, solange keines antwortet.
+    private(set) var runtimeState = ConsoleState()
     var screen = Screen.playback { didSet { defaults.set(screen.rawValue, forKey: "screen") } }
 
     // MARK: Pult-Zustand (lokal, das Pult meldet ueber reines OSC nur wenig)
@@ -223,6 +243,16 @@ final class AppModel {
         send(.namedKey(name: name, pressed: false), record: false)
     }
 
+    // MARK: Runtime-Ansichten
+    func goExecutor(page: Int, number: Int, down: Bool) {
+        if down { send(.playback(page: page, number: number, command: .go)) }
+    }
+    func selectFixtures(_ ids: [String]) { send(.selectFixtures(ids)) }
+    func recallGroup(_ n: Int) { send(.recallGroup(n)) }
+    func recallPreset(_ n: Int) { send(.recallPreset(n)) }
+    func loadLayout(_ slot: Int) { send(.runtime(.loadLayout(slot: slot)), record: false) }
+    func refreshRuntime() { send(.runtime(.refresh), record: false) }
+
     func press(_ name: String, down: Bool) { send(.namedKey(name: name, pressed: down), record: down) }
 
     /// Ganzen Befehl senden (grandMA3).
@@ -329,6 +359,11 @@ final class AppModel {
     }
 
     private func apply(_ fb: ConsoleFeedback) {
+        if runtimeActive {
+            let changes = runtimeState.apply(fb)
+            if changes.contains(.needsRefresh), let session { Task { try? await session.perform(.runtime(.refresh)) } }
+            if case .history(let line) = fb { remember(line) }
+        }
         switch fb {
         case .fader(_, let n, let v): levels["f:\(n)"] = v
         case .key(_, let n, let p): if p { lit.insert("k:\(n + 100)") } else { lit.remove("k:\(n + 100)") }
@@ -371,6 +406,7 @@ final class AppModel {
     }
 
     private func resetLiveState() {
+        runtimeState = ConsoleState()
         forgetLevels(); lit = []; history = []; command.clear()
         consoleLine = ""; executorPageName = nil
         page = max(defaults.integer(forKey: "page.\(choice.rawValue)"), 1)
@@ -529,24 +565,27 @@ final class AppModel {
     func connect() async {
         guard session == nil else { return }
         lastError = nil
-        let adapter = choice.makeAdapter(demo: demoMode, chimp: chimpVariant)
+        let runtime = runtimeActive
+        let adapter = choice.makeAdapter(demo: demoMode, chimp: chimpVariant, runtime: runtime)
         var targetHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
         var targetPort = UInt16(portText) ?? 0
         var spec = adapter.defaultTransport
         if demoMode {
-            let server = choice.makeMock()
+            let server = choice.makeMock(runtime: runtime)
             do { targetPort = try await server.start() } catch {
                 lastError = String(localized: "Mock-Pult startet nicht: \(error)")
                 return
             }
             // Waehrend des Starts gewechselt oder schon verbunden: diesen Aufbau verwerfen.
-            guard session == nil, adapter.id == choice.makeAdapter(demo: demoMode).id else { await server.stop(); return }
+            guard session == nil, adapter.id == choice.makeAdapter(demo: demoMode, runtime: runtime).id else { await server.stop(); return }
             targetHost = "127.0.0.1"
             mock = server
             spec = .udp(listenPort: nil)   // Mock antwortet an den Absenderport
+            if case .udpRuntime = adapter.defaultTransport { spec = .udpRuntime(listenPort: nil, runtimePort: targetPort) }
         } else {
             guard targetPort != 0, !targetHost.isEmpty else { lastError = String(localized: "Host und Port angeben"); return }
             if case .udp = spec { spec = .udp(listenPort: UInt16(listenPortText)) }
+            if case .udpRuntime(let fallback, let port) = spec { spec = .udpRuntime(listenPort: UInt16(listenPortText) ?? fallback, runtimePort: port) }
             if case .udpSharedPort(let fallback) = spec { spec = .udpSharedPort(localPort: UInt16(listenPortText) ?? fallback) }
         }
         let h = targetHost, p = targetPort, sp = spec

@@ -10,6 +10,8 @@ extension Screen {
         case .keypad: "Eingabe"
         case .pools: "Pools"
         case .encoder: "Encoder"
+        case .executors: "Executors"
+        case .layout: "Layout"
         }
     }
     var symbol: String {
@@ -20,6 +22,8 @@ extension Screen {
         case .keypad: "circle.grid.3x3"
         case .pools: "square.grid.3x2"
         case .encoder: "dial.medium"
+        case .executors: "rectangle.split.3x3"
+        case .layout: "square.grid.3x3.topleft.filled"
         }
     }
 }
@@ -28,6 +32,7 @@ extension Screen {
 struct Shell: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showConnect = Shell.launchFlag("-sheet")
     @State private var showHistory = Shell.launchFlag("-history")
 
@@ -106,6 +111,9 @@ struct Shell: View {
             case .keypad: KeypadScreen()
             case .pools: PoolScreen()
             case .encoder: EncoderScreen()
+            case .executors where model.runtimeActive: ExecutorScreen()
+            case .layout where model.runtimeActive: LayoutScreen()
+            case .executors, .layout: PlaybackScreen()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -113,8 +121,16 @@ struct Shell: View {
 
     private func tabs(vertical: Bool, compact: Bool = false) -> some View {
         let layout = vertical ? AnyLayout(VStackLayout(spacing: Metric.gap)) : AnyLayout(HStackLayout(spacing: 4))
-        return layout {
-            ForEach(Screen.visible(for: model.choice)) { s in
+        return TimelineView(.animation(minimumInterval: 1.0 / 20, paused: theme.accentCycle == 0 || reduceMotion)) { context in
+            tabsBody(layout: layout, vertical: vertical, compact: compact)
+                .hueRotation(.degrees(theme.accentCycle > 0 && !reduceMotion
+                    ? context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: theme.accentCycle) / theme.accentCycle * 360 : 0))
+        }
+    }
+
+    private func tabsBody(layout: AnyLayout, vertical: Bool, compact: Bool) -> some View {
+        layout {
+            ForEach(Screen.visible(for: model.choice, runtime: model.runtimeActive)) { s in
                 let on = model.screen == s
                 Button { model.screen = s } label: {
                     VStack(spacing: compact ? 1 : 4) {

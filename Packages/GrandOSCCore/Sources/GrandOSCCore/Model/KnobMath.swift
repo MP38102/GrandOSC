@@ -21,4 +21,11 @@ public enum KnobMath {
         let steps = Int((totalAngle / stepAngle).rounded(.towardZero))
         return steps - alreadySent
     }
+
+    /// Stellung eines Rings 0..<1 aus aufsummierten Schritten, auch bei negativen Schritten.
+    public static func ringFraction(steps: Int, perRevolution: Int) -> Double {
+        guard perRevolution > 0 else { return 0 }
+        let r = ((steps % perRevolution) + perRevolution) % perRevolution
+        return Double(r) / Double(perRevolution)
+    }
 }
