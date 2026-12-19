@@ -310,6 +310,28 @@
         }
       }
     },
+    "Alle Einstellungen zurücksetzen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all settings"
+          }
+        }
+      }
+    },
+    "Alle Einstellungen zurücksetzen?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all settings?"
+          }
+        }
+      }
+    },
     "Alle Geraete": {
       "localizations": {
         "de": {
@@ -1280,6 +1302,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "The console sends names and values as soon as it reports them"
+          }
+        }
+      }
+    },
+    "Das lässt sich nicht rückgängig machen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This cannot be undone."
           }
         }
       }
@@ -2589,6 +2622,17 @@
         }
       }
     },
+    "Fernbedienung für grandMA3 und Infinity Chimp über OSC. Es gibt kein Konto, keine Werbung und keine Auswertung. Die App spricht nur mit dem Pult im eigenen Netz.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote for grandMA3 and Infinity Chimp over OSC. No account, no ads, no analytics. The app only talks to the console on your own network."
+          }
+        }
+      }
+    },
     "Fertig": {
       "localizations": {
         "de": {
@@ -2885,6 +2929,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grand Master"
+          }
+        }
+      }
+    },
+    "GrandOSC": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GrandOSC"
           }
         }
       }
@@ -3364,6 +3419,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "In grandMA3, create a line under In & Out > OSC: set Enable Input to Yes, use the same port as above, and set Receive Command to Yes. Enter the address of the computer running onPC as the console IP (not 127.0.0.1). For feedback, also set Enable Output and Send to Yes, use the IP of this device as Destination, and enter the same port above as the receive port. Allow the UDP port in the computer firewall. On the iPad, GrandOSC must be enabled under Settings > Privacy > Local Network."
+          }
+        }
+      }
+    },
+    "Info": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
           }
         }
       }
@@ -6211,6 +6277,17 @@
         }
       }
     },
+    "Setzt Pult, Adresse, Ports, MIDI-Belegung und Darstellung auf den Auslieferungszustand. Danach die App neu starten.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resets console, address, ports, MIDI mapping and appearance to factory state. Restart the app afterwards."
+          }
+        }
+      }
+    },
     "Shaper": {
       "extractionState": "manual",
       "localizations": {
@@ -7431,6 +7508,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stops the device from locking in the middle of a show."
+          }
+        }
+      }
+    },
+    "Version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
           }
         }
       }
