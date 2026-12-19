@@ -10,6 +10,7 @@ extension Screen {
         case .keypad: "Eingabe"
         case .pools: "Pools"
         case .encoder: "Encoder"
+        case .executors: "Executors"
         }
     }
     var symbol: String {
@@ -20,6 +21,7 @@ extension Screen {
         case .keypad: "circle.grid.3x3"
         case .pools: "square.grid.3x2"
         case .encoder: "dial.medium"
+        case .executors: "square.grid.3x3"
         }
     }
 }
@@ -56,6 +58,12 @@ struct Shell: View {
         // Groessere Systemschrift ja, aber nicht so gross, dass das Pultraster zerbricht.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
+        .alert("Löschen bestätigen", isPresented: Binding(get: { model.pendingDelete != nil }, set: { if !$0 { model.resolveDelete(false) } })) {
+            Button("Löschen", role: .destructive) { model.resolveDelete(true) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text(verbatim: model.pendingDelete ?? "")
+        }
         .overlay(alignment: .top) {
             if let toast = model.toast {
                 Text(verbatim: toast.text).font(.pad(.headline)).padding(.horizontal, 18).padding(.vertical, 10)
@@ -117,6 +125,7 @@ struct Shell: View {
             case .keypad: KeypadScreen()
             case .pools: PoolScreen()
             case .encoder: EncoderScreen()
+            case .executors: ExecutorScreen()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

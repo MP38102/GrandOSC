@@ -434,3 +434,80 @@ struct EncoderScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
+
+/// Chimp: Executor-Tasten e1 bis e10 (eigene Seiten) und virtuelle Executoren 1 bis 128. Nur Flash laut OSC-Liste.
+struct ExecutorScreen: View {
+    @Environment(AppModel.self) private var model
+    @Environment(ThemeStore.self) private var theme
+    @Environment(\.padCompact) private var compact
+    @State private var virtual = false
+    @State private var bank = 0
+
+    var body: some View {
+        VStack(spacing: Metric.gap) {
+            HStack(spacing: Metric.gap) {
+                PadKey(title: String(localized: "Executoren"), lit: !virtual, onDown: { virtual = false })
+                PadKey(title: String(localized: "Virtuell"), lit: virtual, onDown: { virtual = true })
+                if !virtual {
+                    PadKey(title: "", symbol: "chevron.left", onDown: { model.tap("executor/page/previous") })
+                        .frame(maxWidth: 64)
+                    Text(verbatim: model.executorPageName ?? "-").font(.pad(.footnote)).lineLimit(1)
+                        .frame(width: 110)
+                    PadKey(title: "", symbol: "chevron.right", onDown: { model.tap("executor/page/next") })
+                        .frame(maxWidth: 64)
+                }
+            }
+            .frame(height: compact ? 40 : Metric.touch)
+            if virtual { virtualGrid } else { executors }
+        }
+    }
+
+    private func flash(_ path: String, _ title: String, _ tint: Color) -> some View {
+        PadKey(title: title, tint: tint, fontSize: nil,
+               onDown: { model.press(path, down: true) }, onUp: { model.press(path, down: false) })
+    }
+
+    private var executors: some View {
+        GeometryReader { g in
+            let columns = g.size.width > g.size.height ? 5 : 2
+            let rows = 10 / columns
+            VStack(spacing: Metric.gap) {
+                ForEach(0..<rows, id: \.self) { r in
+                    HStack(spacing: Metric.gap) {
+                        ForEach(0..<columns, id: \.self) { c in
+                            let n = r * columns + c + 1
+                            flash("executor/\(n)/flash", model.displayName("e:\(n)") ?? "E\(n)",
+                                  theme.palette.groups[(n - 1) / 5 % theme.palette.groups.count])
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var virtualGrid: some View {
+        VStack(spacing: Metric.gap) {
+            HStack(spacing: Metric.gap) {
+                ForEach(0..<4, id: \.self) { b in
+                    PadKey(title: "\(b * 32 + 1) - \(b * 32 + 32)", lit: bank == b, onDown: { bank = b })
+                }
+            }
+            .frame(height: compact ? 36 : 44)
+            GeometryReader { g in
+                let columns = g.size.width > g.size.height ? 8 : 4
+                let rows = 32 / columns
+                VStack(spacing: 4) {
+                    ForEach(0..<rows, id: \.self) { r in
+                        HStack(spacing: 4) {
+                            ForEach(0..<columns, id: \.self) { c in
+                                let n = bank * 32 + r * columns + c + 1
+                                flash("virtual_executor/\(n)/flash", model.displayName("v:\(n)").map { "\(n) \($0)" } ?? "\(n)",
+                                      theme.palette.groups[(r + c) % theme.palette.groups.count])
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

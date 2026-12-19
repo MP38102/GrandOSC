@@ -4,10 +4,13 @@ import Network
 
 /// Ansichten der App. Jede ist mit einem Tipp erreichbar.
 enum Screen: String, CaseIterable, Identifiable {
-    case overview, playback, faders, keypad, pools, encoder
+    case overview, playback, faders, keypad, pools, encoder, executors
     var id: String { rawValue }
 
-    static func visible(for choice: AdapterChoice) -> [Screen] { allCases }
+    /// Executoren und virtuelle Executoren gibt es nur beim Chimp (OSC-Pfade executor und virtual_executor).
+    static func visible(for choice: AdapterChoice) -> [Screen] {
+        choice == .chimp ? allCases : allCases.filter { $0 != .executors }
+    }
 }
 
 @MainActor
@@ -226,7 +229,29 @@ final class AppModel {
         send(.namedKey(name: name, pressed: false), record: false)
     }
 
-    func press(_ name: String, down: Bool) { send(.namedKey(name: name, pressed: down), record: down) }
+    /// Chimp: "Delete ... Enter" nur nach Rueckfrage (abschaltbar). Die Zeile kennt die App aus `commandline/content`.
+    var confirmDelete: Bool = UserDefaults.standard.object(forKey: "confirmDelete") as? Bool ?? true {
+        didSet { defaults.set(confirmDelete, forKey: "confirmDelete") }
+    }
+    private(set) var pendingDelete: String?
+    @ObservationIgnored private var suppressEnterUp = false
+
+    func press(_ name: String, down: Bool) {
+        if choice == .chimp, name == "programmer/keypad/enter" {
+            if down, confirmDelete, consoleLine.range(of: "delete", options: .caseInsensitive) != nil {
+                pendingDelete = consoleLine
+                suppressEnterUp = true
+                return
+            }
+            if !down, suppressEnterUp { suppressEnterUp = false; return }
+        }
+        send(.namedKey(name: name, pressed: down), record: down)
+    }
+
+    func resolveDelete(_ confirmed: Bool) {
+        pendingDelete = nil
+        if confirmed { tap("programmer/keypad/enter") }
+    }
 
     /// Ganzen Befehl senden (grandMA3).
     func run(_ text: String) { send(.command(text)) }
