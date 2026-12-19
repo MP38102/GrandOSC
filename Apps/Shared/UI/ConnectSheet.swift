@@ -18,10 +18,36 @@ struct ConnectSheet: View {
     @State private var importing = false
     @State private var backup = BackupFile(data: Data())
 
-    var body: some View {
+    private enum Page: String, CaseIterable, Identifiable {
+        case connection, control, look, midi, data, help
+        var id: String { rawValue }
+        var title: LocalizedStringKey {
+            switch self {
+            case .connection: "Verbindung"
+            case .control: "Bedienung"
+            case .look: "Darstellung"
+            case .midi: "MIDI"
+            case .data: "Daten und Plugins"
+            case .help: "Hilfe"
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .connection: "network"
+            case .control: "slider.horizontal.3"
+            case .look: "paintpalette"
+            case .midi: "pianokeys"
+            case .data: "externaldrive"
+            case .help: "questionmark.circle"
+            }
+        }
+    }
+
+    @State private var page: Page? = .connection
+
+    @ViewBuilder private var connectionPage: some View {
         @Bindable var model = model
-        NavigationStack {
-            Form {
+        Form {
                 Section("Pult") {
                     Picker("Pult", selection: $model.choice) {
                         ForEach(AdapterChoice.allCases) { Text($0.title).tag($0) }
@@ -76,6 +102,13 @@ struct ConnectSheet: View {
                         Text(verbatim: "\(i + 1). \(step)").font(.system(size: 13))
                     }
                 }
+        }
+        .formStyle(.grouped)
+    }
+
+    @ViewBuilder private var controlPage: some View {
+        @Bindable var model = model
+        Form {
                 if model.choice == .chimp {
                     Section("Sicherheit") {
                         Toggle("Löschen bestätigen", isOn: $model.confirmDelete)
@@ -83,7 +116,6 @@ struct ConnectSheet: View {
                             .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                     }
                 }
-                Section("Hilfe") { NavigationLink("Hilfe und Fehlersuche") { HelpView() } }
                 Section("Fader") {
                     Picker("Übernahme", selection: $model.faderMode) {
                         Text("Pickup").tag(FaderMode.pickup)
@@ -102,7 +134,36 @@ struct ConnectSheet: View {
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 #endif
+        }
+        .formStyle(.grouped)
+    }
+
+    @ViewBuilder private var lookPage: some View {
+        @Bindable var model = model
+        Form {
                 Section("Darstellung") { ThemePicker(); ThemeColorsEditor() }
+        }
+        .formStyle(.grouped)
+    }
+
+    @ViewBuilder private var midiPage: some View {
+        @Bindable var model = model
+        Form {
+                Section("MIDI") {
+                    Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))
+                    Text(verbatim: model.midiInfo).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    if model.midiRunning {
+                        Toggle("Lernen: Element antippen, dann Regler bewegen", isOn: $model.learning)
+                        Button("Belegung löschen", role: .destructive) { model.clearMIDI() }.disabled(model.midiBindings.isEmpty)
+                    }
+                }
+        }
+        .formStyle(.grouped)
+    }
+
+    @ViewBuilder private var dataPage: some View {
+        @Bindable var model = model
+        Form {
                 if model.choice == .grandma3 {
                     Section("Plugins") {
                         let files = PluginFiles.urls
@@ -123,16 +184,41 @@ struct ConnectSheet: View {
                     Text("Enthält Pult, Adresse, Ports und MIDI-Belegung. Namen und Farben nicht.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
-                Section("MIDI") {
-                    Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))
-                    Text(verbatim: model.midiInfo).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
-                    if model.midiRunning {
-                        Toggle("Lernen: Element antippen, dann Regler bewegen", isOn: $model.learning)
-                        Button("Belegung löschen", role: .destructive) { model.clearMIDI() }.disabled(model.midiBindings.isEmpty)
-                    }
-                }
+        }
+        .formStyle(.grouped)
+    }
+
+    @ViewBuilder private var helpPage: some View {
+        @Bindable var model = model
+        Form {
+                Section("Hilfe") { NavigationLink("Hilfe und Fehlersuche") { HelpView() } }
+        }
+        .formStyle(.grouped)
+    }
+
+    @ViewBuilder private func detail(_ p: Page) -> some View {
+        switch p {
+        case .connection: connectionPage
+        case .control: controlPage
+        case .look: lookPage
+        case .midi: midiPage
+        case .data: dataPage
+        case .help: helpPage
+        }
+    }
+
+    var body: some View {
+        NavigationSplitView {
+            List(Page.allCases, selection: $page) { p in
+                Label(p.title, systemImage: p.symbol).tag(p)
             }
-            .formStyle(.grouped)
+            .navigationTitle("Einstellungen")
+        } detail: {
+            NavigationStack {
+                detail(page ?? .connection)
+                    .navigationTitle(Text((page ?? .connection).title))
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+            }
             .fileExporter(isPresented: $exporting, document: backup, contentType: .json, defaultFilename: "GrandOSC-Sicherung") { _ in }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                 guard case .success(let url) = result else { return }
@@ -140,11 +226,9 @@ struct ConnectSheet: View {
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
                 if let d = try? Data(contentsOf: url) { model.restoreBackup(d) }
             }
-            .navigationTitle("Verbindung")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
         }
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 620)
+        .frame(minWidth: 760, minHeight: 620)
         #endif
     }
 

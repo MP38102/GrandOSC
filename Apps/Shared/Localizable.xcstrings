@@ -778,6 +778,17 @@
         }
       }
     },
+    "Bedienung": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controls"
+          }
+        }
+      }
+    },
     "Bedienung sperren": {
       "localizations": {
         "en": {
@@ -1236,6 +1247,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "The console sends names and values as soon as it reports them"
+          }
+        }
+      }
+    },
+    "Daten und Plugins": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data and plugins"
           }
         }
       }
