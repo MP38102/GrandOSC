@@ -167,3 +167,8 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 |---|---|---|
 | Einblendung beim Seitenwechsel, Abgleich nach Seitenwechsel, Merker der Merkmalseite | Nur simuliert (Code geschrieben, Mac-Build offen) | Das Mock-Pult antwortet auf /chimp/sync, ein echter Chimp wurde nie gefragt. |
 | Ob der Chimp bei Seitenwechsel oder Sync Werte und Namen sendet, Encoder-Texte bei Merkmalwechsel am Pult | Nicht getestet | Handbuch nennt nur Pfade. |
+
+## Chimp: Executoren, Loeschen bestaetigen, Hilfe (2026-12-19)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| Ansicht Executors (e1 bis e10, 128 virtuelle), Rueckfrage vor Delete und Enter, Hilfetexte de/en | Nur simuliert (Mac-Build und Simulator offen) | Rueckfrage setzt voraus, dass das Pult die Kommandozeile meldet. |

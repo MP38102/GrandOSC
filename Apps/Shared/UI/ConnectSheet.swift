@@ -71,6 +71,14 @@ struct ConnectSheet: View {
                         Text(verbatim: "\(i + 1). \(step)").font(.system(size: 13))
                     }
                 }
+                if model.choice == .chimp {
+                    Section("Sicherheit") {
+                        Toggle("Löschen bestätigen", isOn: $model.confirmDelete)
+                        Text("Vor Enter fragt die App nach, wenn die Befehlszeile des Pults \"Delete\" enthält.")
+                            .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    }
+                }
+                Section("Hilfe") { NavigationLink("Hilfe und Fehlersuche") { HelpView() } }
                 Section("Fader") {
                     Picker("Übernahme", selection: $model.faderMode) {
                         Text("Pickup").tag(FaderMode.pickup)

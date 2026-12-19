@@ -7221,6 +7221,342 @@
           }
         }
       }
+    },
+    "Löschen bestätigen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen bestätigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm delete"
+          }
+        }
+      }
+    },
+    "Löschen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Sicherheit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherheit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safety"
+          }
+        }
+      }
+    },
+    "Vor Enter fragt die App nach, wenn die Befehlszeile des Pults \"Delete\" enthält.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor Enter fragt die App nach, wenn die Befehlszeile des Pults \"Delete\" enthält."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before Enter the app asks for confirmation if the console command line contains \"Delete\"."
+          }
+        }
+      }
+    },
+    "Hilfe": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        }
+      }
+    },
+    "Hilfe und Fehlersuche": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe und Fehlersuche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help and troubleshooting"
+          }
+        }
+      }
+    },
+    "Executoren": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executoren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executors"
+          }
+        }
+      }
+    },
+    "Virtuell": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtuell"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virtual"
+          }
+        }
+      }
+    },
+    "Erste Schritte": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erste Schritte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting started"
+          }
+        }
+      }
+    },
+    "Die Ansichten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Ansichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The views"
+          }
+        }
+      }
+    },
+    "Fader und Seiten": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fader und Seiten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faders and pages"
+          }
+        }
+      }
+    },
+    "Fehlersuche": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlersuche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troubleshooting"
+          }
+        }
+      }
+    },
+    "Was die App nicht weiß": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was die App nicht weiß"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What the app cannot know"
+          }
+        }
+      }
+    },
+    "help.start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Chimp: Setup, Input Output, OSC Connection, Enable OSC Input. In der App oben links auf den Pultnamen tippen, die IP des Pults eintragen und Verbinden wählen. Unter Clients Connected am Pult muss das Gerät erscheinen. Ohne Pult hilft der Demo-Modus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the Chimp: Setup, Input Output, OSC Connection, Enable OSC Input. In the app tap the console name at the top left, enter the console IP and choose Connect. The device must show up under Clients Connected on the console. Without a console use demo mode."
+          }
+        }
+      }
+    },
+    "help.views": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pult zeigt das ganze Pult wie am Original, alles auf einmal. Playback: Go, Pause, Fader und Flash je Executor. Fader: nur Fader mit den vier Special Faders. Eingabe: Tasten in der Reihenfolge des Pults. Pools: Fixtures, Groups und Cuelists wählen. Encoder: vier Drehgeber, Merkmalseiten, Pan/Tilt, Farbe. Executors: e1 bis e10 und virtuelle Executoren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk shows the whole console as on the original, everything at once. Playback: Go, Pause, fader and Flash per executor. Faders: faders only, with the four special faders. Input: keys in the order of the console. Pools: pick fixtures, groups and cuelists. Encoders: four encoders, feature pages, pan/tilt, colour. Executors: e1 to e10 and virtual executors."
+          }
+        }
+      }
+    },
+    "help.input": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Tasten sitzen wie am Pult. Oben steht die Befehlszeile des Pults. Zeichen löschen entfernt ein Zeichen (halten wiederholt), Wort weg den ganzen letzten Abschnitt, zum Beispiel Fixture 12. Vor Delete und Enter fragt die App nach, das lässt sich in der Verbindung abschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The keys are arranged like the console. The console command line is shown at the top. Delete character removes one character (hold to repeat), Del. word removes the whole last section, for example Fixture 12. Before Delete and Enter the app asks for confirmation, which can be switched off in the connection settings."
+          }
+        }
+      }
+    },
+    "help.faders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Fader sendet nichts, solange der Stand unbekannt ist: Finger ruhig halten übernimmt den Wert an dieser Stelle. Bekannte Fader greifen per Pickup erst am Pultwert. Die Fader-Seite zählt die App mit, weil der Chimp keine Seitennummer meldet. Stimmt sie nicht mehr, im Seitenfeld lange drücken: Als Seite 1 setzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fader sends nothing while its state is unknown: hold your finger still to take over the value at that spot. Known faders pick up only at the console value. The app counts the fader page itself because the Chimp does not report a page number. If it is off, long-press the page field: Set as page 1."
+          }
+        }
+      }
+    },
+    "help.encoders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Encoder-Texte kommen vom Pult, sobald es sie schickt. Die Merkmalseite (Intensity, Position, ...) meldet der Chimp nicht, die App zeigt die zuletzt hier gewählte. Antippen eines Encoders drückt seine Taste. Pan/Tilt muss erst freigegeben werden. Der Farbwähler dreht beim Chimp die Encoder 1 bis 3 relativ."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The encoder texts come from the console as soon as it sends them. The Chimp does not report the feature page (Intensity, Position, ...), the app shows the one last chosen here. Tapping an encoder presses its button. Pan/tilt must be enabled first. The colour picker turns encoders 1 to 3 relatively on the Chimp."
+          }
+        }
+      }
+    },
+    "help.mobile": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Display bleibt an, solange verbunden. Wechselt das WLAN oder wacht das Gerät auf, verbindet die App neu. Gehaltene Tasten werden beim Verlassen der App und bei Verbindungsverlust losgelassen. Für showkritische Aufgaben rät das Chimp-Handbuch von OSC über WLAN ab."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display stays on while connected. If the Wi-Fi changes or the device wakes up, the app reconnects. Held keys are released when you leave the app or the connection drops. For show-critical tasks the Chimp manual advises against OSC over Wi-Fi."
+          }
+        }
+      }
+    },
+    "help.trouble": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts passiert: Am Pult unter Clients Connected nachsehen. In der Verbindung unter Status die Prüfliste lesen (gesendete und empfangene Pakete). IP-Adresse und Netzmaske von Pult und Gerät vergleichen, der Chimp nutzt laut Handbuch 2.x oder 10.x. Hilft das nicht: Nächste Sende-Variante."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing happens: check Clients Connected on the console. In the connection settings read the checklist under Status (packets sent and received). Compare IP address and netmask of console and device, the Chimp uses 2.x or 10.x according to the manual. If that does not help: Next send variant."
+          }
+        }
+      }
+    },
+    "help.limits": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Handbuch nennt für den Chimp nur die OSC-Pfade, keine Rückrichtung. Ob und wann das Pult Namen, Werte oder Texte schickt, ist nicht belegt. Was nicht ankommt, bleibt leer oder ein Merker. Nichts davon wurde an einem echten Chimp getestet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For the Chimp the manual lists only the OSC paths, not the return direction. Whether and when the console sends names, values or texts is not documented. What does not arrive stays empty or a marker. None of this has been tested on a real Chimp."
+          }
+        }
+      }
     }
   }
 }
