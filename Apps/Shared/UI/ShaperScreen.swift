@@ -228,14 +228,13 @@ struct ShaperScreen: View {
 
     private func apply(_ p: (String, [Double], [Double])) {
         a = p.1; b = p.2
-        for i in 0..<4 { model.framingZero(.bladeA(i + 1)); model.framingZero(.bladeB(i + 1)) }
         for i in 0..<4 { model.framing(.bladeA(i + 1), a[i]); model.framing(.bladeB(i + 1), b[i]) }
     }
 
     private func reset() {
         apply(Self.presets[0]); rot = [0.5, 0.5, 0.5, 0.5]; total = 0.5
         for i in 1...4 { model.framing(.bladeRotation(i), 0.5) }
-        model.framingZero(.shaperRotation); model.framing(.shaperRotation, 0.5)
+        model.framing(.shaperRotation, 0.5)
     }
 
     private func slider(_ title: LocalizedStringKey, _ value: Binding<Double>, release: @escaping () -> Void, onChange: ((Double) -> Void)? = nil) -> some View {
