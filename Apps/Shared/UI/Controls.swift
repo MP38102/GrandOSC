@@ -58,8 +58,9 @@ struct PadKey: View {
                 // Symbol und Name immer zusammen: bei wenig Hoehe (iPhone quer) nebeneinander, sonst untereinander.
                 let content = Group {
                     Image(systemName: symbol).font(.system(size: compact ? 12 : 17, weight: .semibold))
+                        .frame(height: compact ? 14 : 22)
                     if title.count > 1 {
-                        Text(verbatim: title).font(.system(size: 11, weight: .semibold, design: .rounded))
+                        Text(verbatim: title).font(.pad(.caption))
                             .lineLimit(1).minimumScaleFactor(0.4).allowsTightening(true)
                     }
                 }
@@ -201,6 +202,8 @@ struct LevelFader: View {
                             .frame(height: cap)
                         Text("Halten").font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.4).allowsTightening(true)
                             .foregroundStyle(theme.palette.legend.opacity(0.85))
+                            .padding(.horizontal, 3).padding(.vertical, 1)
+                            .background(theme.palette.panel.opacity(0.9), in: Capsule())
                             .frame(maxHeight: .infinity)
                     }
                     // Pickup noch nicht erreicht: zeigen, wo der Finger steht.
