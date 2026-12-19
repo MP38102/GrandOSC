@@ -15,6 +15,8 @@ struct ShaperScreen: View {
     @State private var blade = 0
     @State private var together = true
     @State private var lastSend = Date.distantPast
+    @State private var latest: [String: (FramingAxis, Double)] = [:]
+    @State private var flushing = false
 
     private static let presets: [(String, [Double], [Double])] = [
         ("Offen", [0, 0, 0, 0], [0, 0, 0, 0]),
@@ -81,17 +83,33 @@ struct ShaperScreen: View {
 
     private func endFader(_ title: LocalizedStringKey, _ value: Binding<Double>) -> some View {
         VStack(spacing: 6) {
-            Text(value.wrappedValue, format: .number.precision(.fractionLength(2))).font(.pad(.caption).monospacedDigit()).foregroundStyle(theme.palette.legend)
+            Text(verbatim: "\(Int((value.wrappedValue * 100).rounded())) %").font(.value(.callout)).foregroundStyle(theme.palette.accent)
             GeometryReader { g in
+                let cap: CGFloat = 54
+                let travel = max(g.size.height - cap, 1)
+                let v = value.wrappedValue
                 ZStack(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.16))
-                    RoundedRectangle(cornerRadius: 10).fill(theme.palette.accent.opacity(0.85)).frame(height: g.size.height * value.wrappedValue)
+                    RoundedRectangle(cornerRadius: 5).fill(theme.palette.groove)
+                        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(theme.palette.legend.opacity(0.12)))
+                        .frame(width: 14).padding(.vertical, cap / 2)
+                    // 0 = Messer draussen (oben), 1 = bis zur Mitte (unten): Fuellung von oben.
+                    RoundedRectangle(cornerRadius: 3).fill(theme.palette.accent.opacity(0.85))
+                        .frame(width: 6, height: travel * v).frame(maxHeight: .infinity, alignment: .top).padding(.top, cap / 2)
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(LinearGradient(colors: [theme.palette.key, Color.black.opacity(0.85)], startPoint: .top, endPoint: .bottom))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(theme.palette.accent.opacity(v > 0 ? 0.9 : 0.35), lineWidth: 1))
+                        .overlay(Rectangle().fill(Color.white.opacity(0.9)).frame(height: 2).padding(.horizontal, 8))
+                        .frame(height: cap)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .offset(y: travel * v)
                 }
                 .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 0).onChanged { v in value.wrappedValue = min(max(1 - Double(v.location.y / g.size.height), 0), 1) })
+                .gesture(DragGesture(minimumDistance: 0).onChanged { d in
+                    value.wrappedValue = min(max(Double((d.location.y - cap / 2) / travel), 0), 1)
+                })
             }
-            .frame(width: 64)
-            Text(title).font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.7))
+            .frame(width: 72)
+            Text(title).font(.pad(.caption)).foregroundStyle(theme.palette.legend.opacity(0.75))
         }
     }
 
@@ -194,22 +212,30 @@ struct ShaperScreen: View {
         if end == 1 || both { b[i] = v; if both && end == 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { model.framing(.bladeB(i + 1), v) } } else { push(.bladeB(i + 1), v) } }
     }
 
-    /// Wischen sendet hoechstens alle 70 ms.
+    /// Wischen sendet hoechstens alle 70 ms, der letzte Wert je Achse geht immer noch hinterher (sonst bleibt das Pult kurz vor dem Ziel stehen).
     private func push(_ axis: FramingAxis, _ v: Double) {
-        guard Date().timeIntervalSince(lastSend) > 0.07 else { return }
-        lastSend = Date()
-        model.framing(axis, v)
+        let key = "\(axis)"
+        latest[key] = (axis, v)
+        if Date().timeIntervalSince(lastSend) > 0.07 { lastSend = Date(); latest[key] = nil; model.framing(axis, v); return }
+        guard !flushing else { return }
+        flushing = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            flushing = false
+            for (_, e) in latest { model.framing(e.0, e.1) }
+            latest = [:]
+        }
     }
 
     private func apply(_ p: (String, [Double], [Double])) {
         a = p.1; b = p.2
+        for i in 0..<4 { model.framingZero(.bladeA(i + 1)); model.framingZero(.bladeB(i + 1)) }
         for i in 0..<4 { model.framing(.bladeA(i + 1), a[i]); model.framing(.bladeB(i + 1), b[i]) }
     }
 
     private func reset() {
         apply(Self.presets[0]); rot = [0.5, 0.5, 0.5, 0.5]; total = 0.5
         for i in 1...4 { model.framing(.bladeRotation(i), 0.5) }
-        model.framing(.shaperRotation, 0.5)
+        model.framingZero(.shaperRotation); model.framing(.shaperRotation, 0.5)
     }
 
     private func slider(_ title: LocalizedStringKey, _ value: Binding<Double>, release: @escaping () -> Void, onChange: ((Double) -> Void)? = nil) -> some View {
