@@ -53,7 +53,7 @@ public enum MockResponders {
             }
             if a == "/chimp/sync", pressed {
                 // SIMULATION: Annahme, dass das Pult beim Abgleich Namen und Texte schickt.
-                var out: [OSCMessage] = [OSCMessage("/chimp/fader/page/name", [.string("Seite 1 Bühne")]),
+                var out: [OSCMessage] = [OSCMessage("/chimp/fader/page/name", [.string("Bühne")]),
                                          OSCMessage("/chimp/executor/page/name", [.string("Effekte")])]
                 for (i, n) in ["Front", "Back", "Wash", "Spot", "Gobo"].enumerated() {
                     out.append(OSCMessage("/chimp/fader/\(i + 1)/name", [.string(n)]))
@@ -69,7 +69,7 @@ public enum MockResponders {
                 return out
             }
             if a.hasPrefix("/chimp/fader/page/"), pressed, a.hasSuffix("next") || a.hasSuffix("previous") {
-                return [OSCMessage("/chimp/fader/page/name", [.string("Seite \(a.hasSuffix("next") ? "+" : "-")")])]
+                return [OSCMessage("/chimp/fader/page/name", [.string(a.hasSuffix("next") ? "Nächste" : "Vorige")])]
             }
             if a.hasPrefix("/chimp/fader/"), a.hasSuffix("/value") {
                 return [OSCMessage(String(a.dropLast(5)) + "name", [.string("SIM Fader")])]

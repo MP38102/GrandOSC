@@ -43,10 +43,12 @@ struct PadKey: View {
         let color = tint ?? theme.palette.accent
         let filled = pressed || lit || strong
         Group {
-            if let symbol, labeled, !compact {
-                VStack(spacing: 2) {
-                    Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
-                    Text(verbatim: title).font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.6)
+            if let symbol, labeled {
+                // Symbol und Name immer zusammen, bei wenig Hoehe (iPhone quer) kleiner.
+                VStack(spacing: compact ? 0 : 2) {
+                    Image(systemName: symbol).font(.system(size: compact ? 13 : 17, weight: .semibold))
+                    Text(verbatim: title).font(.system(size: compact ? 9 : 11, weight: .semibold, design: .rounded))
+                        .lineLimit(1).minimumScaleFactor(0.5)
                 }
             } else if let symbol { Image(systemName: symbol) } else { Text(verbatim: title) }
         }
