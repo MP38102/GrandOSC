@@ -532,6 +532,11 @@ final class AppModel {
                 if Task.isCancelled { break }   // Nach dem Trennen darf kein alter Zustand mehr ankommen.
                 self?.connection = state
                 if state != .connected { self?.forgetLevels() }
+                else if self?.choice == .chimp {
+                    // Namen und Encodertexte holt der Chimp nur auf Anfrage: gleich nach dem Verbinden abgleichen.
+                    try? await Task.sleep(for: .milliseconds(400))
+                    self?.syncConsole()
+                }
             }
         })
         tasks.append(Task { [weak self] in
