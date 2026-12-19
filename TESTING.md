@@ -232,3 +232,5 @@ Zehn Motive je Sprache (de, en) fuer iPad 13 Zoll quer (2752x2064) in `AppStore/
 
 ## Virtueller Infinity Chimp (UTM, 2026-12-19)
 Getestet gegen "Infinity Chimp OnPC" in UTM (Bridge-Netz): erreichbar, `/ping` wird mit `/pong` beantwortet. Keypad-Tasten und `/sync` ergaben keine Rueckmeldung, die Wirkung der Tasten war wegen zu kleiner VM-Aufloesung nicht sichtbar. Encoder, Pan/Tilt, Fader und die Shaper-Belegung bleiben ungeprueft (nur simuliert). Echtes Pult weiter ungetestet.
+
+Shaper-Umbau (2026-12-19): Ansicht nach dem Vorbild der Referenzvideos neu gebaut: Lichtkegel als Kreis, Messer als Linien mit Griffpunkten 1A/1B bis 4A/4B und Mittelpunkt 1 bis 4 (verschiebt beide Enden), Fader fuer Ende A und B links und rechts, Messer-Auswahl, "A + B" (Enden gemeinsam), Zuruecksetzen, Gesamtdrehung, Formen-Presets. Im iPad-Simulator (Demo) angesehen, Preset Trapez gesendet. Store-Motive neu aufgenommen.
