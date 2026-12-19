@@ -4,6 +4,7 @@ import GrandOSCCore
 extension Screen {
     var title: LocalizedStringKey {
         switch self {
+        case .overview: "Übersicht"
         case .playback: "Playback"
         case .faders: "Fader"
         case .keypad: "Eingabe"
@@ -13,6 +14,7 @@ extension Screen {
     }
     var symbol: String {
         switch self {
+        case .overview: "rectangle.grid.2x2"
         case .playback: "play.square.stack"
         case .faders: "slider.vertical.3"
         case .keypad: "circle.grid.3x3"
@@ -32,19 +34,22 @@ struct Shell: View {
     var body: some View {
         GeometryReader { g in
             let narrow = g.size.width < 700
+            // Wenig Hoehe: iPhone quer. Dann alles niedriger und nur Symbole.
+            let compact = g.size.height < 430
             VStack(spacing: Metric.gap) {
                 topBar(narrow: narrow)
                 if narrow {
                     guarded
-                    tabs(vertical: false)
+                    tabs(vertical: false, compact: compact)
                 } else {
                     HStack(spacing: Metric.gap) {
-                        tabs(vertical: true)
+                        tabs(vertical: true, compact: compact)
                         guarded
                     }
                 }
             }
             .padding(Metric.gap)
+            .environment(\.padCompact, compact)
         }
         .background(theme.palette.background.ignoresSafeArea())
         .foregroundStyle(theme.palette.legend)
@@ -65,7 +70,7 @@ struct Shell: View {
     /// Ohne Verbindung sieht man die Ansicht gedaempft, bedienen laesst sie sich nicht: nichts tut so, als wirke es.
     private var guarded: some View {
         content
-            .opacity(model.isConnected ? 1 : 0.3)
+            .opacity(model.isConnected ? 1 : 0.5)
             .allowsHitTesting(model.isConnected)
             .accessibilityHidden(!model.isConnected)
             .overlay { if !model.isConnected { offline } }
@@ -94,6 +99,8 @@ struct Shell: View {
     private var content: some View {
         Group {
             switch model.screen {
+            case .overview where model.choice == .chimp: OverviewScreen()
+            case .overview: PlaybackScreen()
             case .playback: PlaybackScreen()
             case .faders: FaderScreen()
             case .keypad: KeypadScreen()
@@ -104,17 +111,18 @@ struct Shell: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func tabs(vertical: Bool) -> some View {
+    private func tabs(vertical: Bool, compact: Bool = false) -> some View {
         let layout = vertical ? AnyLayout(VStackLayout(spacing: Metric.gap)) : AnyLayout(HStackLayout(spacing: 4))
         return layout {
-            ForEach(Screen.allCases) { s in
+            ForEach(Screen.visible(for: model.choice)) { s in
                 let on = model.screen == s
                 Button { model.screen = s } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: s.symbol).font(.system(size: 18))
-                        Text(s.title).font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.7)
+                    VStack(spacing: compact ? 1 : 4) {
+                        Image(systemName: s.symbol).font(.system(size: compact ? 16 : 18))
+                        Text(s.title).font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.6)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    // Hoch: feste Mindesthoehe. Quer am iPhone: die Tasten teilen sich die vorhandene Hoehe.
+                    .frame(maxWidth: .infinity, minHeight: compact ? 32 : 56, maxHeight: compact && vertical ? .infinity : nil)
                     .foregroundStyle(on ? theme.palette.accent : theme.palette.legend.opacity(0.65))
                     .background(on ? theme.palette.panel : .clear, in: RoundedRectangle(cornerRadius: Metric.radius))
                     .contentShape(Rectangle())
@@ -124,7 +132,7 @@ struct Shell: View {
             }
             if vertical { Spacer(minLength: 0) }
         }
-        .frame(width: vertical ? 76 : nil)
+        .frame(width: vertical ? (compact ? 64 : 76) : nil)
     }
 
     private func topBar(narrow: Bool) -> some View {
@@ -158,7 +166,15 @@ struct Shell: View {
     private var pageStepper: some View {
         HStack(spacing: 2) {
             step("chevron.left", label: "Vorige Seite") { model.changePage(-1) }
-            Text(model.choice == .grandma3 ? "Seite \(model.page)" : "Seite").font(.pad(.footnote).monospacedDigit()).fixedSize()
+            VStack(spacing: 0) {
+                Text("Seite \(model.page)").font(.pad(.footnote).monospacedDigit()).fixedSize()
+                if model.choice == .chimp, let name = model.currentPageName {
+                    Text(verbatim: name).font(.pad(.caption2)).lineLimit(1).frame(maxWidth: 90)
+                }
+            }
+            .contextMenu {
+                if model.choice == .chimp { Button("Als Seite 1 setzen") { model.resetPage() } }
+            }
             step("chevron.right", label: "Nächste Seite") { model.changePage(1) }
         }
         .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: Metric.radius))
@@ -185,6 +201,11 @@ struct Shell: View {
                 Text(verbatim: model.lastError ?? model.history.last ?? " ")
                     .font(.system(.caption2, design: .monospaced)).lineLimit(1)
                     .foregroundStyle(model.lastError == nil ? theme.palette.legend.opacity(0.7) : Theme.error)
+                if model.choice == .chimp {
+                    Text(verbatim: model.consoleLine.isEmpty ? " " : model.consoleLine)
+                        .font(.system(.callout, design: .monospaced, weight: .semibold)).lineLimit(1)
+                        .foregroundStyle(model.consoleLineError ? Theme.error : theme.palette.legend)
+                }
                 if model.choice == .grandma3 {
                     TextField("Befehl", text: Binding(get: { model.command.text }, set: { model.command.set($0) }))
                         .textFieldStyle(.plain)
@@ -195,6 +216,14 @@ struct Shell: View {
                         #endif
                         .onSubmit { model.please() }
                 }
+            }
+            if model.choice == .chimp {
+                // Loeschen immer griffbereit: Zurueck (halten wiederholt) und ganzer letzter Abschnitt.
+                PadKey(title: String(localized: "Zurück"), symbol: "delete.left",
+                       onDown: { model.holdBackspace(true) }, onUp: { model.holdBackspace(false) })
+                    .frame(width: 52, height: Metric.touch - 8)
+                PadKey(title: String(localized: "Wort"), tint: Theme.error, onDown: { model.deleteSegment() })
+                    .frame(width: 56, height: Metric.touch - 8)
             }
             if model.choice == .grandma3, !model.command.isEmpty {
                 PadKey(title: "Please", strong: true, onDown: { model.please() }).frame(width: 84, height: Metric.touch - 8)

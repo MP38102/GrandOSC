@@ -141,3 +141,11 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 - Targets `GrandOSCClassic-iOS` und `GrandOSCClassic-macOS`: beide gebaut; Kern-Tests (156) gruen.
 - Nur simuliert (iPad-Simulator): Chimp- und grandMA3-Ansicht im Demo-Modus. Chimp ohne Demo gegen lokalen UDP-Empfaenger: Ping, Ziffer 1 und Fader-Go kommen an, Absenderport 9000.
 - Nicht getestet: echtes Chimp-Pult, grandMA3 onPC mit dieser Variante, Mac-App gestartet.
+
+## Chimp-Eingabe, Uebersicht, Querformat (2026-12-19)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| Abschnitt loeschen (Anschlaege aus der Pult-Textzeile), Rueckmeldung Seitenname, Executor-Namen, Encoder-Texte, Fehler-LED | Automatisiert | `ChimpTests`, Mock-Pult. |
+| Symbole, Auswahlwerkzeuge, Uebersicht, Encoder-Taste, XY-Pad, Zaehlen der Fader-Seite | Nur simuliert | Demo-Modus. Das echte Pult meldet Namen und Texte nur, wenn die Annahmen in docs/PROTOCOLS.md stimmen. |
+| iPhone quer (kompakte Hoehe) | Nur simuliert | Simulator, siehe docs/screenshots/20261219-chimp-eingabe. |
+| Alles am echten Chimp, `/chimp/sync`, Pan/Tilt als zwei Argumente | Nicht getestet | |

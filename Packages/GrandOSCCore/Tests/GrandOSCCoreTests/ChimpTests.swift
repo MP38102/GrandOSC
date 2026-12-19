@@ -201,3 +201,22 @@ private func chimpWait(_ timeout: Double = 4, _ cond: @escaping @Sendable () asy
     transport.stop()
     listener.stop()
 }
+
+@Test func chimpSegmentLength() {
+    #expect(ChimpCommandLine.segmentLength("") == 1)
+    #expect(ChimpCommandLine.segmentLength("Fixture 12") == 3)        // " 12" mit Leerzeichen davor
+    #expect(ChimpCommandLine.segmentLength("Fixture 12 ") == 4)
+    #expect(ChimpCommandLine.segmentLength("Fixture") == 7)
+    #expect(ChimpCommandLine.segmentLength("Record Cue") == 4)
+    #expect(ChimpCommandLine.segmentLength("1.5") == 3)
+}
+
+@Test func chimpFeedbackNamesPagesAndTexts() {
+    let a = ChimpAdapter()
+    #expect(a.feedback(from: OSCMessage("/chimp/fader/page/name", [.string("Bühne")])) == .label(control: "fader/page", text: "Bühne"))
+    #expect(a.feedback(from: OSCMessage("/chimp/executor/3/name", [.string("Fog")])) == .label(control: "executor/3", text: "Fog"))
+    #expect(a.feedback(from: OSCMessage("/chimp/programmer/encoder/2/text1", [.string("Pan")]))
+            == .label(control: "programmer/encoder/2/text1", text: "Pan"))
+    #expect(a.feedback(from: OSCMessage("/chimp/programmer/commandline/error_led", [.int(1)]))
+            == .led(control: "programmer/commandline/error", on: true))
+}

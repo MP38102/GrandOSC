@@ -5,7 +5,9 @@ Grundlage: Apple HIG. Dunkles Theme zuerst (Buehne), grosse Touchziele (min. 44 
 ## Aufbau der App (ab 2026-12-13, ersetzt alle frueheren Oberflaechen)
 Eine Oberflaeche fuer grandMA3 und Infinity Chimp. Kein Plugin noetig.
 - Immer sichtbar: Verbindung (Tipp oeffnet Einrichtung), Seite, Befehlszeile mit Verlauf.
-- Fuenf Ansichten, je ein Tipp (breit links, schmal unten): Playback, Fader, Eingabe, Pools, Encoder.
+- Fuenf Ansichten, je ein Tipp (breit links, schmal unten): Playback, Fader, Eingabe, Pools, Encoder. Chimp hat zusaetzlich die Uebersicht (Kommandozeile, Programmer-LEDs, Fader mit Namen und Pegel, Master, Executoren, Encoder-Texte).
+- Eingabetasten tragen Symbol und Namen. Bei geringer Hoehe (iPhone quer, Umgebungswert `padCompact`, unter 430 pt) nur das Symbol, Fader-Reihen und Tasten niedriger.
+- Chimp: Zurueck (halten wiederholt) und Wort loeschen sind auch in der Kommandozeile oben. Die Fader-Seite zaehlt die App mit (das Pult nennt keine Nummer), Seitenname kommt vom Pult. Der Chimp hat keinen Grand Master.
 - Kein seitliches Scrollen: passen nicht alle Fader, gibt es Bank-Tasten.
 - Namen vergibst Du selbst (Klebestreifen lang druecken, in Pools Taste "Name"). Das Pult liefert ueber reines OSC keine Namen.
 

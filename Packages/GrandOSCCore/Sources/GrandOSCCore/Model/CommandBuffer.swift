@@ -35,3 +35,27 @@ public struct CommandBuffer: Equatable, Sendable {
     /// Freitext aus der Tastatur.
     public mutating func set(_ value: String) { text = value }
 }
+
+/// Hilfen fuer die Kommandozeile des Chimp, die das Pult als Text meldet (`commandline/content`).
+public enum ChimpCommandLine {
+    /// Anzahl Backspace-Anschlaege, die den letzten Abschnitt entfernen: das letzte Wort samt Leerzeichen davor.
+    /// Zahlen am Ende zaehlen als eigener Abschnitt ("Fixture 12" -> 2 Zeichen, nicht 10).
+    /// Ohne bekannten Text (leer) bleibt es bei einem Anschlag.
+    public static func segmentLength(_ line: String) -> Int {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty else { return 1 }
+        var count = 0
+        var chars = Array(line)
+        while chars.last == " " { chars.removeLast(); count += 1 }
+        guard let last = chars.last else { return max(count, 1) }
+        let digits: (Character) -> Bool = { $0.isNumber || $0 == "." }
+        if digits(last) {
+            while let c = chars.last, digits(c) { chars.removeLast(); count += 1 }
+        } else {
+            while let c = chars.last, c != " ", !digits(c) || chars.count == 1 { chars.removeLast(); count += 1 }
+        }
+        // Trennleerzeichen davor mitnehmen
+        while chars.last == " " { chars.removeLast(); count += 1 }
+        return max(count, 1)
+    }
+}

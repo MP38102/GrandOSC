@@ -3,8 +3,13 @@ import GrandOSCCore
 
 /// Ansichten der App. Jede ist mit einem Tipp erreichbar.
 enum Screen: String, CaseIterable, Identifiable {
-    case playback, faders, keypad, pools, encoder
+    case overview, playback, faders, keypad, pools, encoder
     var id: String { rawValue }
+
+    /// Die Uebersicht gibt es nur fuer den Chimp, weil nur er so viel Zustand meldet.
+    static func visible(for choice: AdapterChoice) -> [Screen] {
+        choice == .chimp ? allCases : allCases.filter { $0 != .overview }
+    }
 }
 
 @MainActor
@@ -37,6 +42,15 @@ final class AppModel {
     var lit: Set<String> = []
     /// Eigene Namen nach Kennung, pro Pult gespeichert.
     private(set) var names: [String: String] = [:]
+    /// Namen, die das Pult meldet (Chimp `/name`, `/text1`), pro Pult gemerkt. Eigene Namen gehen vor.
+    private(set) var consoleNames: [String: String] = [:]
+    /// Vom Pult gemeldete Namen der Fader-Seiten (Chimp), nach lokal mitgezaehlter Seite.
+    private(set) var pageNames: [Int: String] = [:]
+    /// Name der Executor-Seite laut Pult (Chimp).
+    private(set) var executorPageName: String?
+    /// Kommandozeile des Pults als Text (Chimp) und ihr Fehlerzustand.
+    private(set) var consoleLine = ""
+    var consoleLineError: Bool { lit.contains("programmer/commandline/error") }
     /// Gesendete Befehle und Meldungen des Pults, neueste unten.
     private(set) var history: [String] = []
     var command = CommandBuffer()
@@ -88,6 +102,10 @@ final class AppModel {
         demoMode = d.object(forKey: "demoMode2") as? Bool ?? AppDefaults.demoMode
         screen = Screen(rawValue: d.string(forKey: "screen") ?? "") ?? .playback
         names = d.dictionary(forKey: "names.\(c.rawValue)") as? [String: String] ?? [:]
+        consoleNames = d.dictionary(forKey: "consoleNames.\(c.rawValue)") as? [String: String] ?? [:]
+        page = max(d.integer(forKey: "page.\(c.rawValue)"), 1)
+        pageNames = (d.dictionary(forKey: "pageNames.\(c.rawValue)") as? [String: String] ?? [:])
+            .reduce(into: [:]) { if let k = Int($1.key) { $0[k] = $1.value } }
         if let data = d.data(forKey: "midiMap2"), let m = try? JSONDecoder().decode([String: MIDIKey].self, from: data) { midiBindings = m }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-showcase") { Task { await self.showcase() } }
@@ -95,6 +113,12 @@ final class AppModel {
     }
 
     // MARK: Namen
+    /// Eigener Name vor Pultname.
+    func displayName(_ id: String) -> String? { names[id] ?? consoleNames[id] }
+
+    /// Name der aktuellen Fader-Seite, falls das Pult ihn gemeldet hat.
+    var currentPageName: String? { pageNames[page] }
+
     func rename(_ id: String, to name: String) {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         names[id] = n.isEmpty ? nil : n
@@ -205,9 +229,60 @@ final class AppModel {
         case .grandma3:
             page = max(1, page + delta)
             forgetLevels(prefix: "f:")
+            defaults.set(page, forKey: "page.grandma3")
         case .chimp:
             forgetLevels(prefix: "f:")
+            // Das Pult nennt keine Seitennummer. Die App zaehlt mit und merkt sich die Stellung.
+            page = max(1, page + delta)
+            defaults.set(page, forKey: "page.chimp")
             tap("fader/page/" + (delta > 0 ? "next" : "previous"))
+        }
+    }
+
+    /// Wenn die mitgezaehlte Seite nicht mehr zum Pult passt: am Pult auf Seite 1 stehen und hier abgleichen.
+    func resetPage() {
+        page = 1
+        forgetLevels(prefix: "f:")
+        defaults.set(1, forKey: "page.\(choice.rawValue)")
+    }
+
+    /// Chimp: Pult bittet um Abgleich (Pfad `/chimp/sync`, Wirkung am Pult nicht belegt).
+    func syncConsole() {
+        guard choice == .chimp else { return }
+        send(.namedKey(name: "sync", pressed: true), record: false)
+        send(.namedKey(name: "sync", pressed: false), record: false)
+    }
+
+    /// Chimp: letztes Zeichen loeschen.
+    func backspace() {
+        send(.namedKey(name: "programmer/keypad/backspace", pressed: true), record: false)
+        send(.namedKey(name: "programmer/keypad/backspace", pressed: false), record: false)
+    }
+
+    @ObservationIgnored private var repeatTask: Task<Void, Never>?
+
+    /// Zurueck-Taste: einmal beim Druecken, bei langem Halten wiederholt.
+    func holdBackspace(_ down: Bool) {
+        repeatTask?.cancel()
+        guard down else { return }
+        backspace()
+        repeatTask = Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            while !Task.isCancelled {
+                backspace()
+                try? await Task.sleep(for: .milliseconds(90))
+            }
+        }
+    }
+
+    /// Chimp: letzten Befehlsabschnitt loeschen (so viele Anschlaege, wie der Abschnitt lang ist, laut Textzeile des Pults).
+    func deleteSegment() {
+        let n = min(ChimpCommandLine.segmentLength(consoleLine), 40)
+        Task {
+            for _ in 0..<n {
+                backspace()
+                try? await Task.sleep(for: .milliseconds(25))
+            }
         }
     }
 
@@ -238,18 +313,47 @@ final class AppModel {
             let p = c.split(separator: "/")
             if p.count == 2, let n = Int(p[1]) { levels[(p[0] == "master" ? "m:" : "f:") + "\(n)"] = v }
         case .label(let c, let text):
-            let p = c.split(separator: "/")
-            if p.count >= 2, p[0] == "fader", let n = Int(p[1]) { rename("f:\(n)", to: text) }
+            storeConsoleName(control: c, text: text)
         case .led(let c, let on): if on { lit.insert(c) } else { lit.remove(c) }
-        case .consoleText(let t): remember("Pult: " + t)
+        case .consoleText(let t):
+            if choice == .chimp { consoleLine = t } else { remember("Pult: " + t) }
         case .playbackState(let object, let function, let active, let label):
             remember("Pult: \(label.isEmpty ? object : label) \(function)")
         default: break
         }
     }
 
+    private func storeConsoleName(control c: String, text: String) {
+        let p = c.split(separator: "/").map(String.init)
+        var id: String?
+        if p.count == 2, p[0] == "fader", p[1] == "page" { pageNames[page] = text; persistPageNames(); return }
+        if p.count == 2, p[0] == "executor", p[1] == "page" { executorPageName = text; return }
+        if p.count == 2, let n = Int(p[1]) {
+            switch p[0] {
+            case "fader": id = "f:\(n)"
+            case "executor": id = "e:\(n)"
+            case "virtual_executor": id = "v:\(n)"
+            default: break
+            }
+        } else if p.count == 4, p[0] == "programmer", p[1] == "encoder" {
+            id = c   // "programmer/encoder/<n>/text1"
+        }
+        guard let id else { return }
+        consoleNames[id] = text
+        defaults.set(consoleNames, forKey: "consoleNames.\(choice.rawValue)")
+    }
+
+    private func persistPageNames() {
+        defaults.set(pageNames.reduce(into: [String: String]()) { $0[String($1.key)] = $1.value }, forKey: "pageNames.\(choice.rawValue)")
+    }
+
     private func resetLiveState() {
-        forgetLevels(); lit = []; history = []; page = 1; command.clear()
+        forgetLevels(); lit = []; history = []; command.clear()
+        consoleLine = ""; executorPageName = nil
+        page = max(defaults.integer(forKey: "page.\(choice.rawValue)"), 1)
+        consoleNames = defaults.dictionary(forKey: "consoleNames.\(choice.rawValue)") as? [String: String] ?? [:]
+        pageNames = (defaults.dictionary(forKey: "pageNames.\(choice.rawValue)") as? [String: String] ?? [:])
+            .reduce(into: [:]) { if let k = Int($1.key) { $0[k] = $1.value } }
         names = defaults.dictionary(forKey: "names.\(choice.rawValue)") as? [String: String] ?? [:]
     }
 
@@ -432,6 +536,11 @@ final class AppModel {
                 if Task.isCancelled { break }   // Nach dem Trennen darf kein alter Zustand mehr ankommen.
                 self?.connection = state
                 if state != .connected { self?.forgetLevels() }
+                else if self?.choice == .chimp {
+                    // Namen und Encodertexte holt der Chimp nur auf Anfrage: gleich nach dem Verbinden abgleichen.
+                    try? await Task.sleep(for: .milliseconds(400))
+                    self?.syncConsole()
+                }
             }
         })
         tasks.append(Task { [weak self] in
@@ -447,6 +556,15 @@ final class AppModel {
         })
         await s.start()
     }
+
+    /// Chimp: Encoder-Taste antippen (am Pult je nach Merkmal, z. B. Wert zuruecksetzen).
+    func pressEncoder(_ index: Int) { if choice == .chimp { tap("programmer/encoder/\(index)/btn") } }
+
+    /// Chimp: Pan/Tilt als XY-Wert 0...1 (Pfad laut Handbuch, zwei Argumente sind eine Annahme).
+    func panTilt(_ x: Double, _ y: Double) { send(.tool(.panTilt(pan: x, tilt: y)), record: false) }
+
+    /// Chimp: Auswahlwerkzeug (all_none, next, previous, even_odd, first_second_half, random, shuffle_selection, invert).
+    func selectTool(_ name: String) { tap("programmer/select/\(name)") }
 
     func disconnect() async {
         await session?.stop()
