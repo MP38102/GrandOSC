@@ -395,7 +395,7 @@ struct EncoderScreen: View {
             }
             GeometryReader { g in
                 let wide = g.size.width > g.size.height
-                let columns = wide ? titles.count : 2
+                let columns = wide ? (chimp ? titles.count : (titles.count + 1) / 2) : 2
                 let rows = (titles.count + columns - 1) / columns
                 let layout = wide ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 12))
                 layout {
