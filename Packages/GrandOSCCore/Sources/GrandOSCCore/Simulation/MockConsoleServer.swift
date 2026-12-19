@@ -51,6 +51,26 @@ public enum MockResponders {
                 let key = a.split(separator: "/").last.map(String.init) ?? ""
                 return [OSCMessage("/chimp/programmer/commandline/content", [.string("SIM " + key)])]
             }
+            if a == "/chimp/sync", pressed {
+                // SIMULATION: Annahme, dass das Pult beim Abgleich Namen und Texte schickt.
+                var out: [OSCMessage] = [OSCMessage("/chimp/fader/page/name", [.string("Seite 1 Bühne")]),
+                                         OSCMessage("/chimp/executor/page/name", [.string("Effekte")])]
+                for (i, n) in ["Front", "Back", "Wash", "Spot", "Gobo"].enumerated() {
+                    out.append(OSCMessage("/chimp/fader/\(i + 1)/name", [.string(n)]))
+                    out.append(OSCMessage("/chimp/fader/\(i + 1)/value", [.float(Float(i) * 220)]))
+                }
+                for (i, n) in ["Strobe", "Blinder", "Fog"].enumerated() {
+                    out.append(OSCMessage("/chimp/executor/\(i + 1)/name", [.string(n)]))
+                }
+                for i in 1...4 {
+                    out.append(OSCMessage("/chimp/programmer/encoder/\(i)/text1", [.string(["Dimmer", "Pan", "Tilt", "Zoom"][i - 1])]))
+                    out.append(OSCMessage("/chimp/programmer/encoder/\(i)/text2", [.string("\(i * 20)%")]))
+                }
+                return out
+            }
+            if a.hasPrefix("/chimp/fader/page/"), pressed, a.hasSuffix("next") || a.hasSuffix("previous") {
+                return [OSCMessage("/chimp/fader/page/name", [.string("Seite \(a.hasSuffix("next") ? "+" : "-")")])]
+            }
             if a.hasPrefix("/chimp/fader/"), a.hasSuffix("/value") {
                 return [OSCMessage(String(a.dropLast(5)) + "name", [.string("SIM Fader")])]
             }

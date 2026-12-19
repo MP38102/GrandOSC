@@ -8,6 +8,15 @@ enum Metric {
     static let touch: CGFloat = 48
 }
 
+private struct CompactKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// Wenig Hoehe (iPhone quer): Tasten und Reihen werden niedriger, Beschriftungen kuerzer.
+    var padCompact: Bool {
+        get { self[CompactKey.self] }
+        set { self[CompactKey.self] = newValue }
+    }
+}
+
 extension Font {
     /// Skaliert mit der Textgroesse des Systems.
     static func pad(_ style: TextStyle = .subheadline) -> Font { .system(style, design: .rounded, weight: .semibold) }
@@ -23,6 +32,9 @@ struct PadKey: View {
     var lit = false
     /// Hauptaktion (Please, Go): gefuellt.
     var strong = false
+    /// Symbol und Name untereinander (Eingabetasten). Bei wenig Hoehe nur das Symbol.
+    var labeled = false
+    @Environment(\.padCompact) private var compact
     var onDown: () -> Void = {}
     var onUp: () -> Void = {}
     @State private var pressed = false
@@ -31,7 +43,12 @@ struct PadKey: View {
         let color = tint ?? theme.palette.accent
         let filled = pressed || lit || strong
         Group {
-            if let symbol { Image(systemName: symbol) } else { Text(verbatim: title) }
+            if let symbol, labeled, !compact {
+                VStack(spacing: 2) {
+                    Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
+                    Text(verbatim: title).font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.6)
+                }
+            } else if let symbol { Image(systemName: symbol) } else { Text(verbatim: title) }
         }
             .font(.pad()).lineLimit(1).minimumScaleFactor(0.55).padding(.horizontal, 4)
             .foregroundStyle(filled ? Color.black.opacity(0.85) : tint == Theme.error ? Theme.error : theme.palette.legend)
@@ -64,7 +81,7 @@ struct TapeLabel: View {
     @State private var draft = ""
 
     var body: some View {
-        Text(verbatim: model.names[id] ?? fallback)
+        Text(verbatim: model.displayName(id) ?? fallback)
             .font(.pad(.caption)).lineLimit(1).minimumScaleFactor(0.6)
             .foregroundStyle(Color.black.opacity(0.85))
             .padding(.horizontal, 3)
@@ -80,7 +97,7 @@ struct TapeLabel: View {
             }
     }
 
-    private func rename() { draft = model.names[id] ?? ""; editing = true }
+    private func rename() { draft = model.displayName(id) ?? ""; editing = true }
 }
 
 /// Senkrechter Fader. Beruehren allein sendet nie einen Sprung:
@@ -104,7 +121,7 @@ struct LevelFader: View {
         VStack(spacing: 4) {
             Text(verbatim: known ? "\(Int((value * 100).rounded()))" : "?")
                 .font(.pad().monospacedDigit())
-                .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(0.45))
+                .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(known ? 0.6 : 0.8))
             GeometryReader { g in
                 let cap: CGFloat = min(44, g.size.height * 0.3)
                 let travel = max(g.size.height - cap, 1)
@@ -120,10 +137,14 @@ struct LevelFader: View {
                             .frame(height: cap)
                             .offset(y: -travel * value)
                     } else {
-                        RoundedRectangle(cornerRadius: Metric.radius)
-                            .strokeBorder(theme.palette.legend.opacity(0.25), style: StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
+                        // Stand unbekannt: normale Bahn, Kappe unten mit gestricheltem Rand. Nicht ausgegraut, nur ehrlich.
+                        RoundedRectangle(cornerRadius: 8).fill(theme.palette.key)
+                            .overlay(RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(tint.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4])))
+                            .overlay(Capsule().fill(tint.opacity(0.7)).frame(height: 3).padding(.horizontal, 8))
+                            .frame(height: cap)
                         Text("Halten").font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.6)
-                            .foregroundStyle(theme.palette.legend.opacity(0.7))
+                            .foregroundStyle(theme.palette.legend.opacity(0.85))
                             .frame(maxHeight: .infinity)
                     }
                     // Pickup noch nicht erreicht: zeigen, wo der Finger steht.
@@ -160,7 +181,7 @@ struct LevelFader: View {
             Text(verbatim: "\(level.map { "\(Int(($0 * 100).rounded())) %" } ?? "?") -> \(Int(((confirm ?? 0) * 100).rounded())) %")
         }
         .accessibilityElement()
-        .accessibilityLabel(Text(verbatim: model.names[id] ?? id))
+        .accessibilityLabel(Text(verbatim: model.displayName(id) ?? id))
         .accessibilityValue(Text(verbatim: level.map { "\(Int($0 * 100))" } ?? "?"))
         .accessibilityAdjustableAction { direction in
             if let level { model.setLevel(id, level + (direction == .increment ? 0.05 : -0.05)) }
@@ -203,8 +224,12 @@ struct LearnMark: View {
 struct Knob: View {
     @Environment(ThemeStore.self) private var theme
     let title: String
+    var subtitle: String?
     let tint: Color
     var onStep: (Int) -> Void
+    /// Kurzes Antippen ohne Drehen (Chimp: Encoder-Taste).
+    var onTap: (() -> Void)?
+    @State private var moved = false
     @State private var lastY: CGFloat?
     @State private var turn = 0.0
 
@@ -224,17 +249,22 @@ struct Knob: View {
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 TouchSurface(
-                    onBegin: { p, _ in lastY = p.y },
+                    onBegin: { p, _ in lastY = p.y; moved = false },
                     onMove: { p, _ in
                         guard let last = lastY else { return }
                         let steps = Int((last - p.y) / 8)
                         guard steps != 0 else { return }
                         lastY = p.y
+                        moved = true
                         step(steps)
                     },
-                    onEnd: { lastY = nil })
+                    onEnd: { lastY = nil; if !moved { onTap?() } })
             }
-            Text(verbatim: title).font(.pad(.footnote)).lineLimit(1)
+            Text(verbatim: title).font(.pad(.footnote)).lineLimit(1).minimumScaleFactor(0.7)
+            if let subtitle {
+                Text(verbatim: subtitle).font(.system(.caption2, design: .monospaced)).lineLimit(1)
+                    .foregroundStyle(tint)
+            }
         }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: title))
@@ -244,5 +274,77 @@ struct Knob: View {
     private func step(_ n: Int) {
         turn += Double(n) * 12
         onStep(n)
+    }
+}
+
+/// Nur anzeigen: senkrechter Pegel fuer die Uebersicht.
+struct LevelMeter: View {
+    @Environment(AppModel.self) private var model
+    @Environment(ThemeStore.self) private var theme
+    let id: String
+    let tint: Color
+
+    var body: some View {
+        let value = model.levels[id]
+        VStack(spacing: 2) {
+            Text(verbatim: value.map { "\(Int(($0 * 100).rounded()))" } ?? "-")
+                .font(.pad(.caption).monospacedDigit())
+                .foregroundStyle((value ?? 0) > 0 ? tint : theme.palette.legend.opacity(0.6))
+            GeometryReader { g in
+                ZStack(alignment: .bottom) {
+                    RoundedRectangle(cornerRadius: 6).fill(theme.palette.groove)
+                    RoundedRectangle(cornerRadius: 6).fill(tint.opacity(value == nil ? 0.15 : 0.8))
+                        .frame(height: g.size.height * (value ?? 0))
+                }
+                .frame(width: min(g.size.width, 28)).frame(maxWidth: .infinity)
+            }
+        }
+        .animation(.snappy(duration: 0.15), value: value)
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: model.displayName(id) ?? id))
+        .accessibilityValue(Text(verbatim: value.map { "\(Int($0 * 100))" } ?? "?"))
+    }
+}
+
+/// XY-Flaeche fuer Pan und Tilt (0...1). Sendet nur, solange der Finger liegt und die Flaeche freigegeben ist.
+struct XYPad: View {
+    @Environment(ThemeStore.self) private var theme
+    var armed: Bool
+    var onMove: (Double, Double) -> Void
+    @State private var point: CGPoint?
+    @State private var last = Date.distantPast
+
+    var body: some View {
+        GeometryReader { g in
+            ZStack {
+                RoundedRectangle(cornerRadius: Metric.radius).fill(theme.palette.groove)
+                RoundedRectangle(cornerRadius: Metric.radius).strokeBorder(theme.palette.accent.opacity(armed ? 0.8 : 0.2))
+                Path { p in
+                    p.move(to: CGPoint(x: g.size.width / 2, y: 0)); p.addLine(to: CGPoint(x: g.size.width / 2, y: g.size.height))
+                    p.move(to: CGPoint(x: 0, y: g.size.height / 2)); p.addLine(to: CGPoint(x: g.size.width, y: g.size.height / 2))
+                }
+                .stroke(theme.palette.legend.opacity(0.12))
+                if let point { Circle().fill(theme.palette.accent).frame(width: 22, height: 22).position(point) }
+                if !armed {
+                    Text("Gesperrt").font(.pad(.caption)).foregroundStyle(theme.palette.legend.opacity(0.6))
+                }
+            }
+            .overlay {
+                TouchSurface(
+                    onBegin: { p, s in update(p, s) },
+                    onMove: { p, s in update(p, s) },
+                    onEnd: { point = nil })
+                .allowsHitTesting(armed)
+            }
+        }
+    }
+
+    private func update(_ p: CGPoint, _ size: CGSize) {
+        let x = min(max(p.x / max(size.width, 1), 0), 1), y = min(max(1 - p.y / max(size.height, 1), 0), 1)
+        point = CGPoint(x: x * size.width, y: (1 - y) * size.height)
+        // Hoechstens etwa 20 Nachrichten pro Sekunde.
+        guard Date().timeIntervalSince(last) > 0.05 else { return }
+        last = Date()
+        onMove(x, y)
     }
 }

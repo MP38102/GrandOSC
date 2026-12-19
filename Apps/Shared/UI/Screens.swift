@@ -43,15 +43,19 @@ private struct BankedRow<Column: View>: View {
 struct PlaybackScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
+    @Environment(\.padCompact) private var compact
 
     var body: some View {
         HStack(spacing: Metric.gap * 2) {
-            BankedRow(count: 10, trailing: 1) { column($0) }
-            VStack(spacing: Metric.gap) {
-                TapeLabel(id: "m:1", fallback: "Master", tint: theme.palette.legend)
-                LevelFader(id: "m:1", tint: theme.palette.accent)
+            BankedRow(count: 10, trailing: model.choice == .grandma3 ? 1 : 0) { column($0) }
+            // Der Chimp hat keinen Grand Master. Seine Master 1 bis 4 stehen in der Fader-Ansicht.
+            if model.choice == .grandma3 {
+                VStack(spacing: Metric.gap) {
+                    TapeLabel(id: "m:1", fallback: "Master", tint: theme.palette.legend)
+                    LevelFader(id: "m:1", tint: theme.palette.accent)
+                }
+                .frame(width: 64)
             }
-            .frame(width: 64)
         }
     }
 
@@ -63,21 +67,21 @@ struct PlaybackScreen: View {
             PadKey(title: "Go", tint: color, lit: model.lit.contains("g:\(n)"),
                    onDown: { if model.learning { model.learn("g:\(n)") } else { model.transport(.go, number: n) } })
                 .overlay { LearnMark(id: "g:\(n)") }
-                .frame(height: 56)
+                .frame(height: compact ? 40 : 56)
             HStack(spacing: 4) {
                 if model.choice == .grandma3 {
                     PadKey(title: String(localized: "Go zurück"), symbol: "backward.fill", tint: color, onDown: { model.transport(.back, number: n) })
                 }
                 PadKey(title: String(localized: "Pause"), symbol: "pause.fill", tint: color, onDown: { model.transport(.pause, number: n) })
             }
-            .frame(height: Metric.touch)
+            .frame(height: compact ? 36 : Metric.touch)
             LevelFader(id: "f:\(n)", tint: color)
             // grandMA3: Taste des Executors darunter (101 bis 110), Funktion wie am Pult belegt. Chimp: Flash.
             PadKey(title: model.choice == .grandma3 ? "\(n - 100)" : "Flash", tint: color,
                    onDown: { if model.learning { model.learn("k:\(n)") } else { model.flash(number: n, down: true) } },
                    onUp: { if !model.learning { model.flash(number: n, down: false) } })
                 .overlay { LearnMark(id: "k:\(n)") }
-                .frame(height: 64)
+                .frame(height: compact ? 40 : 64)
         }
     }
 }
@@ -91,7 +95,21 @@ struct FaderScreen: View {
         VStack(spacing: Metric.gap * 2) {
             row(first: model.choice == .chimp ? 1 : 201)
             row(first: model.choice == .chimp ? 16 : 301)
+            // Chimp: die vier Master laut OSC-Liste (Rolle der Master am Pult ist nicht belegt).
+            if model.choice == .chimp { masters }
         }
+    }
+
+    private var masters: some View {
+        HStack(spacing: Metric.gap) {
+            ForEach(1...4, id: \.self) { i in
+                VStack(spacing: 6) {
+                    TapeLabel(id: "m:\(i)", fallback: "Master \(i)", tint: theme.palette.legend)
+                    LevelFader(id: "m:\(i)", tint: theme.palette.accent)
+                }
+            }
+        }
+        .frame(maxHeight: 150)
     }
 
     private func row(first: Int) -> some View {
@@ -162,20 +180,45 @@ struct KeypadScreen: View {
         }
     }
 
-    /// Tasten des Chimp, Pfade laut Handbuch.
+    /// Tasten des Chimp, Pfade laut Handbuch. Jede Taste mit Symbol und Namen.
     @ViewBuilder private var chimp: some View {
-        KeyGrid(rows: [["record", "edit", "delete", "name"], ["copy", "move", "open", "load"],
-                       ["fixture", "group", "preset", "effect"], ["cue", "cuelist", "link", "off"],
-                       ["select", "goto", "time", "skip"]]) { k in chimpKey(k) }
-        KeyGrid(rows: [["7", "8", "9", "thru"], ["4", "5", "6", "plus"], ["1", "2", "3", "minus"], ["dot", "0", "at", "full"],
-                       ["backspace", "clear", "shift", "enter"], ["blind", "highlight", "fan", "home"]]) { k in chimpKey(k) }
+        VStack(spacing: Metric.gap) {
+            KeyGrid(rows: [["record", "edit", "delete", "name"], ["copy", "move", "open", "load"],
+                           ["fixture", "group", "preset", "effect"], ["cue", "cuelist", "link", "off"],
+                           ["select", "goto", "time", "skip"]]) { k in chimpKey(k) }
+            // Auswahlwerkzeuge der Konsole (Pfade programmer/select/...).
+            KeyGrid(rows: [["all_none", "next", "previous", "invert"], ["even_odd", "first_second_half", "random", "shuffle_selection"]]) { k in
+                let i = ChimpKey.info[k]
+                return PadKey(title: i?.title ?? k, symbol: i?.symbol, tint: theme.palette.groups[1], labeled: true,
+                              onDown: { model.selectTool(k) })
+            }
+        }
+        VStack(spacing: Metric.gap) {
+            KeyGrid(rows: [["7", "8", "9", "thru"], ["4", "5", "6", "plus"], ["1", "2", "3", "minus"], ["dot", "0", "at", "full"]]) { k in chimpKey(k) }
+            // Loeschen wie am Pult: Zurueck (halten wiederholt), ganzer letzter Abschnitt, Clear, Enter.
+            HStack(spacing: Metric.gap) {
+                chimpKey("backspace")
+                PadKey(title: String(localized: "Wort"), symbol: "text.badge.xmark", tint: Theme.error, labeled: true,
+                       onDown: { model.deleteSegment() })
+                chimpKey("clear")
+                chimpKey("enter")
+            }
+            .frame(maxHeight: .infinity)
+            KeyGrid(rows: [["shift", "set", "home", "fan"], ["blind", "highlight"]]) { k in chimpKey(k) }
+        }
     }
 
     private func chimpKey(_ k: String) -> PadKey {
-        let names = ["thru": "Thru", "plus": "+", "minus": "-", "dot": ".", "full": "Full", "at": "At"]
-        let path = ["clear", "blind", "highlight", "fan"].contains(k) ? "programmer/\(k)/btn" : "programmer/keypad/\(k)"
-        return PadKey(title: names[k] ?? k.capitalized, symbol: k == "backspace" ? "delete.left" : nil, tint: color(k), strong: k == "enter",
-                      onDown: { model.press(path, down: true) }, onUp: { model.press(path, down: false) })
+        let plain = ["dot": ".", "0": "0"]
+        let info = ChimpKey.info[k]
+        let number = k.first?.isNumber == true || k == "dot"
+        let led = ChimpKey.ledID(k).map { model.lit.contains($0) } ?? false
+        let path = ChimpKey.path(k)
+        let isBack = k == "backspace"
+        return PadKey(title: plain[k] ?? (number ? k : info?.title ?? k.capitalized),
+                      symbol: number ? nil : info?.symbol, tint: color(k), lit: led, strong: k == "enter", labeled: !number,
+                      onDown: { if isBack { model.holdBackspace(true) } else { model.press(path, down: true) } },
+                      onUp: { if isBack { model.holdBackspace(false) } else { model.press(path, down: false) } })
     }
 }
 
@@ -248,7 +291,7 @@ struct PoolScreen: View {
 
     private func tile(_ n: Int) -> some View {
         let id = model.choice == .chimp ? "v:\(n)" : "p\(pool):\(n)"
-        let name = model.names[id]
+        let name = model.displayName(id)
         let color = theme.palette.groups[pool % theme.palette.groups.count]
         return PadKey(title: name.map { "\(n)  \($0)" } ?? "\(n)", tint: color,
                       onDown: { activate(n, id: id, down: true) }, onUp: { activate(n, id: id, down: false) })
@@ -256,7 +299,7 @@ struct PoolScreen: View {
 
     private func activate(_ n: Int, id: String, down: Bool) {
         if naming {
-            if down { draft = model.names[id] ?? ""; renameID = id; naming = false }
+            if down { draft = model.displayName(id) ?? ""; renameID = id; naming = false }
             return
         }
         guard model.choice == .grandma3 else {
@@ -276,40 +319,166 @@ struct PoolScreen: View {
 struct EncoderScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
+    @Environment(\.padCompact) private var compact
     @State private var coarse = false
+    @State private var padArmed = false
+
+    private static let features = ["intensity", "position", "color", "gobo", "beam", "shaper", "control", "special"]
 
     var body: some View {
         let chimp = model.choice == .chimp
         let titles = chimp ? ["Encoder 1", "Encoder 2", "Encoder 3", "Encoder 4"] : ["Dimmer", "Pan", "Tilt", "Zoom", "Iris", "Focus"]
-        VStack(spacing: 16) {
+        VStack(spacing: compact ? 8 : 16) {
             if chimp {
                 HStack(spacing: Metric.gap) {
-                    ForEach(["intensity", "position", "color", "gobo", "beam", "shaper"], id: \.self) { f in
-                        PadKey(title: f.capitalized, onDown: { model.feature(f) })
+                    ForEach(Self.features, id: \.self) { f in
+                        let i = ChimpKey.info[f]
+                        PadKey(title: i?.title ?? f, symbol: i?.symbol, labeled: true, onDown: { model.feature(f) })
                     }
                 }
-                .frame(height: 52)
+                .frame(height: compact ? 40 : 56)
             }
             HStack(spacing: Metric.gap) {
                 PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
                 PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
+                if chimp {
+                    PadKey(title: String(localized: "Pan/Tilt"), symbol: "scope", lit: padArmed, onDown: { padArmed.toggle() })
+                }
             }
-            .frame(maxWidth: 320).frame(height: Metric.touch)
+            .frame(maxWidth: chimp ? 480 : 320).frame(height: compact ? 40 : Metric.touch)
             GeometryReader { g in
-                let columns = g.size.width > g.size.height ? (titles.count + 1) / 2 : 2
+                let wide = g.size.width > g.size.height
+                let columns = wide ? (titles.count + 1) / 2 : 2
                 let rows = (titles.count + columns - 1) / columns
-                VStack(spacing: 20) {
-                    ForEach(0..<rows, id: \.self) { r in
-                        HStack(spacing: 20) {
-                            ForEach(r * columns..<min((r + 1) * columns, titles.count), id: \.self) { i in
-                                Knob(title: titles[i], tint: theme.palette.groups[i % theme.palette.groups.count]) {
-                                    model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0 * (coarse ? 5 : 1))
-                                }
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                HStack(spacing: 20) {
+                    VStack(spacing: 20) {
+                        ForEach(0..<rows, id: \.self) { r in
+                            HStack(spacing: 20) {
+                                ForEach(r * columns..<min((r + 1) * columns, titles.count), id: \.self) { i in knob(i, titles: titles, chimp: chimp) }
                             }
                         }
                     }
+                    // Pan/Tilt als XY-Flaeche, nur wenn freigegeben (absoluter Wert, wirkt sofort).
+                    if chimp, wide {
+                        XYPad(armed: padArmed) { model.panTilt($0, $1) }.frame(maxWidth: g.size.width * 0.3)
+                    }
                 }
+            }
+        }
+    }
+
+    private func knob(_ i: Int, titles: [String], chimp: Bool) -> some View {
+        let t1 = model.consoleNames["programmer/encoder/\(i + 1)/text1"], t2 = model.consoleNames["programmer/encoder/\(i + 1)/text2"]
+        return Knob(title: chimp ? (t1 ?? titles[i]) : titles[i], subtitle: chimp ? t2 : nil,
+                    tint: theme.palette.groups[i % theme.palette.groups.count],
+                    onStep: { model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0 * (coarse ? 5 : 1)) },
+                    onTap: chimp ? { model.pressEncoder(i + 1) } : nil)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Chimp auf einen Blick: Kommandozeile, Programmer-Zustand, alle zehn Fader mit Namen und Pegel,
+/// Master, Executoren, Encoder-Texte. Alles, was das Pult ueber OSC meldet, steht hier.
+struct OverviewScreen: View {
+    @Environment(AppModel.self) private var model
+    @Environment(ThemeStore.self) private var theme
+    @Environment(\.padCompact) private var compact
+
+    var body: some View {
+        VStack(spacing: Metric.gap) {
+            status
+            HStack(spacing: Metric.gap) {
+                faders
+                masters.frame(width: 4 * 44 + 3 * 4)
+            }
+            executors.frame(height: compact ? 40 : 56)
+            encoders
+        }
+    }
+
+    private var status: some View {
+        HStack(spacing: Metric.gap) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: model.consoleLine.isEmpty ? "-" : model.consoleLine)
+                    .font(.system(.callout, design: .monospaced, weight: .semibold)).lineLimit(1)
+                    .foregroundStyle(model.consoleLineError ? Theme.error : theme.palette.legend)
+                Text(verbatim: pageText).font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.7)).lineLimit(1)
+            }
+            .padding(.horizontal, 10).frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: Metric.touch)
+            .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: Metric.radius))
+            ForEach(["blind", "highlight", "fan", "clear"], id: \.self) { k in
+                let on = model.lit.contains("programmer/\(k)")
+                Text(verbatim: ChimpKey.info[k]?.title ?? k).font(.pad(.caption)).lineLimit(1).minimumScaleFactor(0.6)
+                    .foregroundStyle(on ? Color.black.opacity(0.85) : theme.palette.legend.opacity(0.6))
+                    .padding(.horizontal, 8).frame(minWidth: 56, minHeight: 32)
+                    .background(on ? theme.palette.accent : theme.palette.key, in: Capsule())
+            }
+            PadKey(title: String(localized: "Abgleich"), symbol: "arrow.triangle.2.circlepath", labeled: !compact,
+                   onDown: { model.syncConsole() })
+                .frame(width: 72, height: Metric.touch)
+        }
+    }
+
+    private var pageText: String {
+        let page = String(localized: "Fader-Seite \(model.page)")
+        let name = model.currentPageName.map { ": \($0)" } ?? ""
+        let exec = model.executorPageName.map { "  |  " + String(localized: "Executor-Seite: \($0)") } ?? ""
+        return page + name + exec
+    }
+
+    private var faders: some View {
+        HStack(spacing: Metric.gap) {
+            ForEach(1...10, id: \.self) { n in
+                let color = theme.palette.groups[((n - 1) / 5) % theme.palette.groups.count]
+                VStack(spacing: 4) {
+                    TapeLabel(id: "f:\(n)", fallback: "\(n)", tint: color)
+                    LevelMeter(id: "f:\(n)", tint: color)
+                    PadKey(title: "Flash", tint: color, lit: model.lit.contains("k:\(n)"),
+                           onDown: { model.flash(number: n, down: true) }, onUp: { model.flash(number: n, down: false) })
+                        .frame(height: compact ? 32 : 44)
+                }
+            }
+        }
+    }
+
+    private var masters: some View {
+        HStack(spacing: 4) {
+            ForEach(1...4, id: \.self) { i in
+                VStack(spacing: 4) {
+                    TapeLabel(id: "m:\(i)", fallback: "M\(i)", tint: theme.palette.legend)
+                    LevelMeter(id: "m:\(i)", tint: theme.palette.accent)
+                    PadKey(title: "Flash", tint: theme.palette.accent,
+                           onDown: { model.press("master/\(i)/flash", down: true) }, onUp: { model.press("master/\(i)/flash", down: false) })
+                        .frame(height: compact ? 32 : 44)
+                }
+            }
+        }
+    }
+
+    private var executors: some View {
+        HStack(spacing: 4) {
+            PadKey(title: "", symbol: "chevron.left", onDown: { model.tap("executor/page/previous") }).frame(width: 40)
+            ForEach(1...10, id: \.self) { n in
+                PadKey(title: model.displayName("e:\(n)") ?? "E\(n)", tint: theme.palette.groups[2 % theme.palette.groups.count],
+                       onDown: { model.press("executor/\(n)/flash", down: true) }, onUp: { model.press("executor/\(n)/flash", down: false) })
+            }
+            PadKey(title: "", symbol: "chevron.right", onDown: { model.tap("executor/page/next") }).frame(width: 40)
+        }
+    }
+
+    private var encoders: some View {
+        HStack(spacing: Metric.gap) {
+            ForEach(1...4, id: \.self) { i in
+                VStack(spacing: 0) {
+                    Text(verbatim: model.consoleNames["programmer/encoder/\(i)/text1"] ?? "Encoder \(i)")
+                        .font(.pad(.caption)).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(verbatim: model.consoleNames["programmer/encoder/\(i)/text2"] ?? "-")
+                        .font(.system(.caption2, design: .monospaced)).lineLimit(1)
+                        .foregroundStyle(theme.palette.groups[(i - 1) % theme.palette.groups.count])
+                }
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: Metric.radius))
             }
         }
     }
