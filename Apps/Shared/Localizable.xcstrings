@@ -1027,6 +1027,17 @@
         }
       }
     },
+    "Chimp setzt Werte, noch %lld (je etwa 2 s)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chimp is setting values, %lld left (about 2 s each)"
+          }
+        }
+      }
+    },
     "Chimp-Schnelltest": {
       "localizations": {
         "de": {
@@ -1039,6 +1050,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chimp quick test"
+          }
+        }
+      }
+    },
+    "Chimp: Der Wert wird beim Loslassen gesetzt, nicht live (Wertedialog, etwa 2 s je Wert, Voreinstellung etwa 20 s). Drehung je Messer gibt es dort nicht. Keine Rückmeldung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chimp: the value is set on release, not live (value dialog, about 2 s per value, a preset about 20 s). No per-blade rotation there. No feedback."
           }
         }
       }
