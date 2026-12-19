@@ -149,3 +149,9 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 | Symbole, Auswahlwerkzeuge, Uebersicht, Encoder-Taste, XY-Pad, Zaehlen der Fader-Seite | Nur simuliert | Demo-Modus. Das echte Pult meldet Namen und Texte nur, wenn die Annahmen in docs/PROTOCOLS.md stimmen. |
 | iPhone quer (kompakte Hoehe) | Nur simuliert | Simulator, siehe docs/screenshots/20261219-chimp-eingabe. |
 | Alles am echten Chimp, `/chimp/sync`, Pan/Tilt als zwei Argumente | Nicht getestet | |
+
+## Nachtrag 2026-12-19 (FaderBay-Abgleich)
+| Bereich | Status | Wie |
+|---|---|---|
+| Kurzformat der Zaehler, Hex-Farben | automatisiert | `DisplayFormatTests`, 161 Tests gesamt |
+| Eigene Farben, Sicherung export/import, Paketzeile im Verbindungsdialog | nur simuliert | iPhone-17-Simulator, Dialog gesehen, Export- und Einlese-Dialog nicht bedient. Sicherungs-Format selbst automatisiert (`SettingsBackupTests`). Chimp weiter nie am Pult getestet. |

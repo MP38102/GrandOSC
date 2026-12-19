@@ -16,9 +16,11 @@
 		0EA61DDFA014DFF33CDF96BF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */; };
 		168D69C0AC49C77B63985D1A /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4C4B807829BA008CEC0E454 /* AppModel.swift */; };
 		18C9AB253FB92D40A4C11495 /* AdapterChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 811F5DFD991458AB5AEC5404 /* AdapterChoice.swift */; };
+		1A484A07DDFE6ED4EE452E39 /* ChimpKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B77B6C41177CA64719F26F7 /* ChimpKeys.swift */; };
 		1DF1AC256F5C70D4A4A66FD5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FD0E53FCBAEE5874B10F53FA /* PrivacyInfo.xcprivacy */; };
 		1E5BF294AD0533F5EABD1174 /* AdapterChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A5940DD1AFD11D5B4AF4FD /* AdapterChoice.swift */; };
 		2797D2A18D6EAC752820E5BF /* GrandOSCApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 278DA80029ADAD72907ECB58 /* GrandOSCApp.swift */; };
+		29E1F906994C5E27874BA4BD /* ChimpKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B77B6C41177CA64719F26F7 /* ChimpKeys.swift */; };
 		2E53EECCDB7B6BE299D552D3 /* StartupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5690D3929B39EAD362F91A7 /* StartupView.swift */; };
 		36C158AE89C15D131443E9BB /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 83C5F131B37EE5467F00AB32 /* InfoPlist.xcstrings */; };
 		380E8AE9B3A7F395B075F8E4 /* PultLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71C0512793C9FCB6E2EEAD32 /* PultLink.swift */; };
@@ -97,6 +99,7 @@
 		4FCB5914AD9A5014B955FDE1 /* GrandOSCCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GrandOSCCore; path = Packages/GrandOSCCore; sourceTree = SOURCE_ROOT; };
 		5AB50733D778BD05E90C7E5B /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		5DFC9345E51241BE4489F0DB /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		6B77B6C41177CA64719F26F7 /* ChimpKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChimpKeys.swift; sourceTree = "<group>"; };
 		71C0512793C9FCB6E2EEAD32 /* PultLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PultLink.swift; sourceTree = "<group>"; };
 		72553736C8A8F9CC0CFFC2B6 /* ToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsView.swift; sourceTree = "<group>"; };
 		7390139DD2B27295C1232A6B /* GrandOSCClassic-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "GrandOSCClassic-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -245,6 +248,7 @@
 		7767C9BF567287F4F6967C25 /* UI */ = {
 			isa = PBXGroup;
 			children = (
+				6B77B6C41177CA64719F26F7 /* ChimpKeys.swift */,
 				CC96E70B4D71FE329FB09681 /* ConnectSheet.swift */,
 				2E039644F37659A9AA5E5E5D /* Controls.swift */,
 				77B6642341C3CDE28529C267 /* Screens.swift */,
@@ -491,6 +495,7 @@
 			files = (
 				C205EDC9448AF7ADF581E9AC /* AdapterChoice.swift in Sources */,
 				168D69C0AC49C77B63985D1A /* AppModel.swift in Sources */,
+				1A484A07DDFE6ED4EE452E39 /* ChimpKeys.swift in Sources */,
 				A939BEAF4574DBA8B684FB66 /* ConnectSheet.swift in Sources */,
 				EB4F241971707D7EA8227E6A /* Controls.swift in Sources */,
 				074FB5179933397B03BA73A7 /* GrandOSCApp.swift in Sources */,
@@ -532,6 +537,7 @@
 			files = (
 				1E5BF294AD0533F5EABD1174 /* AdapterChoice.swift in Sources */,
 				0050FC843EFC5144E8AB3C73 /* AppModel.swift in Sources */,
+				29E1F906994C5E27874BA4BD /* ChimpKeys.swift in Sources */,
 				9D1BB4AB828A2C30DC0DD9FF /* ConnectSheet.swift in Sources */,
 				F3942D310A8EB9B7D42BDE26 /* Controls.swift in Sources */,
 				2797D2A18D6EAC752820E5BF /* GrandOSCApp.swift in Sources */,
