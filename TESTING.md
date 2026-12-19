@@ -155,6 +155,23 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 |---|---|---|
 | Kurzformat der Zaehler, Hex-Farben | automatisiert | `DisplayFormatTests`, 161 Tests gesamt |
 | Eigene Farben, Sicherung export/import, Paketzeile im Verbindungsdialog | nur simuliert | iPhone-17-Simulator, Dialog gesehen, Export- und Einlese-Dialog nicht bedient. Sicherungs-Format selbst automatisiert (`SettingsBackupTests`). Chimp weiter nie am Pult getestet. |
+
+## Pultansicht, Tastenreihenfolge, Unterwegs (2026-12-19)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| Pultansicht Chimp und MA3, Tastenanordnung der Eingabe | Nur simuliert | Simulator, Demo-Modus. |
+| Gehaltene Tasten loslassen, Neuverbinden bei Netzwechsel, Display anlassen | Nicht getestet | Nur im Code. Braucht ein echtes Geraet im WLAN mit Netzwechsel und Sperre. |
+
+## Chimp Rueckmeldung Seitenwechsel und Merkmalseite (2026-12-19)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| Einblendung beim Seitenwechsel, Abgleich nach Seitenwechsel, Merker der Merkmalseite | Nur simuliert (Code geschrieben, Mac-Build offen) | Das Mock-Pult antwortet auf /chimp/sync, ein echter Chimp wurde nie gefragt. |
+| Ob der Chimp bei Seitenwechsel oder Sync Werte und Namen sendet, Encoder-Texte bei Merkmalwechsel am Pult | Nicht getestet | Handbuch nennt nur Pfade. |
+
+## Chimp: Executoren, Loeschen bestaetigen, Hilfe (2026-12-19)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| Ansicht Executors (e1 bis e10, 128 virtuelle), Rueckfrage vor Delete und Enter, Hilfetexte de/en | Nur simuliert (Mac-Build und Simulator offen) | Rueckfrage setzt voraus, dass das Pult die Kommandozeile meldet. |
 | Ring-Stellung und Jog-Winkel (`KnobMath`) | automatisiert | `RingTests`, 163 Tests gesamt |
 | Encoder-Doppelring, Jog-Rad, Farbwechsel | nur simuliert | iPad-Simulator, Jog per Touch-Pfad gedreht, Rad dreht sich. Gesendete Schritte am Pult nicht geprueft. |
 | Executors- und Layout-Ansicht mit Runtime-Schalter | nur simuliert | iPad-Simulator, Demo mit `MockRuntime` (Kacheln, 100 Zellen, Gruppen, Presets sichtbar). Antippen von Zellen und Tasten nicht bedient. Echte GrandOSC-Plugins nie gelaufen, kein onPC, kein Pult. Chimp nicht betroffen. |
@@ -166,3 +183,8 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 | Layout: Zelle antippen, Gummiband, Executors-Kachel antippen (Go+), Jog dreht Encoder samt Ring | nur simuliert | iPad-Pro-11-Simulator, Demo mit `MockRuntime`, per Touch bedient, gesendete Befehle im Verlauf gesehen. Dabei einen Fehler gefunden (Tippflaeche nur auf der ersten Zelle) und behoben. |
 | Plugin-Export (ShareLink mit den sechs Dateien) | nur gebaut | Dateien liegen im App-Paket (geprueft), Teilen-Dialog nicht bedient |
 | Echtes Pult, echte Plugins | nicht getestet | kein onPC, kein Pult. SelectFixtures ersetzt die Auswahl: Annahme, am Pult nicht geprueft. |
+
+## Chimp: Makros und Bediensperre (2026-12-19)
+- Automatisiert: `ChimpMacroTests` (Tastenfolgen parsen, Namen kuerzen, Delete/Move-Schutz), 169 Tests im Paket.
+- Nur simuliert (iPad-Simulator, Demo): Makro anlegen und ausfuehren, Validierungsmeldung, Bediensperre mit 2 s Halten zum Entsperren.
+- Nicht getestet: Makro mit Delete/Move (Rueckfrage) in der Oberflaeche, Ausfuehrung am echten Chimp. Hardware: nie am Pult geprueft.

@@ -149,7 +149,7 @@ Quelle: lokal gelesenes Handbuch "55014_FULL_MANUAL_GB_V2-05.pdf", Kapitel 14.8 
 **Pfade [gesichert]**, alle mit Praefix `/chimp`. Daten bei Tasten: 0 = losgelassen, 1 = gedrueckt.
 - `/chimp/fader/<1-30>/go`, `/pause`, `/flash` (Taste), `/value` (Fader, "0 < 1000"), `/name` (String)
 - `/chimp/fader/page/next`, `/previous`, `/template` (Taste), `/name` (String)
-- `/chimp/master/<1-4>/flash` (Taste), `/value` ("0 < 1000")
+- `/chimp/master/<1-4>/flash` (Taste), `/value` ("0 < 1000"): laut Handbuch (Frontpanel, Seite 25) die vier "Special Faders" ganz rechts mit Tasten s1 bis s4 (Gruppen oder Special Masters wie Speedmaster). Der Grand Master hat keinen festen Fader, er wird einem Fader zugewiesen (Handbuch Kap. 21)
 - `/chimp/executor/<1-10>/flash` (Taste), `/name` (String)
 - `/chimp/executor/page/next`, `/previous`, `/template` (Taste), `/name` (String)
 - `/chimp/virtual_executor/<1-128>/flash` (Taste), `/name` (String)
@@ -162,6 +162,9 @@ Quelle: lokal gelesenes Handbuch "55014_FULL_MANUAL_GB_V2-05.pdf", Kapitel 14.8 
 - `/chimp/programmer/pan_tilt` ("0 < 1", XY-Wert), `/chimp/use_accel` (Taste), `/chimp/sync` (Taste)
 
 **Richtung [vermutet]:** Die Tabelle nennt keine Richtung. Aus den Namen: `/name`, `/led`, `/error_led`, `/content`, `/text1`, `/text2` sind Ausgaben der Konsole (Rueckmeldung), Tasten, `/value`, `/inc`, `/pan_tilt` Eingaben. `/value` koennte auch Rueckmeldung sein.
+
+**Was das Handbuch zur Rueckrichtung sagt (Stand 2026-12-19, Seiten 85 bis 87):** Es nennt nur die Pfadtabelle, keine Richtung. Als Ausgaben des Pults sind nur nach den Namen zu vermuten: `/name` (Fader, Executor, Virtual Executor, Seiten), `/led` (Blind, Highlight, Fan, Clear), `commandline/content` und `error_led`, `encoder/<n>/text1` und `text2`, evtl. `/value`. Fuer die **Merkmalseite der Encoder** (Intensity, Position, ...) gibt es nur Tasten (`feature/select/...`), keine LED und keinen Statuspfad. Ob und wann das Pult Werte der Fader-Seiten nach einem Seitenwechsel schickt, ist nicht belegt. `/chimp/sync` ist als Taste gelistet, seine Wirkung nicht beschrieben. Die App sendet es nach dem Verbinden und nach jedem Seitenwechsel und wertet alles Ankommende aus.
+- Folge in der App: Seitenname, Fader-Namen, Executor-Namen und Encoder-Texte werden angezeigt, sobald sie kommen. Die Merkmalseite zeigt die App als Merker der letzten eigenen Wahl und setzt ihn auf "unbekannt", wenn sich die Encoder-Texte ohne eigenen Tastendruck aendern (am Pult umgeschaltet).
 
 **Nicht vorhanden [gesichert]:** Es gibt keinen OSC-Befehl, der eine Kommandozeile als Text entgegennimmt. Die Kommandozeile kann nur ueber Keypad-Tasten bedient und als Text (`commandline/content`) gelesen werden. Es gibt keine Ping-Antwort in der Tabelle.
 

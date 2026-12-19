@@ -25,3 +25,8 @@ Die App kennt ueber reines OSC den Pultstand meist nicht. Deshalb gilt:
 - Bekannt: Pickup (Standard) oder Relativ, einstellbar.
 - Master: Halten fragt nach, bei bekanntem Stand als Rampe. MIDI-Regler greifen nur am bekannten Wert.
 - Grenze: Aendert jemand den Fader am Pult ohne Rueckmeldung, ist der bekannte Wert der zuletzt von der App gesendete und kann veraltet sein.
+
+## Pultansicht und Unterwegs (2026-12-19)
+- Ansicht "Pult" (Chimp und grandMA3): die feste Pultflaeche aus `ConsoleLayout.surface` in den App-Farben, alles auf einmal bedienbar. Elemente ohne OSC-Ziel sind gedaempft. Auf dem iPhone sind die Tasten klein, dort sind Playback, Eingabe und Encoder die Arbeitsansichten.
+- Eingabe: Tasten in der Reihenfolge der Pultbloecke (Chimp: Funktionsblock, Ziffernblock, untere Reihe, Blind/Hlt/Fan/Off/Clear/Home; MA3: Funktionen, Objekte, Ziffernblock). Dazu Auswahlwerkzeuge und "Wort" loeschen.
+- Unterwegs: Display bleibt an (abschaltbar), Neuverbinden bei Netzwechsel und nach Standby, gehaltene Tasten werden beim Verlassen der App, bei Verbindungsverlust und beim Trennen losgelassen, Warn-Haptik beim Verlust.
