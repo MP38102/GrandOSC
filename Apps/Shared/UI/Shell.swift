@@ -60,7 +60,7 @@ struct Shell: View {
             if let toast = model.toast {
                 Text(verbatim: toast.text).font(.pad(.headline)).padding(.horizontal, 18).padding(.vertical, 10)
                     .background(theme.palette.accent, in: Capsule()).foregroundStyle(Color.black.opacity(0.85))
-                    .padding(.top, 64).shadow(radius: 8, y: 3)
+                    .padding(.top, 20).shadow(radius: 8, y: 3).allowsHitTesting(false)
                     .transition(.scale(scale: 0.85).combined(with: .opacity))
             }
         }
