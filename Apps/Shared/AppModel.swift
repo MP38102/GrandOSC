@@ -819,6 +819,8 @@ final class AppModel {
     /// Chimp: Auswahlwerkzeug (all_none, next, previous, even_odd, first_second_half, random, shuffle_selection, invert).
     @ObservationIgnored private var framingLast: [String: Double] = [:]
     @ObservationIgnored private var framingPage: Int?
+    /// Encoder-Einheiten (Wert von `encoder/inc`) fuer den ganzen Framing-Weg: am virtuellen Chimp etwa 360 bis 450 (Wert 0,0026 bis 0,0028 je Einheit), siehe PROTOCOLS.
+    private static let framingUnits = 400.0
 
     /// Framing (Shaper): grandMA3 setzt den Wert per Attributbefehl. Der Chimp hat nur relative Encoder: erst die Shaper-Seite
     /// durch wiederholtes Druecken von `shaper` waehlen, dann Schritte auf den Encoder (ein Schritt etwa 2 %, Wirkung nicht geprueft).
@@ -829,9 +831,9 @@ final class AppModel {
             guard let target = ChimpAdapter.framingTarget(axis) else { return }
             let key = "\(target.page)/\(target.encoder)"
             let old = framingLast[key] ?? 0
-            let steps = Int(((value - old) * 50).rounded())
+            let steps = Int(((value - old) * Self.framingUnits).rounded())
             guard steps != 0 else { return }
-            framingLast[key] = old + Double(steps) / 50
+            framingLast[key] = old + Double(steps) / Self.framingUnits
             let label = consoleNames["programmer/encoder/1/text1"] ?? ""
             let current = ChimpAdapter.framingPage(label: label) ?? framingPage
             let presses = current.map { (target.page - $0 + 3) % 3 } ?? 1
@@ -842,7 +844,7 @@ final class AppModel {
                 }
                 var left = steps
                 while left != 0 {
-                    let part = max(min(left, 5), -5)
+                    let part = max(min(left, 50), -50)
                     send(.encoder(index: target.encoder, delta: part), record: false)
                     left -= part
                 }
