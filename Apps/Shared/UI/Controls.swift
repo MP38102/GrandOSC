@@ -304,7 +304,7 @@ struct XYPad: View {
 
 /// Farbfeld wie am Chimp: Kacheln zum Antippen, die gewaehlte Farbe wird sofort gesetzt.
 /// 12 Farbtoene in 5 Stufen (hell bis dunkel) plus eine Reihe Weiss bis Grau.
-struct ColorField: View {
+struct ColorGrid: View {
     @Environment(ThemeStore.self) private var theme
     var onPick: (Color) -> Void
     @State private var picked: String?
@@ -343,6 +343,112 @@ struct ColorField: View {
             .contentShape(Rectangle())
             .onTapGesture { picked = id; onPick(color) }
             .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Farbwaehler mit drei Reitern: Raster (Kacheln wie am Chimp), Spektrum (Flaeche zum Ziehen) und Regler (Rot, Gruen, Blau).
+/// Oben die gewaehlte Farbe als grosse Kachel. Jede Aenderung geht sofort ans Pult.
+struct ColorField: View {
+    @Environment(ThemeStore.self) private var theme
+    var onPick: (Color) -> Void
+    @State private var mode = 1
+    @State private var current = Color.white
+    @State private var lastSend = Date.distantPast
+    private let modes = [String(localized: "Raster"), String(localized: "Spektrum"), String(localized: "Regler")]
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                RoundedRectangle(cornerRadius: 10).fill(current).frame(width: 52, height: 40)
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.white.opacity(0.25), lineWidth: 1))
+                    .accessibilityHidden(true)
+                Picker("Farbwahl", selection: $mode) {
+                    ForEach(modes.indices, id: \.self) { Text(verbatim: modes[$0]).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            }
+            Group {
+                switch mode {
+                case 0: ColorGrid { set($0, force: true) }
+                case 1: SpectrumPad { set($0, force: false) }
+                default: ColorSliders(color: current) { set($0, force: false) }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// Wischen sendet hoechstens alle 70 ms, Antippen immer.
+    private func set(_ color: Color, force: Bool) {
+        current = color
+        let now = Date()
+        if force || now.timeIntervalSince(lastSend) > 0.07 { lastSend = now; onPick(color) }
+    }
+}
+
+/// Farbflaeche: waagerecht der Farbton, oben Weiss, in der Mitte volle Farbe, unten Schwarz.
+struct SpectrumPad: View {
+    var onPick: (Color) -> Void
+    @State private var marker: CGPoint?
+
+    var body: some View {
+        GeometryReader { g in
+            ZStack {
+                LinearGradient(colors: (0...12).map { Color(hue: Double($0) / 12, saturation: 1, brightness: 1) }, startPoint: .leading, endPoint: .trailing)
+                LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white.opacity(0), location: 0.5),
+                                       .init(color: .black.opacity(0), location: 0.5), .init(color: .black, location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                if let marker {
+                    Circle().strokeBorder(.white, lineWidth: 3).background(Circle().strokeBorder(.black.opacity(0.4), lineWidth: 1))
+                        .frame(width: 30, height: 30).position(marker)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                let x = min(max(v.location.x, 0), g.size.width), y = min(max(v.location.y, 0), g.size.height)
+                marker = CGPoint(x: x, y: y)
+                let hue = Double(x / g.size.width), t = Double(y / g.size.height)
+                onPick(t < 0.5 ? Color(hue: hue, saturation: 1 - (0.5 - t) * 2 + 0, brightness: 1) : Color(hue: hue, saturation: 1, brightness: 1 - (t - 0.5) * 2))
+            })
+        }
+        .accessibilityLabel(Text("Farbspektrum"))
+    }
+}
+
+/// Drei Regler Rot, Gruen, Blau mit Farbverlauf als Bahn.
+struct ColorSliders: View {
+    let color: Color
+    var onChange: (Color) -> Void
+
+    var body: some View {
+        let c = color.rgb
+        VStack(spacing: 14) {
+            channel("R", c.r, Color(red: 0, green: c.g, blue: c.b), Color(red: 1, green: c.g, blue: c.b)) { onChange(Color(red: $0, green: c.g, blue: c.b)) }
+            channel("G", c.g, Color(red: c.r, green: 0, blue: c.b), Color(red: c.r, green: 1, blue: c.b)) { onChange(Color(red: c.r, green: $0, blue: c.b)) }
+            channel("B", c.b, Color(red: c.r, green: c.g, blue: 0), Color(red: c.r, green: c.g, blue: 1)) { onChange(Color(red: c.r, green: c.g, blue: $0)) }
+        }
+    }
+
+    private func channel(_ name: String, _ value: Double, _ lo: Color, _ hi: Color, _ set: @escaping (Double) -> Void) -> some View {
+        HStack(spacing: 10) {
+            Text(verbatim: name).font(.pad(.headline)).frame(width: 22)
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(LinearGradient(colors: [lo, hi], startPoint: .leading, endPoint: .trailing))
+                    Circle().fill(.white).shadow(radius: 2).frame(width: g.size.height, height: g.size.height)
+                        .offset(x: (g.size.width - g.size.height) * value)
+                }
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0).onChanged { set(min(max(Double($0.location.x / g.size.width), 0), 1)) })
+            }
+            .frame(height: 38)
+            Text(verbatim: "\(Int((value * 255).rounded()))").font(.pad().monospacedDigit()).frame(width: 40, alignment: .trailing)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: name))
+        .accessibilityValue(Text(verbatim: "\(Int((value * 255).rounded()))"))
+        .accessibilityAdjustableAction { d in set(min(max(value + (d == .increment ? 0.05 : -0.05), 0), 1)) }
     }
 }
 
