@@ -7,6 +7,9 @@ WHY GRANDOSC
 - Three devices, one console. Split a grandMA3 full-size across up to three iPads on the same Wi-Fi.
 - Live feedback. Fader positions and executor names come back from the desk where it offers them.
 - Mac extras. Map keyboard keys and MIDI controllers to any element with MIDI Learn, and open executors, programmer and tools in their own windows.
+- Layout and jog. Select fixtures by tap or rubber band and turn encoders with a dual ring and jog wheel (grandMA3 with the optional plugin).
+- Macros and lock for the Chimp. Save your own key sequences, lock the surface, and confirm delete and move before they reach the desk.
+- Custom colors and backup. Adjust accent and legend colors and back up connection and MIDI mapping as a file.
 - Demo mode. Explore the whole app without a console. It is always marked as a simulation.
 - Private. No account, no tracking, no servers.
 

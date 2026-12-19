@@ -7,6 +7,9 @@ WARUM GRANDOSC
 - Drei Geräte, ein Pult. Teile ein grandMA3 full-size auf bis zu drei iPads im selben WLAN auf.
 - Live-Rückmeldung. Faderstellungen und Executor-Namen kommen vom Pult zurück, wo es sie liefert.
 - Mac-Extras. Belege Tastaturtasten und MIDI-Controller per MIDI Learn auf jedes Element und öffne Executors, Programmer und Werkzeuge in eigenen Fenstern.
+- Layout und Jog. Wähle Fixtures per Tippen oder Gummiband, drehe Encoder mit Doppelring und Jog-Rad (grandMA3 mit optionalem Plugin).
+- Makros und Sperre für den Chimp. Lege eigene Tastenfolgen ab, schütze die Oberfläche mit einer Sperre und bestätige Löschen und Verschieben, bevor es das Pult trifft.
+- Eigene Farben und Sicherung. Passe Akzent- und Legendenfarben an und sichere Verbindung und MIDI-Belegung als Datei.
 - Demo-Modus. Probiere die ganze App ohne Pult aus. Er ist immer als Simulation gekennzeichnet.
 - Privat. Kein Konto, kein Tracking, keine Server.
 
