@@ -694,6 +694,14 @@ final class AppModel {
     var isActive: Bool { connection != .disconnected }
     var isConnected: Bool { connection == .connected }
 
+    /// Rote Warnleiste: Verbindung stand und ist weg (oder das Pult antwortet nicht mehr).
+    var connectionAlarm: Bool {
+        switch connection {
+        case .lost, .noReply: return true
+        default: return false
+        }
+    }
+
     var statusText: String {
         switch connection {
         case .disconnected: return String(localized: "Getrennt")

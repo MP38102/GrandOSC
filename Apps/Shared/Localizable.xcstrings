@@ -3885,6 +3885,17 @@
         }
       }
     },
+    "Makro lange drücken zum Bearbeiten oder Löschen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long-press a macro to edit or delete it."
+          }
+        }
+      }
+    },
     "Makros": {
       "localizations": {
         "en": {
