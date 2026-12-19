@@ -158,3 +158,11 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 | Ring-Stellung und Jog-Winkel (`KnobMath`) | automatisiert | `RingTests`, 163 Tests gesamt |
 | Encoder-Doppelring, Jog-Rad, Farbwechsel | nur simuliert | iPad-Simulator, Jog per Touch-Pfad gedreht, Rad dreht sich. Gesendete Schritte am Pult nicht geprueft. |
 | Executors- und Layout-Ansicht mit Runtime-Schalter | nur simuliert | iPad-Simulator, Demo mit `MockRuntime` (Kacheln, 100 Zellen, Gruppen, Presets sichtbar). Antippen von Zellen und Tasten nicht bedient. Echte GrandOSC-Plugins nie gelaufen, kein onPC, kein Pult. Chimp nicht betroffen. |
+
+## Nachtrag 2026-12-19 (Runde 3)
+| Bereich | Status | Wie |
+|---|---|---|
+| Layout-Auswahl (Gummiband-Rechteck, Treffer, Zusammenfuehren, additiv) | automatisiert | `LayoutSelectionTests`, 166 Tests gesamt |
+| Layout: Zelle antippen, Gummiband, Executors-Kachel antippen (Go+), Jog dreht Encoder samt Ring | nur simuliert | iPad-Pro-11-Simulator, Demo mit `MockRuntime`, per Touch bedient, gesendete Befehle im Verlauf gesehen. Dabei einen Fehler gefunden (Tippflaeche nur auf der ersten Zelle) und behoben. |
+| Plugin-Export (ShareLink mit den sechs Dateien) | nur gebaut | Dateien liegen im App-Paket (geprueft), Teilen-Dialog nicht bedient |
+| Echtes Pult, echte Plugins | nicht getestet | kein onPC, kein Pult. SelectFixtures ersetzt die Auswahl: Annahme, am Pult nicht geprueft. |

@@ -85,6 +85,18 @@ struct ConnectSheet: View {
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 Section("Darstellung") { ThemePicker(); ThemeColorsEditor() }
+                if model.choice == .grandma3 {
+                    Section("Plugins") {
+                        let files = PluginFiles.urls
+                        if files.isEmpty {
+                            Text("Plugin-Dateien nicht in der App gefunden").font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                        } else {
+                            ShareLink(items: files) { Label("Plugin-Dateien exportieren", systemImage: "square.and.arrow.up") }
+                        }
+                        Text("Optional. Die sechs Dateien nach gma3_library/datapools/plugins/GrandOSC kopieren und im Plugin-Pool importieren. Ohne Plugin läuft alles über reines OSC.")
+                            .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    }
+                }
                 Section("Sicherung") {
                     Button("Einstellungen sichern") {
                         if let d = try? model.backupData() { backup = BackupFile(data: d); exporting = true }
@@ -126,5 +138,14 @@ struct ConnectSheet: View {
             .keyboardType(.numbersAndPunctuation)
             #endif
             .disabled(model.isActive)
+    }
+}
+
+/// Die mitgelieferten grandMA3-Plugin-Dateien (Lua und XML) aus dem App-Paket.
+enum PluginFiles {
+    static var urls: [URL] {
+        guard let dir = Bundle.main.url(forResource: "MA3", withExtension: nil) else { return [] }
+        let all = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        return all.filter { ["lua", "xml"].contains($0.pathExtension) }.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 }
