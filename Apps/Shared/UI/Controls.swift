@@ -34,6 +34,8 @@ struct PadKey: View {
     var strong = false
     /// Symbol und Name untereinander (Eingabetasten). Bei wenig Hoehe nur das Symbol.
     var labeled = false
+    /// Feste Schriftgroesse (Pultansicht mit sehr kleinen Tasten), sonst Textstil.
+    var fontSize: CGFloat?
     @Environment(\.padCompact) private var compact
     var onDown: () -> Void = {}
     var onUp: () -> Void = {}
@@ -53,9 +55,11 @@ struct PadKey: View {
                     }
                 }
                 if compact { HStack(spacing: 3) { content } } else { VStack(spacing: 2) { content } }
-            } else if let symbol { Image(systemName: symbol) } else { Text(verbatim: title) }
+            } else if let symbol { Image(systemName: symbol) } else { Text(verbatim: title).multilineTextAlignment(.center) }
         }
-            .font(.pad()).lineLimit(1).minimumScaleFactor(0.55).padding(.horizontal, 4)
+            .font(fontSize.map { .system(size: $0, weight: .semibold, design: .rounded) } ?? .pad())
+            .lineLimit(fontSize == nil ? 1 : 2).minimumScaleFactor(fontSize == nil ? 0.55 : 0.5)
+            .padding(.horizontal, fontSize == nil ? 4 : 1)
             .foregroundStyle(filled ? Color.black.opacity(0.85) : tint == Theme.error ? Theme.error : theme.palette.legend)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(filled ? color.opacity(pressed ? 0.75 : 1) : theme.palette.key, in: RoundedRectangle(cornerRadius: Metric.radius))
@@ -239,10 +243,10 @@ struct Knob: View {
     @State private var turn = 0.0
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: title.isEmpty ? 0 : 6) {
             ZStack {
                 Circle().fill(theme.palette.groove)
-                Circle().strokeBorder(tint, lineWidth: 5)
+                Circle().strokeBorder(tint, lineWidth: title.isEmpty ? 3 : 5)
                 Circle().fill(theme.palette.key).padding(14)
                 GeometryReader { g in
                     Capsule().fill(theme.palette.legend)
@@ -265,7 +269,7 @@ struct Knob: View {
                     },
                     onEnd: { lastY = nil; if !moved { onTap?() } })
             }
-            Text(verbatim: title).font(.pad(.footnote)).lineLimit(1).minimumScaleFactor(0.7)
+            if !title.isEmpty { Text(verbatim: title).font(.pad(.footnote)).lineLimit(1).minimumScaleFactor(0.7) }
             if let subtitle {
                 Text(verbatim: subtitle).font(.system(.caption2, design: .monospaced)).lineLimit(1)
                     .foregroundStyle(tint)

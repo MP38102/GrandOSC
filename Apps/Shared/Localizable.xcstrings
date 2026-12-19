@@ -6949,6 +6949,70 @@
           }
         }
       }
+    },
+    "Unterwegs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterwegs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the move"
+          }
+        }
+      }
+    },
+    "Display anlassen, solange verbunden": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display anlassen, solange verbunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep display on while connected"
+          }
+        }
+      }
+    },
+    "Wechselt das WLAN oder wacht das Gerät auf, verbindet die App neu. Gehaltene Tasten werden beim Verlassen der App und bei Verbindungsverlust losgelassen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wechselt das WLAN oder wacht das Gerät auf, verbindet die App neu. Gehaltene Tasten werden beim Verlassen der App und bei Verbindungsverlust losgelassen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the Wi-Fi changes or the device wakes up, the app reconnects. Held keys are released when you leave the app or the connection drops."
+          }
+        }
+      }
+    },
+    "Pult abgleichen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pult abgleichen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync console"
+          }
+        }
+      }
     }
   }
 }

@@ -58,6 +58,9 @@ struct ConnectSheet: View {
                                 .foregroundStyle(item.ok == true ? Theme.ok : item.ok == false ? Theme.error : Theme.textMuted)
                         }
                     }
+                    if model.choice == .chimp, model.isConnected {
+                        Button("Pult abgleichen") { model.syncConsole() }
+                    }
                     if model.choice == .chimp, model.isActive, !model.demoMode {
                         Button("Testtaste senden (Ziffer 1)") { model.tap("programmer/keypad/1") }
                         Button("Nächste Sende-Variante") { model.chimpVariant = model.chimpVariant.next }
@@ -79,6 +82,13 @@ struct ConnectSheet: View {
                     Text("Ist der Stand unbekannt, sendet der Fader erst nach ruhigem Halten.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
+                #if os(iOS)
+                Section("Unterwegs") {
+                    Toggle("Display anlassen, solange verbunden", isOn: $model.keepAwake)
+                    Text("Wechselt das WLAN oder wacht das Gerät auf, verbindet die App neu. Gehaltene Tasten werden beim Verlassen der App und bei Verbindungsverlust losgelassen.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                }
+                #endif
                 Section("Darstellung") { ThemePicker(); ThemeColorsEditor() }
                 Section("Sicherung") {
                     Button("Einstellungen sichern") {

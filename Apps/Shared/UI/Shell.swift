@@ -4,7 +4,7 @@ import GrandOSCCore
 extension Screen {
     var title: LocalizedStringKey {
         switch self {
-        case .overview: "Übersicht"
+        case .overview: "Pult"
         case .playback: "Playback"
         case .faders: "Fader"
         case .keypad: "Eingabe"
@@ -99,8 +99,7 @@ struct Shell: View {
     private var content: some View {
         Group {
             switch model.screen {
-            case .overview where model.choice == .chimp: OverviewScreen()
-            case .overview: PlaybackScreen()
+            case .overview: DeskScreen()
             case .playback: PlaybackScreen()
             case .faders: FaderScreen()
             case .keypad: KeypadScreen()

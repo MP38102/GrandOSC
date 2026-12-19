@@ -155,3 +155,9 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 |---|---|---|
 | Kurzformat der Zaehler, Hex-Farben | automatisiert | `DisplayFormatTests`, 161 Tests gesamt |
 | Eigene Farben, Sicherung export/import, Paketzeile im Verbindungsdialog | nur simuliert | iPhone-17-Simulator, Dialog gesehen, Export- und Einlese-Dialog nicht bedient. Sicherungs-Format selbst automatisiert (`SettingsBackupTests`). Chimp weiter nie am Pult getestet. |
+
+## Pultansicht, Tastenreihenfolge, Unterwegs (2026-12-19)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| Pultansicht Chimp und MA3, Tastenanordnung der Eingabe | Nur simuliert | Simulator, Demo-Modus. |
+| Gehaltene Tasten loslassen, Neuverbinden bei Netzwechsel, Display anlassen | Nicht getestet | Nur im Code. Braucht ein echtes Geraet im WLAN mit Netzwechsel und Sperre. |

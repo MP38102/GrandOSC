@@ -1,5 +1,8 @@
 import SwiftUI
 import GrandOSCCore
+#if os(iOS)
+import UIKit
+#endif
 
 @main
 struct GrandOSCApp: App {
@@ -44,11 +47,17 @@ struct RootView: View {
             }
         }
         #if os(iOS)
-        // Nach Sperre oder App-Wechsel ist der Socket meist tot: neu verbinden.
+        // Nach Sperre oder App-Wechsel ist der Socket meist tot: neu verbinden. Vorher gehaltene Tasten loslassen.
         .onChange(of: scenePhase) { _, phase in
+            if phase != .active { model.releaseHeld() }
             if phase == .background { wasInBackground = true }
             if phase == .active, wasInBackground { wasInBackground = false; model.reconnect() }
         }
+        // Display bleibt an, solange verbunden (abschaltbar in der Verbindung).
+        .onChange(of: model.isConnected && model.keepAwake, initial: true) { _, on in
+            UIApplication.shared.isIdleTimerDisabled = on
+        }
+        .sensoryFeedback(.warning, trigger: model.isConnected) { old, new in old && !new }
         #endif
         #if DEBUG && os(macOS)
         .task {

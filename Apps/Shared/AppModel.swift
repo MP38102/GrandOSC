@@ -1,15 +1,13 @@
 import SwiftUI
 import GrandOSCCore
+import Network
 
 /// Ansichten der App. Jede ist mit einem Tipp erreichbar.
 enum Screen: String, CaseIterable, Identifiable {
     case overview, playback, faders, keypad, pools, encoder
     var id: String { rawValue }
 
-    /// Die Uebersicht gibt es nur fuer den Chimp, weil nur er so viel Zustand meldet.
-    static func visible(for choice: AdapterChoice) -> [Screen] {
-        choice == .chimp ? allCases : allCases.filter { $0 != .overview }
-    }
+    static func visible(for choice: AdapterChoice) -> [Screen] { allCases }
 }
 
 @MainActor
@@ -31,6 +29,10 @@ final class AppModel {
     var host: String { didSet { defaults.set(host, forKey: "host") } }
     var portText: String { didSet { defaults.set(portText, forKey: "port.\(choice.rawValue)") } }
     var listenPortText: String { didSet { defaults.set(listenPortText, forKey: "listen.\(choice.rawValue)") } }
+    /// Display bleibt an, solange verbunden (Gerät in der Hand, weg vom Pult).
+    var keepAwake: Bool = UserDefaults.standard.object(forKey: "keepAwake") as? Bool ?? true {
+        didSet { defaults.set(keepAwake, forKey: "keepAwake") }
+    }
     var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demoMode2") } }
     var screen = Screen.playback { didSet { defaults.set(screen.rawValue, forKey: "screen") } }
 
@@ -107,6 +109,7 @@ final class AppModel {
         pageNames = (d.dictionary(forKey: "pageNames.\(c.rawValue)") as? [String: String] ?? [:])
             .reduce(into: [:]) { if let k = Int($1.key) { $0[k] = $1.value } }
         if let data = d.data(forKey: "midiMap2"), let m = try? JSONDecoder().decode([String: MIDIKey].self, from: data) { midiBindings = m }
+        startPathMonitor()
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-showcase") { Task { await self.showcase() } }
         #endif
@@ -309,12 +312,56 @@ final class AppModel {
         }
     }
 
+    // MARK: Unterwegs (WLAN-Wechsel, Standby, Verbindungsverlust)
+
+    /// Gedrueckt gehaltene Tasten und ihre Loslass-Aktion. Nichts darf am Pult haengen bleiben.
+    @ObservationIgnored private var held: [String: ConsoleAction] = [:]
+    @ObservationIgnored private var pathMonitor: NWPathMonitor?
+    @ObservationIgnored private var lastPath = ""
+
+    private func track(_ action: ConsoleAction) {
+        switch action {
+        case .namedKey(let n, let p): held["n:" + n] = p ? .namedKey(name: n, pressed: false) : nil
+        case .key(let pg, let n, let p): held["k:\(pg).\(n)"] = p ? .key(page: pg, number: n, pressed: false) : nil
+        default: break
+        }
+    }
+
+    /// Alle gehaltenen Tasten loslassen (App geht in den Hintergrund, Sperre, Trennen). Ohne Verbindung nur vergessen.
+    func releaseHeld() {
+        repeatTask?.cancel()
+        for t in ramps.values { t.cancel() }
+        let pending = held
+        held = [:]
+        guard let session, isConnected else { return }
+        for action in pending.values { session.submit(action) { _ in } }
+    }
+
+    /// Bei Wechsel des Netzes (WLAN-Roaming zwischen Zugangspunkten mit anderem Interface, WLAN weg und wieder da) neu verbinden.
+    private func startPathMonitor() {
+        let m = NWPathMonitor()
+        m.pathUpdateHandler = { [weak self] path in
+            let sig = path.status == .satisfied ? path.availableInterfaces.map(\.name).joined(separator: ",") : "none"
+            Task { @MainActor in self?.pathChanged(sig) }
+        }
+        m.start(queue: DispatchQueue(label: "grandosc.path", qos: .utility))
+        pathMonitor = m
+    }
+
+    private func pathChanged(_ signature: String) {
+        let previous = lastPath
+        lastPath = signature
+        guard !previous.isEmpty, signature != previous, signature != "none", isActive, !demoMode else { return }
+        reconnect()
+    }
+
     private func send(_ action: ConsoleAction, record: Bool = true) {
         guard let session, isConnected else {
             lastError = String(localized: "Nicht verbunden")
             return
         }
         lastError = nil
+        track(action)
         if record, let line = (try? choice.makeAdapter(demo: demoMode).messages(for: action))?.first {
             if case .string(let s)? = line.arguments.first { remember(s) } else { remember(line.address) }
         }
@@ -558,7 +605,7 @@ final class AppModel {
             for await state in m.stateUpdates {
                 if Task.isCancelled { break }   // Nach dem Trennen darf kein alter Zustand mehr ankommen.
                 self?.connection = state
-                if state != .connected { self?.forgetLevels() }
+                if state != .connected { self?.forgetLevels(); self?.held = [:]; self?.repeatTask?.cancel() }
                 else if self?.choice == .chimp {
                     // Namen und Encodertexte holt der Chimp nur auf Anfrage: gleich nach dem Verbinden abgleichen.
                     try? await Task.sleep(for: .milliseconds(400))
@@ -586,10 +633,26 @@ final class AppModel {
     /// Chimp: Pan/Tilt als XY-Wert 0...1 (Pfad laut Handbuch, zwei Argumente sind eine Annahme).
     func panTilt(_ x: Double, _ y: Double) { send(.tool(.panTilt(pan: x, tilt: y)), record: false) }
 
+    /// Taste der Pultansicht: Ziel aus der festen Pultflaeche (`ConsoleLayout.surface`).
+    func deskPress(_ target: WidgetTarget, down: Bool) {
+        switch target {
+        case .namedKey(let name):
+            if name == "programmer/keypad/backspace" { holdBackspace(down) } else { press(name, down: down) }
+        case .key(let p, let n):
+            send(.key(page: p >= 1 ? page : p, number: n, pressed: down), record: false)
+        case .command(let c): if down { run(c) }
+        case .cmdToken(let t): if down { command.append(t) }
+        case .cmdEnter: if down { please() }
+        case .cmdClear(let c): if down { if command.isEmpty, !c.isEmpty { run(c) } else { command.clear() } }
+        default: break
+        }
+    }
+
     /// Chimp: Auswahlwerkzeug (all_none, next, previous, even_odd, first_second_half, random, shuffle_selection, invert).
     func selectTool(_ name: String) { tap("programmer/select/\(name)") }
 
     func disconnect() async {
+        releaseHeld()
         await session?.stop()
         await mock?.stop()
         tasks.forEach { $0.cancel() }
