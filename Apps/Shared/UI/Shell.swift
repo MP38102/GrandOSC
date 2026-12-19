@@ -4,7 +4,7 @@ import GrandOSCCore
 extension Screen {
     var title: LocalizedStringKey {
         switch self {
-        case .overview: "Übersicht"
+        case .overview: "Pult"
         case .playback: "Playback"
         case .faders: "Fader"
         case .keypad: "Eingabe"
@@ -61,6 +61,24 @@ struct Shell: View {
         // Groessere Systemschrift ja, aber nicht so gross, dass das Pultraster zerbricht.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
+        .alert("Löschen bestätigen", isPresented: Binding(get: { model.pendingDelete != nil }, set: { if !$0 { model.resolveDelete(false) } })) {
+            Button("Löschen", role: .destructive) { model.resolveDelete(true) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text(verbatim: model.pendingDelete ?? "")
+        }
+        .overlay(alignment: .top) {
+            if let toast = model.toast {
+                Text(verbatim: toast.text).font(.pad(.headline)).padding(.horizontal, 18).padding(.vertical, 10)
+                    .background(theme.palette.accent, in: Capsule()).foregroundStyle(Color.black.opacity(0.85))
+                    .padding(.top, 20).shadow(radius: 8, y: 3).allowsHitTesting(false)
+                    .transition(.scale(scale: 0.85).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy(duration: 0.25), value: model.toast?.id)
+        #if os(iOS)
+        .sensoryFeedback(.selection, trigger: model.toast?.id)
+        #endif
     }
 
     /// Nur fuer Screenshots: Dialoge direkt beim Start zeigen.
@@ -104,13 +122,13 @@ struct Shell: View {
     private var content: some View {
         Group {
             switch model.screen {
-            case .overview where model.choice == .chimp: OverviewScreen()
-            case .overview: PlaybackScreen()
+            case .overview: DeskScreen()
             case .playback: PlaybackScreen()
             case .faders: FaderScreen()
             case .keypad: KeypadScreen()
             case .pools: PoolScreen()
             case .encoder: EncoderScreen()
+            case .executors where model.choice == .chimp: ChimpExecutorScreen()
             case .executors where model.runtimeActive: ExecutorScreen()
             case .layout where model.runtimeActive: LayoutScreen()
             case .executors, .layout: PlaybackScreen()
@@ -183,12 +201,16 @@ struct Shell: View {
     private var pageStepper: some View {
         HStack(spacing: 2) {
             step("chevron.left", label: "Vorige Seite") { model.changePage(-1) }
+            // Feste Breite, damit die Pfeile beim Blättern nicht wandern. Oben steht, was die Seite ist.
             VStack(spacing: 0) {
-                Text("Seite \(model.page)").font(.pad(.footnote).monospacedDigit()).fixedSize()
-                if model.choice == .chimp, let name = model.currentPageName {
-                    Text(verbatim: name).font(.pad(.caption2)).lineLimit(1).frame(maxWidth: 90)
-                }
+                Text(model.choice == .chimp ? LocalizedStringKey("Fader-Seite") : LocalizedStringKey("Executor-Seite")).font(.pad(.caption2)).lineLimit(1)
+                    .opacity(0.6)
+                Text(verbatim: model.choice == .chimp
+                     ? "\(model.page)" + (model.currentPageName.map { "  \($0)" } ?? "") : "\(model.page)")
+                    .font(.pad(.footnote).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
+                    .contentTransition(.numericText(countsDown: false)).animation(.snappy, value: model.page)
             }
+            .frame(width: 112)
             .contextMenu {
                 if model.choice == .chimp { Button("Als Seite 1 setzen") { model.resetPage() } }
             }
@@ -236,11 +258,14 @@ struct Shell: View {
             }
             if model.choice == .chimp {
                 // Loeschen immer griffbereit: Zurueck (halten wiederholt) und ganzer letzter Abschnitt.
-                PadKey(title: String(localized: "Zurück"), symbol: "delete.left",
+                Spacer(minLength: 8)
+                // Zeichen: ein Anschlag Backspace (halten wiederholt). Wort weg: den ganzen letzten Abschnitt der Zeile (z. B. "Fixture 12").
+                PadKey(title: String(localized: "Letztes Zeichen löschen"), symbol: "delete.left",
                        onDown: { model.holdBackspace(true) }, onUp: { model.holdBackspace(false) })
                     .frame(width: 52, height: Metric.touch - 8)
-                PadKey(title: String(localized: "Wort"), tint: Theme.error, onDown: { model.deleteSegment() })
-                    .frame(width: 56, height: Metric.touch - 8)
+                PadKey(title: String(localized: "Wort weg"), symbol: "text.badge.xmark", tint: Theme.error, labeled: true,
+                       onDown: { model.deleteSegment() })
+                    .frame(width: 72, height: Metric.touch - 8)
             }
             if model.choice == .grandma3, !model.command.isEmpty {
                 PadKey(title: "Please", strong: true, onDown: { model.please() }).frame(width: 84, height: Metric.touch - 8)

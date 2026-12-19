@@ -40,6 +40,9 @@ enum ChimpKey {
         "minus": Info(symbol: "minus", title: "-"),
         "full": Info(symbol: "sun.max.fill", title: "Full"),
         "at": Info(symbol: "at", title: "At"),
+        "pause": Info(symbol: "pause.fill", title: "Pause"),
+        "pgprev": Info(symbol: "chevron.left.2", title: "Pg -"),
+        "pgnext": Info(symbol: "chevron.right.2", title: "Pg +"),
         // Auswahlwerkzeuge
         "all_none": Info(symbol: "checklist", title: "All/None"),
         "next": Info(symbol: "chevron.right", title: "Next"),

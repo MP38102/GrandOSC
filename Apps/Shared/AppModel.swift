@@ -1,18 +1,19 @@
 import SwiftUI
 import GrandOSCCore
+import Network
 
 /// Ansichten der App. Jede ist mit einem Tipp erreichbar.
 enum Screen: String, CaseIterable, Identifiable {
     case overview, playback, faders, keypad, pools, encoder, executors, layout
     var id: String { rawValue }
 
-    /// Die Uebersicht gibt es nur fuer den Chimp, weil nur er so viel Zustand meldet.
-    /// Executors und Layout nur, wenn das grandMA3-Runtime-Plugin genutzt wird (Schalter im Verbindungsdialog, standardmaessig aus).
+    /// Executors: beim Chimp die Executor-Tasten und virtuellen Executoren, bei grandMA3 nur mit Runtime-Plugin (Schalter im Verbindungsdialog, standardmaessig aus).
+    /// Layout nur mit Runtime-Plugin.
     static func visible(for choice: AdapterChoice, runtime: Bool = false) -> [Screen] {
         allCases.filter { s in
             switch s {
-            case .overview: choice == .chimp
-            case .executors, .layout: choice == .grandma3 && runtime
+            case .executors: choice == .chimp || (choice == .grandma3 && runtime)
+            case .layout: choice == .grandma3 && runtime
             default: true
             }
         }
@@ -38,6 +39,10 @@ final class AppModel {
     var host: String { didSet { defaults.set(host, forKey: "host") } }
     var portText: String { didSet { defaults.set(portText, forKey: "port.\(choice.rawValue)") } }
     var listenPortText: String { didSet { defaults.set(listenPortText, forKey: "listen.\(choice.rawValue)") } }
+    /// Display bleibt an, solange verbunden (Gerät in der Hand, weg vom Pult).
+    var keepAwake: Bool = UserDefaults.standard.object(forKey: "keepAwake") as? Bool ?? true {
+        didSet { defaults.set(keepAwake, forKey: "keepAwake") }
+    }
     var demoMode: Bool { didSet { defaults.set(demoMode, forKey: "demoMode2") } }
     /// Optional: grandMA3 mit den GrandOSC-Plugins. Aus = reines OSC, wie bisher.
     var useRuntime = UserDefaults.standard.bool(forKey: "useRuntime") {
@@ -127,6 +132,7 @@ final class AppModel {
         pageNames = (d.dictionary(forKey: "pageNames.\(c.rawValue)") as? [String: String] ?? [:])
             .reduce(into: [:]) { if let k = Int($1.key) { $0[k] = $1.value } }
         if let data = d.data(forKey: "midiMap2"), let m = try? JSONDecoder().decode([String: MIDIKey].self, from: data) { midiBindings = m }
+        startPathMonitor()
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-showcase") { Task { await self.showcase() } }
         #endif
@@ -243,6 +249,30 @@ final class AppModel {
         send(.namedKey(name: name, pressed: false), record: false)
     }
 
+    /// Chimp: "Delete ... Enter" nur nach Rueckfrage (abschaltbar). Die Zeile kennt die App aus `commandline/content`.
+    var confirmDelete: Bool = UserDefaults.standard.object(forKey: "confirmDelete") as? Bool ?? true {
+        didSet { defaults.set(confirmDelete, forKey: "confirmDelete") }
+    }
+    private(set) var pendingDelete: String?
+    @ObservationIgnored private var suppressEnterUp = false
+
+    func press(_ name: String, down: Bool) {
+        if choice == .chimp, name == "programmer/keypad/enter" {
+            if down, confirmDelete, consoleLine.range(of: "delete", options: .caseInsensitive) != nil {
+                pendingDelete = consoleLine
+                suppressEnterUp = true
+                return
+            }
+            if !down, suppressEnterUp { suppressEnterUp = false; return }
+        }
+        send(.namedKey(name: name, pressed: down), record: down)
+    }
+
+    func resolveDelete(_ confirmed: Bool) {
+        pendingDelete = nil
+        if confirmed { tap("programmer/keypad/enter") }
+    }
+
     // MARK: Runtime-Ansichten
     func goExecutor(page: Int, number: Int, down: Bool) {
         if down { send(.playback(page: page, number: number, command: .go)) }
@@ -253,7 +283,6 @@ final class AppModel {
     func loadLayout(_ slot: Int) { send(.runtime(.loadLayout(slot: slot)), record: false) }
     func refreshRuntime() { send(.runtime(.refresh), record: false) }
 
-    func press(_ name: String, down: Bool) { send(.namedKey(name: name, pressed: down), record: down) }
 
     /// Ganzen Befehl senden (grandMA3).
     func run(_ text: String) { send(.command(text)) }
@@ -279,7 +308,77 @@ final class AppModel {
         }
     }
 
-    func feature(_ name: String) { send(.tool(.feature(name))) }
+    /// Merkmalseite der Encoder (Intensity, Position, ...), die zuletzt von der App gewaehlt wurde. Das Pult meldet sie nicht per OSC.
+    /// nil = unbekannt (noch nie gewaehlt oder am Pult umgeschaltet, erkennbar an neuen Encoder-Texten).
+    private(set) var activeFeature: String?
+    /// Encoder-Texte je Merkmalseite, zuletzt vom Pult gemeldet (Schluessel wie `consoleNames`).
+    private(set) var featureLabels: [String: [String: String]] = UserDefaults.standard.dictionary(forKey: "featureLabels") as? [String: [String: String]] ?? [:]
+    @ObservationIgnored private var lastFeaturePress = Date.distantPast
+    /// Kurze Einblendung bei Seitenwechsel.
+    private(set) var toast: (id: Int, text: String)?
+    @ObservationIgnored private var toastCount = 0
+    /// Hat das Pult in dieser Sitzung je Fader-Werte gemeldet? Sonst bleibt nur Halten zum Uebernehmen.
+    private(set) var consoleReportsValues = false
+    /// Seite wurde gerade gewechselt und die Antwort des Pults steht noch aus.
+    private(set) var pageLoading = false
+
+    func feature(_ name: String) {
+        activeFeature = name
+        lastFeaturePress = Date()
+        // Zuletzt bekannte Encoder-Texte dieser Merkmalseite sofort zeigen, die Antwort des Pults ueberschreibt sie.
+        if let known = featureLabels[name] { for (k, v) in known { consoleNames[k] = v } }
+        send(.tool(.feature(name)))
+        Task {
+            try? await Task.sleep(for: .milliseconds(250))
+            syncConsole()
+        }
+    }
+
+    /// Chimp: Objekt waehlen wie am Pult: Taste (Fixture, Group, Cuelist), Nummer, Enter.
+    func chimpSelect(_ key: String, _ n: Int) {
+        guard choice == .chimp else { return }
+        Task {
+            tap("programmer/keypad/\(key)")
+            for d in String(n) {
+                try? await Task.sleep(for: .milliseconds(40))
+                tap("programmer/keypad/\(d)")
+            }
+            try? await Task.sleep(for: .milliseconds(40))
+            tap("programmer/keypad/enter")
+        }
+    }
+
+    @ObservationIgnored private var lastPicked: (r: Double, g: Double, b: Double)?
+
+    /// Farbwahl der Encoder-Ansicht (siehe EncoderScreen.colorRow).
+    func pickColor(_ color: Color) {
+        let c = color.rgb
+        defer { lastPicked = c }
+        switch choice {
+        case .grandma3: send(.tool(.color(red: c.r, green: c.g, blue: c.b)), record: false)
+        case .chimp:
+            guard let old = lastPicked else { return }
+            // Ein Schritt entspricht etwa 2 % des Bereichs, je Nachricht hoechstens 5 Schritte.
+            for (i, d) in [c.r - old.r, c.g - old.g, c.b - old.b].enumerated() {
+                var steps = Int((d * 50).rounded())
+                while steps != 0 {
+                    let part = max(min(steps, 5), -5)
+                    send(.encoder(index: i + 1, delta: part), record: false)
+                    steps -= part
+                }
+            }
+        }
+    }
+
+    private func showToast(_ text: String) {
+        toastCount += 1
+        let id = toastCount
+        toast = (id, text)
+        Task {
+            try? await Task.sleep(for: .milliseconds(1300))
+            if toast?.id == id { toast = nil }
+        }
+    }
 
     func changePage(_ delta: Int) {
         switch choice {
@@ -293,6 +392,15 @@ final class AppModel {
             page = max(1, page + delta)
             defaults.set(page, forKey: "page.chimp")
             tap("fader/page/" + (delta > 0 ? "next" : "previous"))
+            showToast(String(localized: "Fader-Seite \(page)") + (currentPageName.map { ": \($0)" } ?? ""))
+            // Das Pult schickt Werte und Namen der neuen Seite nur, wenn es das von sich aus tut. Abgleich anfordern (/chimp/sync).
+            pageLoading = true
+            Task {
+                try? await Task.sleep(for: .milliseconds(250))
+                syncConsole()
+                try? await Task.sleep(for: .milliseconds(1500))
+                pageLoading = false
+            }
         }
     }
 
@@ -343,12 +451,56 @@ final class AppModel {
         }
     }
 
+    // MARK: Unterwegs (WLAN-Wechsel, Standby, Verbindungsverlust)
+
+    /// Gedrueckt gehaltene Tasten und ihre Loslass-Aktion. Nichts darf am Pult haengen bleiben.
+    @ObservationIgnored private var held: [String: ConsoleAction] = [:]
+    @ObservationIgnored private var pathMonitor: NWPathMonitor?
+    @ObservationIgnored private var lastPath = ""
+
+    private func track(_ action: ConsoleAction) {
+        switch action {
+        case .namedKey(let n, let p): held["n:" + n] = p ? .namedKey(name: n, pressed: false) : nil
+        case .key(let pg, let n, let p): held["k:\(pg).\(n)"] = p ? .key(page: pg, number: n, pressed: false) : nil
+        default: break
+        }
+    }
+
+    /// Alle gehaltenen Tasten loslassen (App geht in den Hintergrund, Sperre, Trennen). Ohne Verbindung nur vergessen.
+    func releaseHeld() {
+        repeatTask?.cancel()
+        for t in ramps.values { t.cancel() }
+        let pending = held
+        held = [:]
+        guard let session, isConnected else { return }
+        for action in pending.values { session.submit(action) { _ in } }
+    }
+
+    /// Bei Wechsel des Netzes (WLAN-Roaming zwischen Zugangspunkten mit anderem Interface, WLAN weg und wieder da) neu verbinden.
+    private func startPathMonitor() {
+        let m = NWPathMonitor()
+        m.pathUpdateHandler = { [weak self] path in
+            let sig = path.status == .satisfied ? path.availableInterfaces.map(\.name).joined(separator: ",") : "none"
+            Task { @MainActor in self?.pathChanged(sig) }
+        }
+        m.start(queue: DispatchQueue(label: "grandosc.path", qos: .utility))
+        pathMonitor = m
+    }
+
+    private func pathChanged(_ signature: String) {
+        let previous = lastPath
+        lastPath = signature
+        guard !previous.isEmpty, signature != previous, signature != "none", isActive, !demoMode else { return }
+        reconnect()
+    }
+
     private func send(_ action: ConsoleAction, record: Bool = true) {
         guard let session, isConnected else {
             lastError = String(localized: "Nicht verbunden")
             return
         }
         lastError = nil
+        track(action)
         if record, let line = (try? choice.makeAdapter(demo: demoMode).messages(for: action))?.first {
             if case .string(let s)? = line.arguments.first { remember(s) } else { remember(line.address) }
         }
@@ -373,7 +525,11 @@ final class AppModel {
         case .key(_, let n, let p): if p { lit.insert("k:\(n + 100)") } else { lit.remove("k:\(n + 100)") }
         case .value(let c, let v):
             let p = c.split(separator: "/")
-            if p.count == 2, let n = Int(p[1]) { levels[(p[0] == "master" ? "m:" : "f:") + "\(n)"] = v }
+            if p.count == 2, let n = Int(p[1]) {
+                levels[(p[0] == "master" ? "m:" : "f:") + "\(n)"] = v
+                consoleReportsValues = true
+                pageLoading = false
+            }
         case .label(let c, let text):
             storeConsoleName(control: c, text: text)
         case .led(let c, let on): if on { lit.insert(c) } else { lit.remove(c) }
@@ -401,6 +557,13 @@ final class AppModel {
             id = c   // "programmer/encoder/<n>/text1"
         }
         guard let id else { return }
+        // Neue Encoder-Beschriftung ohne eigenen Tastendruck: am Pult wurde die Merkmalseite gewechselt.
+        if id.hasPrefix("programmer/encoder/"), id.hasSuffix("text1"), let old = consoleNames[id], old != text,
+           Date().timeIntervalSince(lastFeaturePress) > 2 { activeFeature = nil }
+        if id.hasPrefix("programmer/encoder/"), let f = activeFeature {
+            featureLabels[f, default: [:]][id] = text
+            defaults.set(featureLabels, forKey: "featureLabels")
+        }
         consoleNames[id] = text
         defaults.set(consoleNames, forKey: "consoleNames.\(choice.rawValue)")
     }
@@ -412,6 +575,7 @@ final class AppModel {
     private func resetLiveState() {
         runtimeState = ConsoleState()
         forgetLevels(); lit = []; history = []; command.clear()
+        activeFeature = nil; consoleReportsValues = false; pageLoading = false
         consoleLine = ""; executorPageName = nil
         page = max(defaults.integer(forKey: "page.\(choice.rawValue)"), 1)
         consoleNames = defaults.dictionary(forKey: "consoleNames.\(choice.rawValue)") as? [String: String] ?? [:]
@@ -515,7 +679,12 @@ final class AppModel {
         if isActive {
             r.append((nil, String(localized: "Pakete gesendet: \(traffic.sent), zuletzt \(traffic.lastSentAddress ?? "-")")))
             r.append((traffic.received > 0 ? true : nil, String(localized: "Pakete empfangen: \(traffic.received), zuletzt \(traffic.lastReceivedAddress ?? "-")")))
-            if choice == .chimp { r.append((nil, chimpVariantText)) }
+            if choice == .chimp {
+                r.append((consoleReportsValues ? true : nil, consoleReportsValues
+                          ? String(localized: "Das Pult meldet Fader-Werte.")
+                          : String(localized: "Das Pult hat noch keine Fader-Werte gemeldet. Dann hilft nur Halten am Fader.")))
+                r.append((nil, chimpVariantText))
+            }
         }
         return r
     }
@@ -601,7 +770,7 @@ final class AppModel {
             for await state in m.stateUpdates {
                 if Task.isCancelled { break }   // Nach dem Trennen darf kein alter Zustand mehr ankommen.
                 self?.connection = state
-                if state != .connected { self?.forgetLevels() }
+                if state != .connected { self?.forgetLevels(); self?.held = [:]; self?.repeatTask?.cancel() }
                 else if self?.choice == .chimp {
                     // Namen und Encodertexte holt der Chimp nur auf Anfrage: gleich nach dem Verbinden abgleichen.
                     try? await Task.sleep(for: .milliseconds(400))
@@ -629,10 +798,26 @@ final class AppModel {
     /// Chimp: Pan/Tilt als XY-Wert 0...1 (Pfad laut Handbuch, zwei Argumente sind eine Annahme).
     func panTilt(_ x: Double, _ y: Double) { send(.tool(.panTilt(pan: x, tilt: y)), record: false) }
 
+    /// Taste der Pultansicht: Ziel aus der festen Pultflaeche (`ConsoleLayout.surface`).
+    func deskPress(_ target: WidgetTarget, down: Bool) {
+        switch target {
+        case .namedKey(let name):
+            if name == "programmer/keypad/backspace" { holdBackspace(down) } else { press(name, down: down) }
+        case .key(let p, let n):
+            send(.key(page: p >= 1 ? page : p, number: n, pressed: down), record: false)
+        case .command(let c): if down { run(c) }
+        case .cmdToken(let t): if down { command.append(t) }
+        case .cmdEnter: if down { please() }
+        case .cmdClear(let c): if down { if command.isEmpty, !c.isEmpty { run(c) } else { command.clear() } }
+        default: break
+        }
+    }
+
     /// Chimp: Auswahlwerkzeug (all_none, next, previous, even_odd, first_second_half, random, shuffle_selection, invert).
     func selectTool(_ name: String) { tap("programmer/select/\(name)") }
 
     func disconnect() async {
+        releaseHeld()
         await session?.stop()
         await mock?.stop()
         tasks.forEach { $0.cancel() }

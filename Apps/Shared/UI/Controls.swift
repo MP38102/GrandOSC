@@ -1,5 +1,10 @@
 import SwiftUI
 import GrandOSCCore
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
 
 /// Masse des Designsystems (DESIGN.md).
 enum Metric {
@@ -34,6 +39,8 @@ struct PadKey: View {
     var strong = false
     /// Symbol und Name untereinander (Eingabetasten). Bei wenig Hoehe nur das Symbol.
     var labeled = false
+    /// Feste Schriftgroesse (Pultansicht mit sehr kleinen Tasten), sonst Textstil.
+    var fontSize: CGFloat?
     @Environment(\.padCompact) private var compact
     var onDown: () -> Void = {}
     var onUp: () -> Void = {}
@@ -49,13 +56,15 @@ struct PadKey: View {
                     Image(systemName: symbol).font(.system(size: compact ? 12 : 17, weight: .semibold))
                     if title.count > 1 {
                         Text(verbatim: title).font(.system(size: 11, weight: .semibold, design: .rounded))
-                            .lineLimit(1).minimumScaleFactor(0.6)
+                            .lineLimit(1).minimumScaleFactor(0.4).allowsTightening(true)
                     }
                 }
                 if compact { HStack(spacing: 3) { content } } else { VStack(spacing: 2) { content } }
-            } else if let symbol { Image(systemName: symbol) } else { Text(verbatim: title) }
+            } else if let symbol { Image(systemName: symbol) } else { Text(verbatim: title).multilineTextAlignment(.center) }
         }
-            .font(.pad()).lineLimit(1).minimumScaleFactor(0.55).padding(.horizontal, 4)
+            .font(fontSize.map { .system(size: $0, weight: .semibold, design: .rounded) } ?? .pad())
+            .lineLimit(fontSize == nil ? 1 : 2).minimumScaleFactor(fontSize == nil ? 0.55 : 0.5)
+            .padding(.horizontal, fontSize == nil ? 4 : 1)
             .foregroundStyle(filled ? Color.black.opacity(0.85) : tint == Theme.error ? Theme.error : theme.palette.legend)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(filled ? color.opacity(pressed ? 0.75 : 1) : theme.palette.key, in: RoundedRectangle(cornerRadius: Metric.radius))
@@ -87,7 +96,7 @@ struct TapeLabel: View {
 
     var body: some View {
         Text(verbatim: model.displayName(id) ?? fallback)
-            .font(.pad(.caption)).lineLimit(1).minimumScaleFactor(0.6)
+            .font(.pad(.caption)).lineLimit(1).minimumScaleFactor(0.4).allowsTightening(true)
             .foregroundStyle(Color.black.opacity(0.85))
             .padding(.horizontal, 3)
             .frame(maxWidth: .infinity, minHeight: 24)
@@ -125,7 +134,7 @@ struct LevelFader: View {
         let known = level != nil
         VStack(spacing: 4) {
             Text(verbatim: known ? "\(Int((value * 100).rounded()))" : "?")
-                .font(.pad().monospacedDigit())
+                .font(.pad().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(known && value > 0 ? tint : theme.palette.legend.opacity(known ? 0.6 : 0.8))
             GeometryReader { g in
                 let cap: CGFloat = min(44, g.size.height * 0.3)
@@ -148,7 +157,7 @@ struct LevelFader: View {
                                 .strokeBorder(tint.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4])))
                             .overlay(Capsule().fill(tint.opacity(0.7)).frame(height: 3).padding(.horizontal, 8))
                             .frame(height: cap)
-                        Text("Halten").font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.6)
+                        Text("Halten").font(.pad(.caption2)).lineLimit(1).minimumScaleFactor(0.4).allowsTightening(true)
                             .foregroundStyle(theme.palette.legend.opacity(0.85))
                             .frame(maxHeight: .infinity)
                     }
@@ -240,11 +249,11 @@ struct Knob: View {
     var ticks = 0
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: title.isEmpty ? 0 : 6) {
             ZStack {
                 Circle().fill(theme.palette.groove)
                 // Aeusserer Ring: Zuordnung (Farbe der Gruppe). Innerer Ring: Stellung, laeuft mit jedem Schritt mit.
-                Circle().strokeBorder(tint.opacity(0.35), lineWidth: 5)
+                Circle().strokeBorder(tint.opacity(0.35), lineWidth: title.isEmpty ? 3 : 5)
                 Circle().trim(from: 0, to: max(KnobMath.ringFraction(steps: ticks, perRevolution: 30), 0.02))
                     .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     .rotationEffect(.degrees(-90)).padding(11)
@@ -271,7 +280,7 @@ struct Knob: View {
                     },
                     onEnd: { lastY = nil; if !moved { onTap?() } })
             }
-            Text(verbatim: title).font(.pad(.footnote)).lineLimit(1).minimumScaleFactor(0.7)
+            if !title.isEmpty { Text(verbatim: title).font(.pad(.footnote)).lineLimit(1).minimumScaleFactor(0.7) }
             if let subtitle {
                 Text(verbatim: subtitle).font(.system(.caption2, design: .monospaced)).lineLimit(1)
                     .foregroundStyle(tint)
@@ -356,6 +365,20 @@ struct XYPad: View {
         guard Date().timeIntervalSince(last) > 0.05 else { return }
         last = Date()
         onMove(x, y)
+    }
+}
+
+extension Color {
+    /// sRGB-Anteile 0...1.
+    var rgb: (r: Double, g: Double, b: Double) {
+        #if os(iOS)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (Double(r), Double(g), Double(b))
+        #else
+        let c = NSColor(self).usingColorSpace(.sRGB) ?? .black
+        return (Double(c.redComponent), Double(c.greenComponent), Double(c.blueComponent))
+        #endif
     }
 }
 
