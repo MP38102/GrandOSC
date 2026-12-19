@@ -204,3 +204,8 @@ Farbfeld (12 Farbtoene x 5 Stufen + Grau) ersetzt den kleinen Farbwaehler; Chimp
 ## Tab "Fader + Knobs", grandMA3 (2026-12-19)
 - Nur simuliert (iPad-Simulator, Querformat, grandMA3-Demo): Tab erscheint, Jog-Raeder und Faderreihe 201 bis 215 werden angezeigt, Wisch ueber ein Rad ausgefuehrt. Sichtbare Wirkung der Raeder in der Demo nicht gesondert geprueft, die Rad-Logik ist dieselbe wie im Encoder-Tab.
 - Nicht getestet: an echtem grandMA3 oder onPC.
+
+## Grand-Master-Rad, Pruefrunde (2026-12-19)
+- Grand-Master-Rad im Tab "Fader + Knobs" (grandMA3): schaltet den Grand Master in 2-Prozent-Schritten ueber denselben Weg wie der Master-Fader. Ohne gemeldeten Stand (Demo, oder Pult meldet nichts) bleibt das Rad stumm und zeigt "?". Nur gebaut und im Simulator angezeigt, Wirkung nicht geprueft.
+- Lokalisierung: alle 502 Texte haben eine englische Fassung (per Skript geprueft).
+- Mac-Fenster-Screenshot: nicht moeglich, dem Terminal fehlt die Berechtigung "Bildschirmaufnahme". Bitte einmal selbst aufnehmen (Cmd+Shift+4, Leertaste).
