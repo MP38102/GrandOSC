@@ -33,12 +33,40 @@ struct DeskPalette: Identifiable, Equatable, Sendable {
     ]
 }
 
+extension DeskPalette {
+    func with(legend: UInt32?, accent: UInt32?) -> DeskPalette {
+        DeskPalette(id: id, name: name, background: background, panel: panel, key: key, groove: groove,
+                    legend: legend.map(Self.rgb) ?? self.legend, accent: accent.map(Self.rgb) ?? self.accent,
+                    groups: groups)
+    }
+}
+
 @MainActor
 @Observable
 final class ThemeStore {
     private static let key = "deskTheme"
-    var palette: DeskPalette = DeskPalette.all.first { $0.id == UserDefaults.standard.string(forKey: key) } ?? DeskPalette.all[0] {
-        didSet { UserDefaults.standard.set(palette.id, forKey: Self.key) }
+    private static let legendKey = "deskThemeLegend"
+    private static let accentKey = "deskThemeAccent"
+    private var base: DeskPalette = DeskPalette.all.first { $0.id == UserDefaults.standard.string(forKey: key) } ?? DeskPalette.all[0]
+    /// Eigene Farben (0xRRGGBB), nil = Farbe des Schemas.
+    var legendOverride: UInt32? = UserDefaults.standard.object(forKey: legendKey) as? UInt32
+    var accentOverride: UInt32? = UserDefaults.standard.object(forKey: accentKey) as? UInt32
+
+    /// Gewaehltes Schema mit eigenen Farben darueber. Ein anderes Schema setzt die eigenen Farben zurueck.
+    var palette: DeskPalette {
+        get { base.with(legend: legendOverride, accent: accentOverride) }
+        set {
+            base = DeskPalette.all.first { $0.id == newValue.id } ?? base
+            UserDefaults.standard.set(base.id, forKey: Self.key)
+            setOverrides(legend: nil, accent: nil)
+        }
+    }
+
+    func setOverrides(legend: UInt32?, accent: UInt32?) {
+        legendOverride = legend; accentOverride = accent
+        let d = UserDefaults.standard
+        if let legend { d.set(legend, forKey: Self.legendKey) } else { d.removeObject(forKey: Self.legendKey) }
+        if let accent { d.set(accent, forKey: Self.accentKey) } else { d.removeObject(forKey: Self.accentKey) }
     }
 }
 
@@ -50,5 +78,32 @@ struct ThemePicker: View {
             set: { id in if let p = DeskPalette.all.first(where: { $0.id == id }) { theme.palette = p } })) {
             ForEach(DeskPalette.all) { Text(LocalizedStringKey($0.name)).tag($0.id) }
         }
+    }
+}
+
+/// Eigene Farben fuer Beschriftung und Akzent. Zuruecksetzen gibt die Farben des Schemas zurueck.
+struct ThemeColorsEditor: View {
+    @Environment(ThemeStore.self) private var theme
+
+    var body: some View {
+        ColorPicker("Beschriftungsfarbe", selection: binding(\.legend, current: theme.legendOverride) { theme.setOverrides(legend: $0, accent: theme.accentOverride) },
+                    supportsOpacity: false)
+        ColorPicker("Akzentfarbe", selection: binding(\.accent, current: theme.accentOverride) { theme.setOverrides(legend: theme.legendOverride, accent: $0) },
+                    supportsOpacity: false)
+        if theme.legendOverride != nil || theme.accentOverride != nil {
+            Button("Farben zurücksetzen") { theme.setOverrides(legend: nil, accent: nil) }
+        }
+    }
+
+    private func binding(_ path: KeyPath<DeskPalette, Color>, current: UInt32?, set: @escaping (UInt32) -> Void) -> Binding<Color> {
+        Binding(get: { theme.palette[keyPath: path] }, set: { color in
+            if let v = Self.rgb(of: color) { set(v) }
+        })
+    }
+
+    private static func rgb(of color: Color) -> UInt32? {
+        let resolved = color.resolve(in: EnvironmentValues())
+        func byte(_ f: Float) -> UInt32 { UInt32((min(max(f, 0), 1) * 255).rounded()) }
+        return byte(resolved.red) << 16 | byte(resolved.green) << 8 | byte(resolved.blue)
     }
 }

@@ -112,6 +112,29 @@ final class AppModel {
         #endif
     }
 
+    // MARK: Sicherung
+    /// Verbindung und MIDI-Belegung als JSON. Namen und Farbschema gehoeren nicht dazu.
+    func backupData() throws -> Data {
+        try SettingsBackup(adapterID: choice.rawValue, host: host, port: portText, listenPort: listenPortText,
+                           section: nil, midiMap: midiBindings, keyMap: [:]).encoded()
+    }
+
+    /// Spielt eine Sicherung ein. Laeuft eine Verbindung, bleibt alles unveraendert und die Meldung sagt warum.
+    func restoreBackup(_ data: Data) {
+        guard !isActive else { lastError = String(localized: "Erst trennen, dann Sicherung einlesen"); return }
+        do {
+            let b = try SettingsBackup.decode(data, knownAdapters: AdapterChoice.allCases.map(\.rawValue))
+            if let c = AdapterChoice(rawValue: b.adapterID) { choice = c }
+            host = b.host; portText = b.port; listenPortText = b.listenPort
+            midiBindings = b.midiMap; saveMIDI()
+            lastError = nil
+        } catch SettingsBackup.BackupError.newerVersion {
+            lastError = String(localized: "Die Sicherung stammt von einer neueren Version")
+        } catch {
+            lastError = String(localized: "Sicherung nicht lesbar")
+        }
+    }
+
     // MARK: Namen
     /// Eigener Name vor Pultname.
     func displayName(_ id: String) -> String? { names[id] ?? consoleNames[id] }

@@ -6849,6 +6849,106 @@
           }
         }
       }
+    },
+    "Beschriftungsfarbe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legend color"
+          }
+        }
+      }
+    },
+    "Akzentfarbe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accent color"
+          }
+        }
+      }
+    },
+    "Farben zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset colors"
+          }
+        }
+      }
+    },
+    "Pakete": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packets"
+          }
+        }
+      }
+    },
+    "Einstellungen sichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back up settings"
+          }
+        }
+      }
+    },
+    "Sicherung einlesen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore backup"
+          }
+        }
+      }
+    },
+    "Enthält Pult, Adresse, Ports und MIDI-Belegung. Namen und Farben nicht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contains console, address, ports and MIDI mapping. Not names or colors."
+          }
+        }
+      }
+    },
+    "Sicherung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup"
+          }
+        }
+      }
+    },
+    "Erst trennen, dann Sicherung einlesen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect first, then restore the backup"
+          }
+        }
+      }
+    },
+    "Die Sicherung stammt von einer neueren Version": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup comes from a newer version"
+          }
+        }
+      }
     }
   }
 }

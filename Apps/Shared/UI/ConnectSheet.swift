@@ -1,10 +1,22 @@
 import SwiftUI
 import GrandOSCCore
+import UniformTypeIdentifiers
+
+struct BackupFile: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}
 
 /// Verbindung und Einstellungen an einem Ort.
 struct ConnectSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var exporting = false
+    @State private var importing = false
+    @State private var backup = BackupFile(data: Data())
 
     var body: some View {
         @Bindable var model = model
@@ -31,6 +43,12 @@ struct ConnectSheet: View {
                     HStack {
                         Circle().fill(model.statusColor).frame(width: 9, height: 9)
                         Text(verbatim: model.statusText)
+                    }
+                    if model.isActive, !model.demoMode {
+                        LabeledContent("Pakete") {
+                            Text(verbatim: "RX \(DisplayFormat.shortCount(model.traffic.received))  TX \(DisplayFormat.shortCount(model.traffic.sent))")
+                                .font(.system(.footnote, design: .monospaced))
+                        }
                     }
                     ForEach(Array(model.diagnosis.enumerated()), id: \.offset) { _, item in
                         Label {
@@ -61,7 +79,15 @@ struct ConnectSheet: View {
                     Text("Ist der Stand unbekannt, sendet der Fader erst nach ruhigem Halten.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                 }
-                Section("Darstellung") { ThemePicker() }
+                Section("Darstellung") { ThemePicker(); ThemeColorsEditor() }
+                Section("Sicherung") {
+                    Button("Einstellungen sichern") {
+                        if let d = try? model.backupData() { backup = BackupFile(data: d); exporting = true }
+                    }
+                    Button("Sicherung einlesen") { importing = true }.disabled(model.isActive)
+                    Text("Enthält Pult, Adresse, Ports und MIDI-Belegung. Namen und Farben nicht.")
+                        .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                }
                 Section("MIDI") {
                     Toggle("MIDI-Eingang nutzen", isOn: Binding(get: { model.midiRunning }, set: { $0 ? model.startMIDI() : model.stopMIDI() }))
                     Text(verbatim: model.midiInfo).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
@@ -72,6 +98,13 @@ struct ConnectSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .fileExporter(isPresented: $exporting, document: backup, contentType: .json, defaultFilename: "GrandOSC-Sicherung") { _ in }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+                guard case .success(let url) = result else { return }
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                if let d = try? Data(contentsOf: url) { model.restoreBackup(d) }
+            }
             .navigationTitle("Verbindung")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
         }
