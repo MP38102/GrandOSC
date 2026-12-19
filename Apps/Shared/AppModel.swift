@@ -817,55 +817,49 @@ final class AppModel {
     }
 
     /// Chimp: Auswahlwerkzeug (all_none, next, previous, even_odd, first_second_half, random, shuffle_selection, invert).
-    @ObservationIgnored private var framingLast: [String: Double] = [:]
+    @ObservationIgnored private var framingLast: [String: Double] = [:]  // zuletzt gesetzter Wert in Hundertsteln
     @ObservationIgnored private var framingPage: Int?
-    @ObservationIgnored private var framingChain: Task<Void, Never>?
-    /// Encoder-Einheiten (Wert von `encoder/inc`) fuer den ganzen Framing-Weg: am virtuellen Chimp 10 Einheiten im Abstand von 0,3 s = 0,0215 Weg, siehe PROTOCOLS.
-    private static let framingUnits = 465.0
+    @ObservationIgnored private var framingRunner: Task<Void, Never>?
+    @ObservationIgnored private var framingPending: [String: ((page: Int, encoder: Int), Int)] = [:]
 
-    /// Framing (Shaper): grandMA3 setzt den Wert per Attributbefehl. Der Chimp hat nur relative Encoder: erst die Shaper-Seite
-    /// durch wiederholtes Druecken von `shaper` waehlen, dann Schritte auf den Encoder (ein Schritt etwa 2 %, Wirkung nicht geprueft).
-    func framing(_ axis: FramingAxis, _ value: Double, fast: Bool = false) {
+    /// Framing (Shaper): grandMA3 setzt den Wert per Attributbefehl. Chimp: absolut ueber den Wertedialog (gegen den virtuellen Chimp
+    /// getestet): Shaper-Seite waehlen, Encoder-Taste druecken (oeffnet "Set Value for Frame 1a"), Wert als Ziffern tippen, Enter.
+    /// Eingetippt wird in Hundertsteln (45 -> 0,45, 100 -> 1,00). Jeder Wert braucht etwa 1,5 s; beim Ziehen gilt je Achse der letzte Wert.
+    func framing(_ axis: FramingAxis, _ value: Double) {
         switch choice {
         case .grandma3: send(.tool(.framing(axis, value)), record: false)
         case .chimp:
             guard let target = ChimpAdapter.framingTarget(axis) else { return }
             let key = "\(target.page)/\(target.encoder)"
-            let old = framingLast[key] ?? 0
-            let steps = Int(((value - old) * Self.framingUnits).rounded())
-            guard steps != 0 else { return }
-            framingLast[key] = old + Double(steps) / Self.framingUnits
-            let label = consoleNames["programmer/encoder/1/text1"] ?? ""
-            let current = ChimpAdapter.framingPage(label: label) ?? framingPage
-            let presses = current.map { (target.page - $0 + 3) % 3 } ?? 1
-            framingPage = target.page
-            // Nacheinander ausfuehren: sonst laufen Seitenwechsel und Encoder-Schritte mehrerer Messer durcheinander (Voreinstellungen).
-            let previous = framingChain
-            let enc = target.encoder
-            framingChain = Task { @MainActor in
-                await previous?.value
-                if presses > 0 || current == nil {
-                    for _ in 0..<max(presses, 1) { feature("shaper"); try? await Task.sleep(for: .milliseconds(250)) }
+            let typed = Int((min(max(value, 0), 1) * 100).rounded())
+            guard framingLast[key] != Double(typed) else { return }
+            framingPending[key] = (target, typed)
+            guard framingRunner == nil else { return }
+            framingRunner = Task { @MainActor in
+                while let (k, entry) = framingPending.min(by: { ($0.value.0.page, $0.value.0.encoder) < ($1.value.0.page, $1.value.0.encoder) }) {
+                    framingPending[k] = nil
+                    await setFramingValue(entry.0, typed: entry.1)
+                    framingLast[k] = Double(entry.1)
                 }
-                var left = steps
-                while left != 0 {
-                    // Der Chimp beschleunigt schnelle Encoder-Schritte stark (gemessen: 10 Einheiten im Abstand von 0,3 s ergeben
-                    // etwa 0,0215 Wegstrecke, ab 0,12 s Abstand ist der Weg sofort voll). Genaue Werte nur langsam; fast = bis zum Anschlag.
-                    let part = fast ? max(min(left, 50), -50) : max(min(left, 10), -10)
-                    send(.encoder(index: enc, delta: part), record: false)
-                    left -= part
-                    try? await Task.sleep(for: .milliseconds(fast ? 15 : 300))
-                }
+                framingRunner = nil
             }
         }
     }
 
-    /// Chimp: Encoder sind relativ und melden keinen Stand zurueck. Vor einer Voreinstellung wird der Wert deshalb ueber den Anschlag
-    /// auf 0 gefahren (das Pult deckelt), danach laeuft der Weg von 0 aus.
-    func framingZero(_ axis: FramingAxis) {
-        guard choice == .chimp, let t = ChimpAdapter.framingTarget(axis) else { return }
-        framingLast["\(t.page)/\(t.encoder)"] = 1.15
-        framing(axis, 0, fast: true)
+    @MainActor private func setFramingValue(_ target: (page: Int, encoder: Int), typed: Int) async {
+        // Seite am Pult pruefen (Encoder-1-Text) und per Shaper-Taste weiterschalten, bis die richtige Seite steht.
+        for _ in 0..<5 {
+            let label = consoleNames["programmer/encoder/1/text1"] ?? ""
+            if ChimpAdapter.framingPage(label: label) == target.page { break }
+            feature("shaper")
+            try? await Task.sleep(for: .milliseconds(450))
+        }
+        framingPage = target.page
+        pressEncoder(target.encoder)
+        try? await Task.sleep(for: .milliseconds(800))
+        for ch in String(typed) { tap("programmer/keypad/\(ch)"); try? await Task.sleep(for: .milliseconds(200)) }
+        tap("programmer/keypad/enter")
+        try? await Task.sleep(for: .milliseconds(800))
     }
 
     func selectTool(_ name: String) { tap("programmer/select/\(name)") }
