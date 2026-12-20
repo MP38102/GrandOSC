@@ -94,19 +94,24 @@ public struct GrandMA3Adapter: ConsoleAdapter {
                     try messages(for: .command("Attribute \"ColorRGB_\($0.key)\" At \(pct($0.value))"))
                 }
             case .panTilt(let pan, let tilt):
-                return try messages(for: .command("Attribute \"Pan\" At \(pct(pan))"))
-                    + messages(for: .command("Attribute \"Tilt\" At \(pct(tilt))"))
+                // Pan und Tilt sind am onPC physisch (Grad, geprueft). Bereich Annahme: Pan 540, Tilt 270 Grad um die Mitte.
+                func deg(_ v: Double, _ range: Double) -> String { String(format: "%.1f", (min(max(v, 0), 1) - 0.5) * range) }
+                return try messages(for: .command("Attribute \"Pan\" At \(deg(pan, 540))"))
+                    + messages(for: .command("Attribute \"Tilt\" At \(deg(tilt, 270))"))
             case .framing(let axis, let value):
-                // GDTF-Attributnamen Blade(n)A, Blade(n)B, Blade(n)Rot, ShaperRot. Ob das Fixture sie so fuehrt, haengt vom Typ ab: Annahme, nicht am Pult geprueft.
+                // Am onPC 2.5.1.1 geprueft: Blade1A bis Blade4B und ShaperRot gibt es, Blade<n>Rot nicht an jedem Fixture.
+                // Werte sind physisch (Readout Natural): Messer 0 bis 1 (je Fixture nach oben begrenzt), Drehung in Grad. Prozent gibt es nicht.
+                let c = min(max(value, 0), 1)
+                let natural: String
                 let name: String
                 switch axis {
-                case .bladeA(let n) where (1...4).contains(n): name = "Blade\(n)A"
-                case .bladeB(let n) where (1...4).contains(n): name = "Blade\(n)B"
-                case .bladeRotation(let n) where (1...4).contains(n): name = "Blade\(n)Rot"
-                case .shaperRotation: name = "ShaperRot"
+                case .bladeA(let n) where (1...4).contains(n): name = "Blade\(n)A"; natural = String(format: "%.2f", c)
+                case .bladeB(let n) where (1...4).contains(n): name = "Blade\(n)B"; natural = String(format: "%.2f", c)
+                case .bladeRotation(let n) where (1...4).contains(n): name = "Blade\(n)Rot"; natural = String(format: "%.1f", (c - 0.5) * 90)
+                case .shaperRotation: name = "ShaperRot"; natural = String(format: "%.1f", (c - 0.5) * 90)
                 default: throw AdapterError.invalidArgument("Messer 1 bis 4")
                 }
-                return try messages(for: .command("Attribute \"\(name)\" At \(pct(value))"))
+                return try messages(for: .command("Attribute \"\(name)\" At \(natural)"))
             case .tapTempo, .feature:
                 throw AdapterError.unsupported
             }

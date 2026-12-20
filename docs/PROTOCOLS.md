@@ -314,3 +314,5 @@ Go+, Go-, Pause: `/cmd` `Go+ Page p.n`. Auswahl: `SelectFixtures Fixture a + Fix
 - Format des Befehlsechos. Angenommen: `/cmd` mit Text.
 - Ob `Store OSC "Name"` die Zeile anlegt und benennt.
 - Live-Farbe und Dimmer je Fixture werden nicht gelesen, nur die Appearance-Farbe.
+
+**grandMA3 Attributwerte [getestet am onPC 2.5.1.1]:** `Attribute "Blade1A" At 0.3` setzt 0,30 (physisch). Prozent geht nicht: Werte darueber werden auf das Maximum des Fixtures geklemmt, `Percent` und `%` helfen nicht. Namen mit Leerzeichen (`"Blade 1A"`) liefern Object not found. Pan/Tilt in Grad.
