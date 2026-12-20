@@ -399,7 +399,7 @@ final class AppModel {
         colorTask?.cancel()
         colorTask = Task { @MainActor in
             if activeFeature != "color" { feature("color"); try? await Task.sleep(for: .milliseconds(400)) }
-            for _ in 0..<14 {
+            for _ in 0..<24 {
                 var done = true
                 for i in 0..<3 {
                     guard let text = consoleNames["programmer/encoder/\(i + 1)/text2"],
@@ -408,16 +408,23 @@ final class AppModel {
                     if wraps[i] { err = (err + 540).truncatingRemainder(dividingBy: 360) - 180 }
                     if abs(err) <= (wraps[i] ? 2 : 1.5) { continue }
                     done = false
-                    // Hue: etwa 0,5 Grad je Einheit, Saturation und Value: etwa 1 Prozent je Einheit; gedaempft gegen Ueberschwingen.
-                    let gain = wraps[i] ? 1.4 : 0.7
-                    let steps = Int((err * gain).rounded())
-                    send(.encoder(index: i + 1, delta: max(min(steps == 0 ? Int(err.sign == .minus ? -1 : 1) : steps, 60), -60)), record: false)
+                    send(.encoder(index: i + 1, delta: Self.colorSteps(err, hue: wraps[i])), record: false)
                 }
                 if done { break }
-                try? await Task.sleep(for: .milliseconds(120))
+                try? await Task.sleep(for: .milliseconds(700))
                 if Task.isCancelled { return }
             }
         }
+    }
+
+    /// Encoder-Einheiten fuer eine Farbaenderung. Am virtuellen Chimp gemessen (bei etwa 0,7 s Abstand): die Wirkung waechst mit dem Betrag
+    /// des Schritts. Hue: Grad = 0,1 s^2 - 0,9 s (ab s 10), darunter etwa 0,55 Grad je Einheit. Saturation/Value: Prozent = 0,027 s^2, darunter etwa 0,2.
+    nonisolated static func colorSteps(_ error: Double, hue: Bool) -> Int {
+        let d = abs(error)
+        var s: Double
+        if hue { s = d < 5 ? d / 0.55 : (0.9 + (0.81 + 0.4 * d).squareRoot()) / 0.2 } else { s = d < 2.5 ? d / 0.2 : (d / 0.027).squareRoot() }
+        s = min(max(s.rounded(), 1), hue ? 45 : 40)
+        return Int(error < 0 ? -s : s)
     }
 
     private func showToast(_ text: String) {
@@ -902,11 +909,13 @@ final class AppModel {
             feature("shaper")
             try? await Task.sleep(for: .milliseconds(450))
         }
+        let d = UserDefaults.standard
+        func ms(_ key: String, _ fallback: Int) -> Int { d.object(forKey: key) == nil ? fallback : d.integer(forKey: key) }
         pressEncoder(target.encoder)
-        try? await Task.sleep(for: .milliseconds(500))
-        for ch in String(typed) { tap("programmer/keypad/\(ch)"); try? await Task.sleep(for: .milliseconds(80)) }
+        try? await Task.sleep(for: .milliseconds(ms("framePress", 1000)))
+        for ch in String(typed) { tap("programmer/keypad/\(ch)"); try? await Task.sleep(for: .milliseconds(ms("frameDigit", 120))) }
         tap("programmer/keypad/enter")
-        try? await Task.sleep(for: .milliseconds(350))
+        try? await Task.sleep(for: .milliseconds(ms("frameEnter", 700)))
     }
 
     func selectTool(_ name: String) { tap("programmer/select/\(name)") }
