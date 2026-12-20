@@ -36,6 +36,11 @@ struct DeskScreen: View {
                         .frame(width: CGFloat(widget.rect.cols) * ux, height: CGFloat(widget.rect.rows) * uy)
                         .offset(x: CGFloat(widget.rect.col) * ux, y: CGFloat(widget.rect.row) * uy)
                 }
+                // Fein/Grob der Drehgeber: Grob (Standard) dreht deutlich schneller.
+                PadKey(title: String(localized: model.coarseEncoders ? "Grob" : "Fein"), lit: model.coarseEncoders,
+                       onDown: { model.coarseEncoders.toggle() })
+                    .frame(width: 92, height: 30)
+                    .offset(x: w * 0.546 - 46, y: 5)
             }
             .frame(width: w, height: h)
             if scrolls {

@@ -304,7 +304,14 @@ final class AppModel {
     }
 
     /// Drehgeber: relative Schritte.
-    func turnEncoder(chimp index: Int, attribute: String, steps: Int) {
+    /// Fein/Grob der Drehgeber (Pult- und Encoder-Ansicht). Grob dreht deutlich schneller.
+    var coarseEncoders: Bool = UserDefaults.standard.object(forKey: "coarseEncoders") as? Bool ?? true {
+        didSet { defaults.set(coarseEncoders, forKey: "coarseEncoders") }
+    }
+    static let coarseFactor = 8
+
+    func turnEncoder(chimp index: Int, attribute: String, steps raw: Int) {
+        let steps = coarseEncoders ? raw * Self.coarseFactor : raw
         switch choice {
         case .chimp: send(.encoder(index: index, delta: steps), record: false)
         // An onPC 2.5.1.1 fuer Dimmer, Pan und Tilt belegt.
@@ -360,17 +367,44 @@ final class AppModel {
         defer { lastPicked = c }
         switch choice {
         case .grandma3: send(.tool(.color(red: c.r, green: c.g, blue: c.b)), record: false)
-        case .chimp:
-            // Ohne bekannten Ausgangswert gilt Weiss als Start (der Chimp meldet die Farbe nicht zurueck).
-            let old = lastPicked ?? (r: 1.0, g: 1.0, b: 1.0)
-            // Ein Schritt entspricht etwa 2 % des Bereichs, je Nachricht hoechstens 5 Schritte.
-            for (i, d) in [c.r - old.r, c.g - old.g, c.b - old.b].enumerated() {
-                var steps = Int((d * 50).rounded())
-                while steps != 0 {
-                    let part = max(min(steps, 5), -5)
-                    send(.encoder(index: i + 1, delta: part), record: false)
-                    steps -= part
+        case .chimp: chimpColor(c)
+        }
+    }
+
+    @ObservationIgnored private var colorTask: Task<Void, Never>?
+
+    /// Chimp: Die Color-Seite hat Hue, Saturation und Value auf Encoder 1 bis 3 und meldet die Werte als Text zurueck
+    /// (am virtuellen Chimp gemessen). Daher geregelt: Abstand zum Ziel lesen, Schritt senden, erneut lesen.
+    private func chimpColor(_ c: (r: Double, g: Double, b: Double)) {
+        let mx = max(c.r, c.g, c.b), mn = min(c.r, c.g, c.b), d = mx - mn
+        var hue = 0.0
+        if d > 0 {
+            if mx == c.r { hue = 60 * ((c.g - c.b) / d).truncatingRemainder(dividingBy: 6) }
+            else if mx == c.g { hue = 60 * ((c.b - c.r) / d + 2) } else { hue = 60 * ((c.r - c.g) / d + 4) }
+            if hue < 0 { hue += 360 }
+        }
+        let target = [hue, mx == 0 ? 0 : d / mx * 100, mx * 100]
+        let wraps = [true, false, false]
+        colorTask?.cancel()
+        colorTask = Task { @MainActor in
+            if activeFeature != "color" { feature("color"); try? await Task.sleep(for: .milliseconds(400)) }
+            for _ in 0..<14 {
+                var done = true
+                for i in 0..<3 {
+                    guard let text = consoleNames["programmer/encoder/\(i + 1)/text2"],
+                          let cur = Double(text.filter { $0.isNumber || $0 == "." }) else { continue }
+                    var err = target[i] - cur
+                    if wraps[i] { err = (err + 540).truncatingRemainder(dividingBy: 360) - 180 }
+                    if abs(err) <= (wraps[i] ? 2 : 1.5) { continue }
+                    done = false
+                    // Hue: etwa 0,5 Grad je Einheit, Saturation und Value: etwa 1 Prozent je Einheit; gedaempft gegen Ueberschwingen.
+                    let gain = wraps[i] ? 1.4 : 0.7
+                    let steps = Int((err * gain).rounded())
+                    send(.encoder(index: i + 1, delta: max(min(steps == 0 ? Int(err.sign == .minus ? -1 : 1) : steps, 60), -60)), record: false)
                 }
+                if done { break }
+                try? await Task.sleep(for: .milliseconds(120))
+                if Task.isCancelled { return }
             }
         }
     }
@@ -858,10 +892,10 @@ final class AppModel {
             try? await Task.sleep(for: .milliseconds(450))
         }
         pressEncoder(target.encoder)
-        try? await Task.sleep(for: .milliseconds(800))
-        for ch in String(typed) { tap("programmer/keypad/\(ch)"); try? await Task.sleep(for: .milliseconds(200)) }
+        try? await Task.sleep(for: .milliseconds(500))
+        for ch in String(typed) { tap("programmer/keypad/\(ch)"); try? await Task.sleep(for: .milliseconds(80)) }
         tap("programmer/keypad/enter")
-        try? await Task.sleep(for: .milliseconds(800))
+        try? await Task.sleep(for: .milliseconds(350))
     }
 
     func selectTool(_ name: String) { tap("programmer/select/\(name)") }
