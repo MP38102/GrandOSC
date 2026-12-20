@@ -16,9 +16,9 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "694B2F33A2F0053268BF2C03"
-               BuildableName = "GrandOSCClassic-iOS.app"
-               BlueprintName = "GrandOSCClassic-iOS"
+               BlueprintIdentifier = "DFA73A6497E7F7D54D3E0BD3"
+               BuildableName = "LuTTOSC-iOS.app"
+               BlueprintName = "LuTTOSC-iOS"
                ReferencedContainer = "container:GrandOSC.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -33,9 +33,9 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "694B2F33A2F0053268BF2C03"
-            BuildableName = "GrandOSCClassic-iOS.app"
-            BlueprintName = "GrandOSCClassic-iOS"
+            BlueprintIdentifier = "DFA73A6497E7F7D54D3E0BD3"
+            BuildableName = "LuTTOSC-iOS.app"
+            BlueprintName = "LuTTOSC-iOS"
             ReferencedContainer = "container:GrandOSC.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
@@ -56,9 +56,9 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "694B2F33A2F0053268BF2C03"
-            BuildableName = "GrandOSCClassic-iOS.app"
-            BlueprintName = "GrandOSCClassic-iOS"
+            BlueprintIdentifier = "DFA73A6497E7F7D54D3E0BD3"
+            BuildableName = "LuTTOSC-iOS.app"
+            BlueprintName = "LuTTOSC-iOS"
             ReferencedContainer = "container:GrandOSC.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -75,9 +75,9 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "694B2F33A2F0053268BF2C03"
-            BuildableName = "GrandOSCClassic-iOS.app"
-            BlueprintName = "GrandOSCClassic-iOS"
+            BlueprintIdentifier = "DFA73A6497E7F7D54D3E0BD3"
+            BuildableName = "LuTTOSC-iOS.app"
+            BlueprintName = "LuTTOSC-iOS"
             ReferencedContainer = "container:GrandOSC.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

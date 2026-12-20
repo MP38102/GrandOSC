@@ -5,6 +5,11 @@ import GrandOSCCore
 enum AdapterChoice: String, CaseIterable, Identifiable {
     case grandma3, chimp
 
+    #if LUTTOSC
+    /// LuTTOSC zeigt nur den Infinity Chimp zur Auswahl.
+    static let allCases: [AdapterChoice] = [.chimp]
+    #endif
+
     var id: String { rawValue }
 
     var title: String {
