@@ -25,9 +25,9 @@ import Testing
     @Test func ma3Framing() throws {
         let a = GrandMA3Adapter()
         let m = try a.messages(for: .tool(.framing(.bladeA(2), 0.5)))
-        #expect(m.first?.arguments == [.string("Attribute \"Blade2A\" At 50")])
+        #expect(m.first?.arguments == [.string("Attribute \"Blade2A\" At 0.50")])
         let r = try a.messages(for: .tool(.framing(.shaperRotation, 1)))
-        #expect(r.first?.arguments == [.string("Attribute \"ShaperRot\" At 100")])
+        #expect(r.first?.arguments == [.string("Attribute \"ShaperRot\" At 45.0")])
         #expect(throws: AdapterError.self) { try a.messages(for: .tool(.framing(.bladeB(5), 0))) }
         #expect(!ChimpAdapter().supports(tool: .framing))
         #expect(ChimpAdapter.framingTarget(.bladeB(3))! == (page: 1, encoder: 2))
