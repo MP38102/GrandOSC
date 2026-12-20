@@ -70,4 +70,10 @@ private final class FakeConsole {
         #expect(Set(LuTT.magicSheet.map(\.object)).count == LuTT.magicSheet.count)
         #expect(LuTT.probeList.count == LuTT.fixtures.count + LuTT.groupRange.count)
     }
+
+    @Test func bottomSixSitOnOneLine() {
+        let bottom = [704, 802, 703, 702, 801, 701].compactMap { n in LuTT.magicSheet.first { $0.object == .fixture(n) } }
+        #expect(bottom.count == 6)
+        #expect(Set(bottom.map(\.y)).count == 1)
+    }
 }
