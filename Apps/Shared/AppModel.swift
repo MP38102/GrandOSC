@@ -4,16 +4,33 @@ import Network
 
 /// Ansichten der App. Jede ist mit einem Tipp erreichbar.
 enum Screen: String, CaseIterable, Identifiable {
-    case overview, playback, faders, mix, keypad, pools, encoder, shaper, executors, layout
+    case magic, overview, playback, faders, mix, keypad, pools, encoder, shaper, executors, layout
     var id: String { rawValue }
+
+    /// Nur LuTTOSC (Compiler-Schalter LUTTOSC) hat die Magic-Sheet-Ansicht und nur den Chimp.
+    static let isLuTT: Bool = {
+        #if LUTTOSC
+        return true
+        #else
+        return false
+        #endif
+    }()
+
+    /// Startansicht je Pult. LuTTOSC beginnt mit dem Magic Sheet.
+    static func home(for choice: AdapterChoice) -> Screen {
+        if isLuTT { return .magic }
+        return choice == .chimp ? .overview : .playback
+    }
 
     /// Executors: beim Chimp die Executor-Tasten und virtuellen Executoren, bei grandMA3 nur mit Runtime-Plugin (Schalter im Verbindungsdialog, standardmaessig aus).
     /// Layout nur mit Runtime-Plugin.
     static func visible(for choice: AdapterChoice, runtime: Bool = false) -> [Screen] {
         allCases.filter { s in
             switch s {
+            case .magic: isLuTT
             case .overview: choice == .chimp
             case .playback: choice != .chimp
+            case .mix: choice != .chimp
             case .executors: choice == .grandma3 && runtime
             case .layout: choice == .grandma3 && runtime
             default: true
@@ -121,14 +138,17 @@ final class AppModel {
 
     init() {
         let d = UserDefaults.standard
-        let c = AdapterChoice(rawValue: d.string(forKey: "choice") ?? "") ?? .grandma3
+        var c = AdapterChoice(rawValue: d.string(forKey: "choice") ?? "") ?? .grandma3
+        #if LUTTOSC
+        c = .chimp   // LuTTOSC kennt nur den Infinity Chimp
+        #endif
         choice = c
         host = d.string(forKey: "host") ?? "192.168.0.10"
         portText = d.string(forKey: "port.\(c.rawValue)") ?? String(c.defaultPort)
         listenPortText = d.string(forKey: "listen.\(c.rawValue)") ?? c.defaultListenPort.map(String.init) ?? ""
         demoMode = d.object(forKey: "demoMode2") as? Bool ?? AppDefaults.demoMode
         let saved = Screen(rawValue: d.string(forKey: "screen") ?? "") ?? .playback
-        screen = Screen.visible(for: c).contains(saved) ? saved : (c == .chimp ? .overview : .playback)
+        screen = Screen.visible(for: c).contains(saved) ? saved : Screen.home(for: c)
         names = d.dictionary(forKey: "names.\(c.rawValue)") as? [String: String] ?? [:]
         consoleNames = d.dictionary(forKey: "consoleNames.\(c.rawValue)") as? [String: String] ?? [:]
         page = max(d.integer(forKey: "page.\(c.rawValue)"), 1)
@@ -619,7 +639,7 @@ final class AppModel {
     }
 
     private func resetLiveState() {
-        if !Screen.visible(for: choice, runtime: runtimeActive).contains(screen) { screen = choice == .chimp ? .overview : .playback }
+        if !Screen.visible(for: choice, runtime: runtimeActive).contains(screen) { screen = Screen.home(for: choice) }
         runtimeState = ConsoleState()
         forgetLevels(); lit = []; history = []; command.clear()
         activeFeature = nil; consoleReportsValues = false; pageLoading = false
@@ -911,11 +931,13 @@ final class AppModel {
         }
         let d = UserDefaults.standard
         func ms(_ key: String, _ fallback: Int) -> Int { d.object(forKey: key) == nil ? fallback : d.integer(forKey: key) }
+        // LuTTOSC: Schalter "Shaper schnell" (Magic-Sheet-Leiste) verkuerzt die Wartezeiten, nicht am Pult geprueft.
+        let fast = Screen.isLuTT && d.bool(forKey: "luttShaperFast")
         pressEncoder(target.encoder)
-        try? await Task.sleep(for: .milliseconds(ms("framePress", 1000)))
-        for ch in String(typed) { tap("programmer/keypad/\(ch)"); try? await Task.sleep(for: .milliseconds(ms("frameDigit", 120))) }
+        try? await Task.sleep(for: .milliseconds(ms("framePress", fast ? 450 : 1000)))
+        for ch in String(typed) { tap("programmer/keypad/\(ch)"); try? await Task.sleep(for: .milliseconds(ms("frameDigit", fast ? 60 : 120))) }
         tap("programmer/keypad/enter")
-        try? await Task.sleep(for: .milliseconds(ms("frameEnter", 700)))
+        try? await Task.sleep(for: .milliseconds(ms("frameEnter", fast ? 350 : 700)))
     }
 
     func selectTool(_ name: String) { tap("programmer/select/\(name)") }

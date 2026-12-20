@@ -38,8 +38,8 @@ Zielsystem fuer den ersten echten Test (Hardware oder onPC verfuegbar?).
 ## Stand der Oberflaeche (2026-12-13)
 Eine Oberflaeche fuer grandMA3 (reines OSC, ohne Plugin) und Infinity Chimp, siehe DESIGN.md. ETC Eos ist nicht mehr waehlbar. Aus der Oberflaeche entfernt: alter Layout-Editor, Mehrgeraete-Kopplung, Sicherungen, Werkzeuge (Tap-Tempo, XY, Farbe). Abschnitte weiter oben, die das beschreiben, sind ueberholt.
 
-## Classic-Variante (2026-12-13)
-Zweite App "GrandOSC Classic" (eigene Bundle-ID) mit der Chimp- und der grandMA3-Ansicht vom Stand vor der einheitlichen Oberflaeche, ohne ETC Eos und ohne Plugins. UI eingefroren unter `Apps/Classic/`, Kern (`GrandOSCCore`) gemeinsam. Die grandMA3-Ansicht ist fuer Querformat gedacht.
+## Zwei Apps, Kern gemeinsam (2026-12-20)
+Die Classic-Variante ist entfernt. Es gibt `GrandOSC` (macOS, universelles iOS/iPadOS) und `LuTTOSC` (iOS/iPadOS, nur Infinity Chimp) mit eigenen Funktionen fuer die Technik-AG LuTT, siehe unten. Beim Chimp gibt es die Ansicht "Fader + Knobs" nicht mehr, Fader und Encoder haben ihre eigenen Ansichten.
 
 ## FaderBay-Abgleich (2026-12-19, nur grandMA3 und Chimp, ohne Plugin-Zwang, eigenes Layout)
 Schon da: Playback-Bank, Fader, Eingabe, Pools, Encoder, Befehlsverlauf, Verbindungsdialog mit Diagnose, drei Farbschemata, MIDI Learn, Mac-Fenster, Demo, Fader-Uebernahme.
@@ -52,3 +52,11 @@ Offen:
 4. Echte Plugins an onPC/Pult nicht getestet.
 
 Runde 3 (2026-12-19): Layout mit Gummiband und Mehrfachauswahl ("Hinzufuegen" ergaenzt statt ersetzt), Jog-Rad dreht den Ring des gewaehlten Encoders mit, Executors nach Reihen gruppiert, Plugin-Export aus dem Verbindungsdialog (optional, nur grandMA3).
+
+## LuTTOSC (2026-12-20)
+Eigene iOS-App (`LuTTOSC-iOS`, Bundle-ID `app.grandosc.luttosc`) fuer die Technik-AG der Schule, nur Infinity Chimp. Der LuTT-Code steht ausschliesslich in `Apps/LuTT` und im SwiftPM-Ziel `LuTTCore`; die geteilten Dateien enthalten nur wenige `#if LUTTOSC`-Haken (Pultwahl, Tab). GrandOSC (macOS, iOS) bleibt davon unberuehrt.
+- Tab "Magic Sheet": feste Anordnung wie am grandMA3-Magic-Sheet der AG (Orgel L/R, vier Kopfbeleuchter plus Gruppe Evos W7, Boden links und rechts). Kachel antippen waehlt das Fixture, Mehrfach-Modus sammelt mehrere und waehlt sie mit einem Befehl (`Fixture 101 + 102 ... Enter`).
+- Patch-Abfrage: Die App fragt den Chimp je Fixture- und Gruppennummer wie ein Mensch ab (`Fixture N Enter`). Meldet das Pult einen Fehler (`commandline/error_led`), steht die Kachel auf "nicht gepatcht". Ein Knopf fragt neu ab, beim ersten Oeffnen laeuft sie automatisch. Die Abfrage aendert kurz die Auswahl und endet mit Clear.
+- Tab "Fixtures": alle Nummern aus dem Patch der AG als Raster (101 bis 104, 201, 401, 501, 502, 601, 701 bis 704, 801, 802), Tab "Gruppen": Gruppen 1 bis 12, jeweils mit dem Abfrage-Status.
+- Leiste unten: Highlight, Blind, Fan, Clear, Auswahlwerkzeuge (Alle/Keine, Vorige, Naechste, Gerade/Ungerade, Zufall, Umkehren), At 0 bis Full, Encoder-Beschleunigung (`use_accel`).
+- Shaper "Schnell" (Schalter in den Einstellungen der Shaper-Ansicht): kuerzere Wartezeiten fuer den Wertedialog, standardmaessig aus.

@@ -46,3 +46,9 @@ Eos, Titan, MagicQ, Onyx, grandMA2: Recherche in docs/PROTOCOLS.md. Eos-Adapter 
 
 ## App-Oberflaeche (Apps/Shared/UI, ab 2026-12-13)
 `Shell` mit fuenf Ansichten (`Screens.swift`), Bausteine in `Controls.swift`, Zustand in `AppModel`. Zur Wahl stehen `GrandMA3Adapter` und `ChimpAdapter`. Runtime- und Eos-Adapter, Layout- und Sync-Code liegen noch im Kern, die App nutzt sie nicht.
+
+## LuTTOSC (2026-12-20)
+- Zweite App `LuTTOSC-iOS` (Bundle-ID `app.grandosc.luttosc`) nur fuer den Infinity Chimp. Sie nutzt `Apps/Shared` mit dem Compiler-Schalter `LUTTOSC` (Pultwahl nur Chimp, Startansicht Magic Sheet, kuerzere Shaper-Zeiten bei gesetztem Schalter) und eigenen Code in `Apps/LuTT`.
+- SwiftPM-Ziel `LuTTCore` (Produkt im selben Paket, eigene Tests): Patch-Daten der AG, Magic-Sheet-Anordnung, Patch-Abfrage `PatchProbe`, Befehlsfolge fuer Mehrfachauswahl. Es kennt Chimp-Tastenpfade (`keypad/fixture`, `clear/btn`). Das ist eine bewusste Ausnahme von "Herstellerlogik nur in Adaptern", weil LuTTOSC nur den Chimp bedient und der Kern von GrandOSC davon frei bleibt.
+- Der Zustand der Ansichten liegt in `MagicSheetStore` (Singleton), damit die Abfrage den Tabwechsel uebersteht.
+- Die Auswahl am Pult meldet der Chimp nicht zurueck; die Hervorhebung der Kacheln ist die zuletzt von der App gewaehlte Auswahl.

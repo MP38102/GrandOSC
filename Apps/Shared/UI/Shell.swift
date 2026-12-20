@@ -4,6 +4,7 @@ import GrandOSCCore
 extension Screen {
     var title: LocalizedStringKey {
         switch self {
+        case .magic: "Magic Sheet"
         case .overview: "Pult"
         case .playback: "Playback"
         case .faders: "Fader"
@@ -18,6 +19,7 @@ extension Screen {
     }
     var symbol: String {
         switch self {
+        case .magic: "square.grid.3x3.square"
         case .overview: "rectangle.grid.2x2"
         case .playback: "play.square.stack"
         case .faders: "slider.vertical.3"
@@ -140,6 +142,11 @@ struct Shell: View {
     private var content: some View {
         Group {
             switch model.screen {
+            #if LUTTOSC
+            case .magic: MagicSheetScreen()
+            #else
+            case .magic: DeskScreen()
+            #endif
             case .overview: DeskScreen()
             case .playback: PlaybackScreen()
             case .faders: FaderScreen()

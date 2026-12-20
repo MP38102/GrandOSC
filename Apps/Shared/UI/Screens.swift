@@ -123,53 +123,14 @@ struct FaderScreen: View {
     }
 }
 
-/// Fader und Drehgeber zusammen (grandMA3): oben sechs Jog-Raeder, darunter eine Faderreihe.
+/// Fader und Drehgeber zusammen (nur grandMA3, beim Chimp gibt es die Ansicht nicht): oben sechs Jog-Raeder, darunter eine Faderreihe.
 struct FaderKnobScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
     private let titles = ["Dimmer", "Pan", "Tilt", "Zoom", "Iris", "Focus"]
 
     var body: some View {
-        if model.choice == .chimp { chimp } else { ma3 }
-    }
-
-    /// Chimp: die vier Encoder (Texte vom Pult) mit Fein/Grob, darunter die Playback-Fader der Seite und die Special Faders.
-    private var chimp: some View {
-        VStack(spacing: Metric.gap * 2) {
-            HStack(spacing: Metric.gap) {
-                PadKey(title: String(localized: "Fein"), lit: !model.coarseEncoders, onDown: { model.coarseEncoders = false })
-                PadKey(title: String(localized: "Grob"), lit: model.coarseEncoders, onDown: { model.coarseEncoders = true })
-            }
-            .frame(maxWidth: 320).frame(height: Metric.touch)
-            HStack(spacing: 12) {
-                ForEach(0..<4, id: \.self) { i in
-                    JogWheel(tint: theme.palette.groups[i % theme.palette.groups.count],
-                             title: model.consoleNames["programmer/encoder/\(i + 1)/text1"] ?? "Encoder \(i + 1)",
-                             subtitle: model.consoleNames["programmer/encoder/\(i + 1)/text2"], onTap: { model.pressEncoder(i + 1) },
-                             onStep: { model.turnEncoder(chimp: i + 1, attribute: "", steps: $0) })
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-            }
-            .frame(maxHeight: .infinity)
-            HStack(spacing: Metric.gap * 2) {
-                BankedRow(count: 30, trailing: 0, minWidth: 46) { i in
-                    VStack(spacing: 6) {
-                        TapeLabel(id: "f:\(1 + i)", fallback: "\(1 + i)", tint: groupColor(i, theme))
-                        LevelFader(id: "f:\(1 + i)", tint: groupColor(i, theme))
-                    }
-                }
-                HStack(spacing: 4) {
-                    ForEach(1...4, id: \.self) { i in
-                        VStack(spacing: 6) {
-                            TapeLabel(id: "m:\(i)", fallback: "S\(i)", tint: theme.palette.legend)
-                            LevelFader(id: "m:\(i)", tint: theme.palette.accent)
-                        }
-                    }
-                }
-                .frame(width: 4 * 52 + 3 * 4)
-            }
-            .frame(maxHeight: .infinity)
-        }
+        ma3
     }
 
     private var ma3: some View {

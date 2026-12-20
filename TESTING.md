@@ -137,11 +137,6 @@ Aus einer zweiten Fehlersuche: Transportfehler werden angezeigt, ein belegter Po
 | iPad hoch: Ziehen am unbekannten Master sendet nichts, Halten fragt nach, Pickup greift erst am Wert | Nur simuliert | Von Hand im Demo-Modus bedient. |
 | Relativ-Modus, Rampe, MIDI, Seitenwechsel und Reconnect in der App, echtes Pult | Nicht getestet | |
 
-## Classic-Variante (2026-12-13)
-- Targets `GrandOSCClassic-iOS` und `GrandOSCClassic-macOS`: beide gebaut; Kern-Tests (156) gruen.
-- Nur simuliert (iPad-Simulator): Chimp- und grandMA3-Ansicht im Demo-Modus. Chimp ohne Demo gegen lokalen UDP-Empfaenger: Ping, Ziffer 1 und Fader-Go kommen an, Absenderport 9000.
-- Nicht getestet: echtes Chimp-Pult, grandMA3 onPC mit dieser Variante, Mac-App gestartet.
-
 ## Chimp-Eingabe, Uebersicht, Querformat (2026-12-19)
 | Gegenstand | Status | Notiz |
 |---|---|---|
@@ -243,3 +238,11 @@ Gegen "Infinity Chimp OnPC" in UTM (Bridge-Netz, Show SP5) per UDP geprueft, mit
 - Chimp Tab Fader + Knobs (vier Encoder mit Pult-Texten, Fein/Grob, Playback-Fader 1 bis 30 in Zehnerbaenken, Special Faders) und Pools wie grandMA3 (Reiter Fixtures, Groups, Presets, Effects, Cuelists, At-Leiste 0/25/50/75/Full, Clear, Record, Name): nur im Simulator gesehen. Presets und Effects tippen Taste und Nummer wie Groups, das ist am Chimp nicht geprueft.
 - grandMA3 Shaper am onPC 2.5.1.1 geprueft (Hardware: nur onPC, kein Pult): Attribute `Blade1A` bis `Blade4B` und `ShaperRot` gibt es (Seite Shapers 1 bis 3), `Blade<n>Rot` hatte das Test-Fixture nicht. Werte sind physisch (Readout Natural), nicht Prozent: Blades 0 bis 1 (Fixture begrenzt, hier 0,55), Drehung in Grad. Die App sendete bisher Prozent und wurde ueber das Maximum geklemmt (falsch). Behoben: Blades 0 bis 1, Drehung +-45 Grad, per OSC `/cmd` gegen onPC bestaetigt (ShaperRot -20 angezeigt). Auch Pan/Tilt sind Grad, nicht Prozent (50 -> 50,00 Grad): jetzt um die Mitte mit angenommenem Bereich 540/270 Grad, der Bereich ist ungeprueft.
 - Virtueller Chimp (UTM, Show SP5, Fixtures 1 und 2 OPUS SP5), Stand 2026-12-20: OSC antwortet erst, wenn eine Show geoeffnet ist. Shaper-Preset Trapez exakt gesetzt (8 Werte, beide Fixtures) mit 1,0 s nach Encoder-Druck, 0,12 s je Ziffer, 0,7 s nach Enter, etwa 20 s je Preset. Schnellere Zeiten (0,8/0,1/0,5 s) liessen etwa jeden achten Wert aus. Wichtig: Fehlt der Dialog, werden die Ziffern als Fixture-Auswahl gelesen und die Auswahl geht verloren. Farbe: Encoder-Wirkung am Chimp waechst mit dem Betrag des Schritts (Hue Grad = 0,1 s^2 - 0,9 s, Saturation Prozent = 0,027 s^2, bei 0,7 s Abstand), die App regelt deshalb mit diesem Modell nach (bis zu 24 Runden, etwa 17 s). Gemessen: Tippen auf ein Grün ergab Hue 112 statt etwa 124, Saturation 54 %, Value 84 %: nah dran, nicht auf das Grad genau. Presets und Effects: Tasten und Nummer werden angenommen (Effects-Fenster oeffnet), der Effects-Pool der Show ist leer, Wirkung eines Effekts ungeprueft.
+
+## LuTTOSC, Entfernen von Classic und Chimp-Fader+Knobs (2026-12-20)
+| Gegenstand | Status | Notiz |
+|---|---|---|
+| Patch-Abfrage-Logik (`LuTTCore.PatchProbe`), Sheet-Daten | Automatisiert (Test geschrieben, in der Cloud nicht gelaufen) | Kein Swift in der Cloud. `swift test` am Mac ausfuehren. |
+| Oberflaeche Magic Sheet, Fixtures, Gruppen, Leiste, Target `LuTTOSC-iOS` | Nicht gebaut, nicht getestet | Nur geschrieben, xcodegen und Build stehen aus. |
+| Fehlermeldung des echten Chimp bei nicht vorhandenem Fixture | Nicht getestet | Annahme: `commandline/error_led` geht an. Am virtuellen Chimp zu pruefen. |
+| Classic entfernt, Chimp ohne Fader+Knobs | Nicht gebaut | `GrandOSC.xcodeproj` muss mit `xcodegen generate` neu erzeugt werden. |
