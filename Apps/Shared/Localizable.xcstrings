@@ -2960,6 +2960,17 @@
         }
       }
     },
+    "Grob": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coarse"
+          }
+        }
+      }
+    },
     "Grob x5": {
       "localizations": {
         "de": {
@@ -7109,6 +7120,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap the cable icon at the top right to connect"
+          }
+        }
+      }
+    },
+    "Tippen auf die Bahn springt direkt auf den Wert, danach folgt der Fader dem Finger.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapping the track jumps straight to that value, then the fader follows your finger."
           }
         }
       }

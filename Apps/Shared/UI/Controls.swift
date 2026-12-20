@@ -218,6 +218,12 @@ struct LevelFader: View {
                         onBegin: { p, _ in
                             if model.learning { model.learn(id); return }
                             finger = position(p.y, cap: cap, travel: travel)
+                            // Tippen auf die Bahn springt direkt auf diesen Wert (Pickup-Modus, ausser Master: dort mit Rueckfrage).
+                            if model.faderMode == .pickup, level != nil, !isMaster {
+                                model.setLevel(id, finger)
+                                touch = FaderTouch(mode: .pickup, known: finger, start: finger)
+                                return
+                            }
                             touch = FaderTouch(mode: model.faderMode, known: level, start: finger)
                             if level == nil || isMaster { startHold() }
                         },

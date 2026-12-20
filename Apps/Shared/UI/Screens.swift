@@ -420,7 +420,6 @@ struct EncoderScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(ThemeStore.self) private var theme
     @Environment(\.padCompact) private var compact
-    @State private var coarse = false
 
     private static let features = ["intensity", "position", "color", "gobo", "beam", "shaper", "control", "special"]
 
@@ -439,8 +438,8 @@ struct EncoderScreen: View {
                         PadKey(title: i?.title ?? f, symbol: i?.symbol, lit: model.activeFeature == f, labeled: true, onDown: { model.feature(f) })
                     }
                     Color.clear.frame(width: 12)
-                    PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
-                    PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
+                    PadKey(title: String(localized: "Fein"), lit: !model.coarseEncoders, onDown: { model.coarseEncoders = false })
+                    PadKey(title: String(localized: "Grob"), lit: model.coarseEncoders, onDown: { model.coarseEncoders = true })
                 }
                 .frame(height: compact ? 40 : 52)
                 // Der Chimp meldet die Merkmalseite nicht per OSC. Gezeigt wird, was hier zuletzt gewaehlt wurde.
@@ -449,15 +448,15 @@ struct EncoderScreen: View {
                     .font(.pad(.caption2)).foregroundStyle(theme.palette.legend.opacity(0.7)).lineLimit(1).minimumScaleFactor(0.8)
             } else {
                 HStack(spacing: Metric.gap) {
-                    PadKey(title: String(localized: "Fein"), lit: !coarse, onDown: { coarse = false })
-                    PadKey(title: String(localized: "Grob x5"), lit: coarse, onDown: { coarse = true })
+                    PadKey(title: String(localized: "Fein"), lit: !model.coarseEncoders, onDown: { model.coarseEncoders = false })
+                    PadKey(title: String(localized: "Grob"), lit: model.coarseEncoders, onDown: { model.coarseEncoders = true })
                 }
                 .frame(maxWidth: 320).frame(height: compact ? 40 : Metric.touch)
             }
             GeometryReader { g in
                 let wide = g.size.width > g.size.height
                 // Position beim Chimp: Pan/Tilt-Feld daneben, die vier Encoder in zwei Reihen zu je zwei.
-                let columns = wide ? (chimp ? (side == .pan ? 2 : titles.count) : (titles.count + 1) / 2) : 2
+                let columns = wide ? (chimp ? (side != .none ? 2 : titles.count) : (titles.count + 1) / 2) : 2
                 let rows = (titles.count + columns - 1) / columns
                 let layout = wide ? AnyLayout(HStackLayout(spacing: 16)) : AnyLayout(VStackLayout(spacing: 12))
                 layout {
@@ -485,7 +484,7 @@ struct EncoderScreen: View {
         return JogWheel(tint: theme.palette.groups[i % theme.palette.groups.count],
                         title: chimp ? (t1 ?? titles[i]) : titles[i], subtitle: chimp ? t2 : nil,
                         onTap: chimp ? { model.pressEncoder(i + 1) } : nil,
-                        onStep: { model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0 * (coarse ? 5 : 1)) })
+                        onStep: { model.turnEncoder(chimp: i + 1, attribute: titles[i], steps: $0) })
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

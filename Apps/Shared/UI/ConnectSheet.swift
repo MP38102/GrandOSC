@@ -125,7 +125,7 @@ struct ConnectSheet: View {
                         Text("Relativ").tag(FaderMode.relative)
                     }
                     .pickerStyle(.segmented)
-                    Text(model.faderMode == .pickup ? "Der Fader greift erst, wenn der Finger den Pultwert erreicht." : "Der Finger zieht relativ zum Pultwert.")
+                    Text(model.faderMode == .pickup ? "Tippen auf die Bahn springt direkt auf den Wert, danach folgt der Fader dem Finger." : "Der Finger zieht relativ zum Pultwert.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
                     Text("Ist der Stand unbekannt, sendet der Fader erst nach ruhigem Halten.")
                         .font(.system(size: 12)).foregroundStyle(Theme.textMuted)
