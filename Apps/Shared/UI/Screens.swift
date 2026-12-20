@@ -130,6 +130,49 @@ struct FaderKnobScreen: View {
     private let titles = ["Dimmer", "Pan", "Tilt", "Zoom", "Iris", "Focus"]
 
     var body: some View {
+        if model.choice == .chimp { chimp } else { ma3 }
+    }
+
+    /// Chimp: die vier Encoder (Texte vom Pult) mit Fein/Grob, darunter die Playback-Fader der Seite und die Special Faders.
+    private var chimp: some View {
+        VStack(spacing: Metric.gap * 2) {
+            HStack(spacing: Metric.gap) {
+                PadKey(title: String(localized: "Fein"), lit: !model.coarseEncoders, onDown: { model.coarseEncoders = false })
+                PadKey(title: String(localized: "Grob"), lit: model.coarseEncoders, onDown: { model.coarseEncoders = true })
+            }
+            .frame(maxWidth: 320).frame(height: Metric.touch)
+            HStack(spacing: 12) {
+                ForEach(0..<4, id: \.self) { i in
+                    JogWheel(tint: theme.palette.groups[i % theme.palette.groups.count],
+                             title: model.consoleNames["programmer/encoder/\(i + 1)/text1"] ?? "Encoder \(i + 1)",
+                             subtitle: model.consoleNames["programmer/encoder/\(i + 1)/text2"], onTap: { model.pressEncoder(i + 1) },
+                             onStep: { model.turnEncoder(chimp: i + 1, attribute: "", steps: $0) })
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .frame(maxHeight: .infinity)
+            HStack(spacing: Metric.gap * 2) {
+                BankedRow(count: 30, trailing: 0, minWidth: 46) { i in
+                    VStack(spacing: 6) {
+                        TapeLabel(id: "f:\(1 + i)", fallback: "\(1 + i)", tint: groupColor(i, theme))
+                        LevelFader(id: "f:\(1 + i)", tint: groupColor(i, theme))
+                    }
+                }
+                HStack(spacing: 4) {
+                    ForEach(1...4, id: \.self) { i in
+                        VStack(spacing: 6) {
+                            TapeLabel(id: "m:\(i)", fallback: "S\(i)", tint: theme.palette.legend)
+                            LevelFader(id: "m:\(i)", tint: theme.palette.accent)
+                        }
+                    }
+                }
+                .frame(width: 4 * 52 + 3 * 4)
+            }
+            .frame(maxHeight: .infinity)
+        }
+    }
+
+    private var ma3: some View {
         VStack(spacing: Metric.gap * 2) {
             HStack(spacing: 12) {
                 ForEach(titles.indices, id: \.self) { i in
@@ -322,7 +365,7 @@ struct PoolScreen: View {
     @State private var renameID: String?
     @State private var draft = ""
 
-    private static let chimpPools: [(title: String, key: String)] = [("Fixtures", "fixture"), ("Groups", "group"), ("Cuelists", "cuelist")]
+    private static let chimpPools: [(title: String, key: String)] = [("Fixtures", "fixture"), ("Groups", "group"), ("Presets", "preset"), ("Effects", "effect"), ("Cuelists", "cuelist")]
 
     /// Titel, MA3-Poolnummer der Presets (0 = kein Preset-Pool).
     private static let pools: [(name: String, preset: Int)] =
@@ -351,16 +394,27 @@ struct PoolScreen: View {
                 }
                 .frame(height: 52)
             } else {
-                // Chimp: Fixtures, Groups und Cuelists. Antippen tippt Taste, Nummer und Enter wie am Pult.
-                HStack(spacing: Metric.gap) {
-                    ForEach(Self.chimpPools.indices, id: \.self) { i in
-                        PadKey(title: Self.chimpPools[i].title, symbol: ChimpKey.info[Self.chimpPools[i].key]?.symbol, lit: chimpPool == i,
-                               labeled: true, onDown: { chimpPool = i })
+                // Chimp wie grandMA3: Pool-Reiter, Kacheln, darunter At-Leiste mit Clear, Record und Name. Antippen tippt Taste, Nummer und Enter wie am Pult.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: Metric.gap) {
+                        ForEach(Self.chimpPools.indices, id: \.self) { i in
+                            PadKey(title: Self.chimpPools[i].title, symbol: ChimpKey.info[Self.chimpPools[i].key]?.symbol, lit: chimpPool == i,
+                                   labeled: true, onDown: { chimpPool = i })
+                                .frame(width: 124)
+                        }
                     }
                 }
                 .frame(height: Metric.touch)
                 tiles
-                nameKey.frame(height: 52)
+                HStack(spacing: Metric.gap) {
+                    ForEach([0, 25, 50, 75, 100], id: \.self) { v in
+                        PadKey(title: v == 100 ? "Full" : "\(v)", onDown: { model.chimpAt(v) })
+                    }
+                    PadKey(title: "Clear", onDown: { model.tap("programmer/keypad/clear") })
+                    PadKey(title: "Record", tint: Theme.error, lit: store, onDown: { store.toggle(); naming = false })
+                    nameKey
+                }
+                .frame(height: 52)
             }
         }
         .alert("Name", isPresented: Binding(get: { renameID != nil }, set: { if !$0 { renameID = nil } })) {
@@ -403,7 +457,10 @@ struct PoolScreen: View {
             return
         }
         guard model.choice == .grandma3 else {
-            if down { model.chimpSelect(Self.chimpPools[chimpPool].key, n) }
+            if down {
+                model.chimpSelect(Self.chimpPools[chimpPool].key, n, prefix: store ? "record" : nil)
+                store = false
+            }
             return
         }
         guard down else { return }

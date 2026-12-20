@@ -14,7 +14,6 @@ enum Screen: String, CaseIterable, Identifiable {
             switch s {
             case .overview: choice == .chimp
             case .playback: choice != .chimp
-            case .mix: choice == .grandma3
             case .executors: choice == .grandma3 && runtime
             case .layout: choice == .grandma3 && runtime
             default: true
@@ -346,14 +345,26 @@ final class AppModel {
     }
 
     /// Chimp: Objekt waehlen wie am Pult: Taste (Fixture, Group, Cuelist), Nummer, Enter.
-    func chimpSelect(_ key: String, _ n: Int) {
+    func chimpSelect(_ key: String, _ n: Int, prefix: String? = nil) {
         guard choice == .chimp else { return }
         Task {
+            if let prefix { tap("programmer/keypad/\(prefix)"); try? await Task.sleep(for: .milliseconds(40)) }
             tap("programmer/keypad/\(key)")
             for d in String(n) {
                 try? await Task.sleep(for: .milliseconds(40))
                 tap("programmer/keypad/\(d)")
             }
+            try? await Task.sleep(for: .milliseconds(40))
+            tap("programmer/keypad/enter")
+        }
+    }
+
+    /// Chimp: "At <Wert> Enter" wie am Pult (Wert in Prozent, 100 = Full).
+    func chimpAt(_ percent: Int) {
+        guard choice == .chimp else { return }
+        Task {
+            tap("programmer/keypad/at")
+            for d in String(percent) { try? await Task.sleep(for: .milliseconds(40)); tap("programmer/keypad/\(d)") }
             try? await Task.sleep(for: .milliseconds(40))
             tap("programmer/keypad/enter")
         }
