@@ -316,3 +316,5 @@ Go+, Go-, Pause: `/cmd` `Go+ Page p.n`. Auswahl: `SelectFixtures Fixture a + Fix
 - Live-Farbe und Dimmer je Fixture werden nicht gelesen, nur die Appearance-Farbe.
 
 **grandMA3 Attributwerte [getestet am onPC 2.5.1.1]:** `Attribute "Blade1A" At 0.3` setzt 0,30 (physisch). Prozent geht nicht: Werte darueber werden auf das Maximum des Fixtures geklemmt, `Percent` und `%` helfen nicht. Namen mit Leerzeichen (`"Blade 1A"`) liefern Object not found. Pan/Tilt in Grad.
+
+**Chimp Encoder inc auf Color [getestet am virtuellen Chimp]:** Die Wirkung eines Schritts waechst stark mit seinem Betrag (Beschleunigung). Bei 0,7 s Abstand: Hue +15 -> 9 Grad, +20 -> 22, +30 -> 61, +40 -> 121; Saturation +20 -> 9 %, +30 -> 24 %. Sehr grosse Einzelwerte (60) sind unberechenbar. Rueckmeldung ueber `encoder/<n>/text2`.
