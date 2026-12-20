@@ -72,7 +72,7 @@ public enum LuTT {
     public static let groupNames: [Int: String] = [1: "Evos W7"]
 
     /// Das Magic Sheet "MagicSheet #2" der AG: Orgel oben links und rechts, vier Kopfbeleuchter mit der Gruppe Evos W7 in der Mitte,
-    /// unten je drei Geraete. Positionen nach dem Foto vom Pult.
+    /// unten je drei Geraete, alle sechs auf einer Linie (gleiches y). Positionen nach dem Foto vom Pult.
     public static let magicSheet: [SheetTile] = [
         SheetTile(.fixture(501), "Orgel L", x: 0.17, y: 0.20),
         SheetTile(.fixture(101), "OPUS SP5 FC", x: 0.29, y: 0.27),
@@ -81,12 +81,12 @@ public enum LuTT {
         SheetTile(.fixture(103), "OPUS S5", x: 0.565, y: 0.27),
         SheetTile(.fixture(104), "OPUS SP5 FC", x: 0.66, y: 0.27),
         SheetTile(.fixture(502), "Orgel R", x: 0.81, y: 0.20),
-        SheetTile(.fixture(704), "OPUS SP5", x: 0.09, y: 0.74),
-        SheetTile(.fixture(802), "Evos W7", x: 0.18, y: 0.74),
-        SheetTile(.fixture(703), "OPUS SP5", x: 0.27, y: 0.74),
-        SheetTile(.fixture(702), "OPUS SP5", x: 0.73, y: 0.70),
-        SheetTile(.fixture(801), "Evos W7", x: 0.82, y: 0.70),
-        SheetTile(.fixture(701), "OPUS SP5", x: 0.91, y: 0.70),
+        SheetTile(.fixture(704), "OPUS SP5", x: 0.09, y: 0.72),
+        SheetTile(.fixture(802), "Evos W7", x: 0.18, y: 0.72),
+        SheetTile(.fixture(703), "OPUS SP5", x: 0.27, y: 0.72),
+        SheetTile(.fixture(702), "OPUS SP5", x: 0.73, y: 0.72),
+        SheetTile(.fixture(801), "Evos W7", x: 0.82, y: 0.72),
+        SheetTile(.fixture(701), "OPUS SP5", x: 0.91, y: 0.72),
     ]
 
     /// Alle Objekte, die ein Durchlauf der Patch-Abfrage prueft: Fixtures des Patches (auch die auf dem Sheet) und Gruppen.
